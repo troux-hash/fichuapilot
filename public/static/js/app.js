@@ -144,11 +144,19 @@
     }, { once: true });
   });
 
+  // The phone menu and the language list close when you tap outside them or press Escape.
+  document.addEventListener("click", (e) => {
+    $$("details.menu[open], details.lang-menu[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") $$("details.menu[open], details.lang-menu[open]").forEach((d) => { d.open = false; });
+  });
+
   // Confirm destructive actions; prevent double submits.
   $$("form[data-confirm]").forEach((f) => f.addEventListener("submit", (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
   $$("[data-checkout]").forEach((f) => f.addEventListener("submit", () => {
     const btn = $("[data-submit]", f);
-    if (btn) setTimeout(() => { btn.disabled = true; btn.textContent = "Opening secure payment…"; }, 0);
+    if (btn) setTimeout(() => { btn.disabled = true; btn.textContent = btn.dataset.busy || "Opening secure payment…"; }, 0);
   }));
 
   // Filter dropdowns (admin finance) apply as soon as they change.

@@ -1,9 +1,11 @@
-"""English and French for the traveller pages (Brief 3 v3: both complete and written by people, not machines).
+"""English, French, Chinese and Portuguese for the traveller pages (Brief 3 v3: complete and written by people).
 
 Templates write the English sentence and wrap it: {{ t("Type of stay") }}, or with values,
-{{ t("Ask {name}", name=host.name) }}. French comes from FR below; a sentence missing there shows in English.
-The language is the visitor's choice (the EN/FR switch sets a cookie), else ?lang=, else the browser's first
-language. The partner portal and admin stay in English for now.
+{{ t("Ask {name}", name=host.name) }}. The other languages come from their tables (fr.py, zh.py, pt.py); a sentence
+missing there shows in English. Chinese is Simplified (zh-Hans) and Portuguese is Brazilian (pt-BR), added
+29 Nov 2026. The language is the visitor's choice (the switch sets a cookie), else ?lang=, else the browser's
+languages in order. The partner portal and admin stay in English for now, and WhatsApp messages come in English or
+French (Meta-approved templates).
 """
 from __future__ import annotations
 
@@ -11,20 +13,37 @@ from contextvars import ContextVar
 from datetime import date, datetime
 
 from .fr import FR
+from .pt import PT
+from .zh import ZH
 
-LANGS = ("en", "fr")
+LANGS = ("en", "fr", "zh", "pt")
+# Each language as it names itself in the switcher, its short label, and the code browsers use for fonts and speech.
+NAMES = {"en": "English", "fr": "Français", "zh": "中文", "pt": "Português"}
+SHORT = {"en": "EN", "fr": "FR", "zh": "中文", "pt": "PT"}
+HTML_LANG = {"en": "en", "fr": "fr", "zh": "zh-Hans", "pt": "pt-BR"}
+TABLES = {"fr": FR, "zh": ZH, "pt": PT}
 _current: ContextVar[str] = ContextVar("lang", default="en")
 
 _MONTHS = {"en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-           "fr": ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]}
+           "fr": ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
+           "zh": [f"{m}月" for m in range(1, 13)],
+           "pt": ["jan.", "fev.", "mar.", "abr.", "maio", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."]}
 _MONTHS_LONG = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September",
                        "October", "November", "December"],
                 "fr": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
-                       "octobre", "novembre", "décembre"]}
+                       "octobre", "novembre", "décembre"],
+                "zh": [f"{m}月" for m in range(1, 13)],
+                "pt": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro",
+                       "outubro", "novembro", "dezembro"]}
 _DAYS = {"en": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-         "fr": ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]}
+         "fr": ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."],
+         "zh": ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
+         "pt": ["seg.", "ter.", "qua.", "qui.", "sex.", "sáb.", "dom."]}
 _DAYS_LONG = {"en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-              "fr": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]}
+              "fr": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
+              "zh": ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"],
+              "pt": ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado",
+                     "domingo"]}
 NBSP = " "  # thin no-break space before French ; : ! ? and %
 
 
@@ -38,8 +57,12 @@ def lang_of(request) -> str:
     saved = request.cookies.get("lang")
     if saved in LANGS:
         return saved
-    first = (request.headers.get("accept-language") or "").split(",")[0].strip().lower()
-    return "fr" if first.startswith("fr") else "en"
+    # The browser's languages in its own order ("zh-CN,zh;q=0.9,en;q=0.8"): the first one Fichua speaks.
+    for part in (request.headers.get("accept-language") or "").split(","):
+        code = part.split(";")[0].strip().lower()[:2]
+        if code in LANGS:
+            return code
+    return "en"
 
 
 def use(lang: str) -> str:
@@ -65,7 +88,8 @@ def visitor() -> str:
 
 
 def t(text: str, **values) -> str:
-    out = FR.get(text, text) if current() == "fr" else text
+    table = TABLES.get(current())
+    out = table.get(text, text) if table else text
     return out.format(**values) if values else out
 
 
@@ -92,6 +116,15 @@ def fdate(value, style: str = "week") -> str:
     lang = current()
     day, month = value.day, _MONTHS[lang][value.month - 1]
     wk = _DAYS[lang][value.weekday()]
+    if lang == "zh":  # 12月17日 周四 · 2026年12月17日
+        md = f"{value.month}月{day}日"
+        return {"short": md, "long": f"{value.year}年{md}", "weeklong": f"{value.year}年{md} {wk}",
+                "full": f"{md} {_DAYS_LONG[lang][value.weekday()]}"}.get(style, f"{md} {wk}")
+    if lang == "pt":  # qui., 17 de dez. · 17 de dez. de 2026
+        dm = f"{day} de {month}"
+        return {"short": dm, "long": f"{dm} de {value.year}", "weeklong": f"{wk}, {dm} de {value.year}",
+                "full": f"{_DAYS_LONG[lang][value.weekday()]}, {day} de {_MONTHS_LONG[lang][value.month - 1]}"
+                }.get(style, f"{wk}, {dm}")
     if style == "short":
         return f"{day} {month}"
     if style == "long":
@@ -110,6 +143,8 @@ def frange(start, end) -> str:
     if isinstance(start, str):
         start, end = date.fromisoformat(start[:10]), date.fromisoformat(end[:10])
     if (start.year, start.month) == (end.year, end.month):
+        if current() == "zh":
+            return f"{start.month}月{start.day}日–{end.day}日"
         return f"{start.day}–{fdate(end, 'short')}"
     return f"{fdate(start, 'short')} – {fdate(end, 'short')}"
 
@@ -122,24 +157,38 @@ def money(value, cents: bool | None = None) -> str:
     whole = abs(amount - round(amount)) < 0.005
     digits = 0 if (whole if cents is None else not cents) else 2
     text = f"{amount:,.{digits}f}"
-    if current() == "fr":
+    lang = current()
+    if lang == "fr":
         return text.replace(",", " ").replace(".", ",") + " $"
+    if lang == "pt":  # US$ 1.280,50
+        return "US$ " + text.replace(",", "_").replace(".", ",").replace("_", ".")
+    if lang == "zh":  # US$1,280.50: a bare $ could be read as another dollar
+        return "US$" + text
     return "$" + text
 
 
 def number(value) -> str:
     text = f"{int(round(float(value))):,}"
-    return text.replace(",", " ") if current() == "fr" else text
+    lang = current()
+    if lang == "fr":
+        return text.replace(",", " ")
+    return text.replace(",", ".") if lang == "pt" else text
 
 
 def pct(value) -> str:
     value = float(value)
     text = f"{value:g}"
-    return (text.replace(".", ",") + NBSP + "%") if current() == "fr" else text + "%"
+    lang = current()
+    if lang == "fr":
+        return text.replace(".", ",") + NBSP + "%"
+    return (text.replace(".", ",") + "%") if lang == "pt" else text + "%"
 
 
 def join(items: list[str]) -> str:
     items = [i for i in items if i]
     if len(items) < 2:
         return "".join(items)
-    return ", ".join(items[:-1]) + (" et " if current() == "fr" else " and ") + items[-1]
+    lang = current()
+    if lang == "zh":  # 甲、乙和丙
+        return "、".join(items[:-1]) + "和" + items[-1]
+    return ", ".join(items[:-1]) + {"fr": " et ", "pt": " e "}.get(lang, " and ") + items[-1]

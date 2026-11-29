@@ -44,7 +44,7 @@
     <p class="host__eyebrow">{{ t("Your host") }}</p>
     <h2 class="host__name">{{ host.name }}{% if host.role %}<span>, {{ t(host.role)|lower }}</span>{% endif %}</h2>
     {% if host.welcome %}<blockquote class="host__welcome">“{{ host.welcome }}”</blockquote>{% endif %}
-    {% if host.languages %}<p class="host__speaks">{{ t("Speaks {langs}", langs=host.languages|join(', ')) }}</p>{% endif %}
+    {% if host.languages %}{% set spoken = [] %}{% for l in host.languages %}{% set _ = spoken.append(t(l)) %}{% endfor %}<p class="host__speaks">{{ t("Speaks {langs}", langs=join_words(spoken)) }}</p>{% endif %}
     {% if can_ask and hotel and stay %}{{ ask_link(hotel, stay, t("Ask {name} on WhatsApp", name=host.name), query=query) }}{% endif %}
   </div>
 </section>
@@ -171,7 +171,7 @@
       <h3 class="place-card__name"><a href="{{ link }}">{{ h.name }}</a></h3>
       <p class="small place-card__where"><span class="kind-label">{{ kind_name(h.kind) }}</span> <span class="muted">· {{ [h.city, t(h.country) if h.country else none]|select|join(', ') }}</span></p>
     </div>
-    {% if h.host %}{% set langs = h.host.languages or [] %}<p class="place-card__host">{% if h.host.photo %}<img class="face" src="{{ h.host.photo }}?size=card" alt="" width="36" height="36" loading="lazy">{% endif %}<span>{{ t("Hosted by {name}", name=h.host.name) }}{% if langs %} · {{ langs[:2]|join(', ') }}{% if langs|length > 2 %} +{{ langs|length - 2 }}{% endif %}{% endif %}</span></p>{% endif %}
+    {% if h.host %}{% set langs = h.host.languages or [] %}<p class="place-card__host">{% if h.host.photo %}<img class="face" src="{{ h.host.photo }}?size=card" alt="" width="36" height="36" loading="lazy">{% endif %}<span>{{ t("Hosted by {name}", name=h.host.name) }}{% if langs %}{% set shown = [] %}{% for l in langs[:2] %}{% set _ = shown.append(t(l)) %}{% endfor %} · {{ shown|join('、' if lang == 'zh' else ', ') }}{% if langs|length > 2 %} +{{ langs|length - 2 }}{% endif %}{% endif %}</span></p>{% endif %}
     <div class="place-price">{{ place_price(item, stay, dated, h.country) }}</div>
     {% if dated and item.offer %}<p class="small place-card__terms">{% if item.offer.free_until %}{{ t("Free cancellation until {date}", date=fdate(item.offer.free_until, 'short')) }}{% else %}{{ t("Non-refundable") }}{% endif %}</p>{% endif %}
     <p class="place-card__trust{% if h.demo %} is-demo{% endif %}">{{ verified_line(v, h) }}</p>

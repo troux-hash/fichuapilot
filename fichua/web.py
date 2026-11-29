@@ -192,7 +192,7 @@ def money_split(total, commission_pct) -> dict:
 
 
 def here(request: Request) -> str:
-    """This page's path and query without ?lang=, for the EN/FR switch to come back to."""
+    """This page's path and query without ?lang=, for the language switch to come back to."""
     items = [(k, v) for k, v in request.query_params.multi_items() if k != "lang"]
     return request.url.path + (("?" + urlencode(items)) if items else "")
 
@@ -205,6 +205,7 @@ templates.env.globals.update(
     number=i18n.number, pct=i18n.pct, join_words=i18n.join, local_price=local_price, money_split=money_split,
     money_pair=money_pair, img_srcset=img_srcset, is_pilot=is_pilot,
     kinds=kinds, KINDS=kinds.KINDS, TAGS=kinds.TAGS,
+    langs=i18n.LANGS, lang_names=i18n.NAMES, lang_short=i18n.SHORT, html_langs=i18n.HTML_LANG,
     kind_name=lambda k: kinds.kind_name(k, i18n.current()), tag_name=lambda tg: kinds.tag_name(tg, i18n.current()))
 templates.env.filters["money"] = money
 templates.env.filters["usd"] = currency.usd

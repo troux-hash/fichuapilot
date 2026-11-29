@@ -106,7 +106,11 @@
   /* Typography: a serif for names, headings and stories; a quiet sans for interface and prices.
      Both carry French accents; test Fon and Baoulé letters (ɛ ɔ ɖ) with real names before launch. */
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  /* Chinese pages (29 Nov 2026): Newsreader and Manrope have no Chinese characters, so the system's Chinese fonts
+     follow them; Latin letters and numbers keep the brand fonts. See html:lang(zh) below. */
   --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-cjk-serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Noto Serif SC";
+  --font-cjk-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Noto Sans SC";
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --weight-display: 500;
   --tracking-display: -0.012em;
@@ -327,4 +331,11 @@
   --pilot-bg: rgba(255, 179, 107, 0.16);
   --pilot-fg: #FFB36B;
   --tile-help-bg: rgba(59, 232, 176, 0.12);
+}
+
+/* Chinese pages: the system's Chinese fonts after the brand fonts (see --font-cjk-* above). */
+html:lang(zh) {
+  --font-display: "Newsreader", var(--font-cjk-serif), var(--font-cjk-sans), serif;
+  --font-body: "Manrope", var(--font-cjk-sans), system-ui, sans-serif;
+  font-synthesis: weight;  /* no slanted Chinese where the design uses italics */
 }

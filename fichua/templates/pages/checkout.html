@@ -29,7 +29,7 @@
       <input type="hidden" name="room" value="{{ room.id }}">
       {% for k, v in stay.as_params().items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
       {{ ui.pilot_banner() }}
-      {% if hotel.demo %}<div class="alert alert-warning" role="note"><strong>{{ t("Demo place") }}.</strong> {{ t("Shown to explain how Fichua works. It is not a real listing, and nothing here has been checked.") }}</div>{% endif %}
+      {% if hotel.demo %}<div class="alert alert-warning" role="note"><strong>{{ t("Demo place.") }}</strong> {{ t("Shown to explain how Fichua works. It is not a real listing, and nothing here has been checked.") }}</div>{% endif %}
       {% if date_note %}<div class="alert alert-info date-note" role="status">{{ date_note }}</div>{% endif %}
       {% if errors.general %}<div class="alert alert-error" role="alert">{{ t(errors.general) }}</div>{% endif %}
       {% if not offer and not errors.general %}<div class="alert alert-error" role="alert">{{ t("This room is no longer available for these dates.") }} <a href="{{ hotel.path }}?{{ qs(stay.as_params()) }}#rooms">{{ t("Choose another room") }}</a>.</div>{% endif %}
@@ -83,7 +83,7 @@
           {% else %}{{ t("This rate is non-refundable.") }}{% endif %}</div>
       </div>
 
-      <button class="btn btn-primary btn-lg btn-block" type="submit" {% if not offer %}disabled{% endif %} data-submit>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" {% if not offer %}disabled{% endif %} data-submit data-busy="{{ t('Opening secure payment…') }}">
         {% if offer %}{{ t("Pay {amount} and confirm", amount=price(offer.total_price)) }}{% else %}{{ t("Not available") }}{% endif %}
       </button>
       {% if offer %}{% set loc = local_price(offer.total_price, hotel.country) %}{% if loc %}<p class="muted small" style="text-align:center;margin:0">{{ t("{amount} at today’s rate. Your card is charged in US dollars.", amount=loc) }}</p>{% endif %}{% endif %}

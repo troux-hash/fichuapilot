@@ -11,7 +11,6 @@ _FR: dict[str, str] = {
     "Talk to your host directly. We take care of the rest.": "Parlez directement à votre hôte. Nous nous occupons du reste.",
     "Skip to content": "Aller au contenu",
     "Manage booking": "Gérer ma réservation",
-    "For hosts": "Pour les hôtes",
     "Language": "Langue",
     "Starting in Rwanda, Benin and Côte d’Ivoire": "D’abord au Rwanda, au Bénin et en Côte d’Ivoire",
     "Built at MIT, for Africa first and the World": "Conçu au MIT, pour l’Afrique d’abord et pour le monde",
@@ -31,29 +30,13 @@ _FR: dict[str, str] = {
 
     # Home: what kind of stay
     "What kind of stay are you looking for?": "Quel type de séjour cherchez-vous ?",
-    "Independent places that run responsibly, and travellers who want to support them, meet here directly. Choose from five kinds of stay.":
-        "Des lieux indépendants qui agissent de manière responsable, et des voyageurs qui veulent les soutenir, se rencontrent ici directement. Choisissez parmi cinq types de séjour.",
     "Pick one or two": "Un ou deux au choix",
-    "Good for: {list}": "Idéal pour : {list}",
-    "Not sure? Message us on WhatsApp": "Vous hésitez ? Écrivez-nous sur WhatsApp",
     "Hello Fichua, I’m not sure which type of stay suits my trip. Can you help?":
         "Bonjour Fichua, je ne sais pas quel type de séjour convient à mon voyage. Pouvez-vous m’aider ?",
     "Hello Fichua, I’m looking for a place to stay and haven’t found one yet. Can you help?":
         "Bonjour Fichua, je cherche un lieu où séjourner et je n’ai encore rien trouvé. Pouvez-vous m’aider ?",
 
     # Trust band
-    "We vet every host": "Nous vérifions chaque hôte",
-    "We check each place before it goes live, and show you what we checked and when.":
-        "Nous contrôlons chaque lieu avant sa mise en ligne, et vous montrons ce que nous avons vérifié, et quand.",
-    "We handle the booking": "Nous gérons la réservation",
-    "One Fichua reference, shared with your host. Nothing to arrange on the side.":
-        "Une seule référence Fichua, partagée avec votre hôte. Rien à arranger à côté.",
-    "We secure your payment": "Nous sécurisons votre paiement",
-    "You pay through Fichua’s secure checkout, and refunds follow the rule you saw before paying.":
-        "Vous payez via le paiement sécurisé de Fichua, et les remboursements suivent la règle affichée avant de payer.",
-    "We show the money": "Nous montrons où va l’argent",
-    "What you pay, what your host receives and Fichua’s fee. Travellers and hosts see the same figures.":
-        "Ce que vous payez, ce que reçoit votre hôte et la commission de Fichua. Voyageurs et hôtes voient les mêmes chiffres.",
     "We vet the host, handle the booking, secure your payment and show where the money goes.":
         "Nous vérifions l’hôte, gérons la réservation, sécurisons votre paiement et montrons où va l’argent.",
 
@@ -90,14 +73,9 @@ _FR: dict[str, str] = {
     "Reviewed": "Contrôlé",
     "Verified on {date} · 5 of 5 checks": "Vérifié le {date} · 5 contrôles sur 5",
     "Partly verified · {n} of 5 checks": "Vérification en cours · {n} contrôles sur 5",
-    "Reviewed by Fichua on {date}": "Contrôlé par Fichua le {date}",
-    "Reviewed by Fichua before it went live": "Contrôlé par Fichua avant sa mise en ligne",
     "{name}, photo {n}": "{name}, photo {n}",
-    "Why it matches:": "Pourquoi il correspond :",
     "Why it matches your search:": "Pourquoi il correspond à votre recherche :",
     "Responsible practice": "Pratiques responsables",
-    "Card · paid in full through Fichua’s secure checkout": "Carte · paiement intégral via le paiement sécurisé de Fichua",
-    "Your host receives {pct} of what you pay": "Votre hôte reçoit {pct} de ce que vous payez",
     "See the place": "Voir le lieu",
     "Ask {name}": "Écrire à {name}",
     "Ask the host": "Écrire à l’hôte",
@@ -122,8 +100,6 @@ _FR: dict[str, str] = {
     "Speaks {langs}": "Parle {langs}",
     "Price and terms": "Prix et conditions",
     "Not available for these dates": "Indisponible à ces dates",
-    "by card, in full, through Fichua’s secure checkout. Nothing more to pay on arrival.":
-        "par carte, en totalité, via le paiement sécurisé de Fichua. Rien de plus à payer à l’arrivée.",
     "If you cancel": "Si vous annulez",
     "Until {date}": "Jusqu’au {date}",
     "From {date}": "À partir du {date}",
@@ -374,10 +350,6 @@ _FR: dict[str, str] = {
     "All-in price": "Prix tout compris",
     "Payment": "Paiement",
     "Next step": "Étape suivante",
-    "Why book on Fichua": "Pourquoi réserver sur Fichua",
-    "Verified hosts": "Hôtes vérifiés",
-    "The money shown": "L’argent montré",
-    "WhatsApp the host": "WhatsApp avec l’hôte",
     "Not sure? Ask us on WhatsApp": "Vous hésitez ? Demandez-nous sur WhatsApp",
     "Compare the places you ticked (up to three)": "Comparer les lieux cochés (jusqu’à trois)",
     # The home page, top to bottom (26 Nov 2026): the mission, then the five promises under "We take care of the rest".
@@ -400,20 +372,8 @@ _FR: dict[str, str] = {
     "public domain": "domaine public",
     "CC BY-SA 4.0": "CC BY-SA 4.0",
     # Five promises under the question on the home page (26 Nov 2026, replaced the same day by the list above).
-    "Book in a few taps": "Réservez en quelques clics",
-    "One page, no account needed.": "Une seule page, aucun compte nécessaire.",
-    "Confirmed on the spot": "Confirmé sur-le-champ",
-    "Your Fichua reference arrives straight away.": "Votre référence Fichua arrive aussitôt.",
     "Talk to your host directly": "Parlez directement à votre hôte",
-    "Ask anything on WhatsApp before you book.": "Posez vos questions sur WhatsApp avant de réserver.",
-    "Payment secured by Fichua": "Paiement sécurisé par Fichua",
-    "Refunds follow the rules you saw.": "Les remboursements suivent les règles affichées.",
-    "See where your money goes": "Voyez où va votre argent",
-    "What your host receives, and Fichua’s fee.": "Ce que reçoit votre hôte, et la commission de Fichua.",
     "Fichua Verified · 5/5 · {date}": "Vérifié par Fichua · 5/5 · {date}",
-    "Places reviewed by our team": "Lieux examinés par notre équipe",
-    "We review every place": "Nous examinons chaque lieu",
-    "Our team reviews each place before it goes live.": "Notre équipe examine chaque lieu avant sa mise en ligne.",
     "We review the place, handle the booking, secure your payment and show where the money goes.":
         "Nous examinons le lieu, gérons la réservation, sécurisons votre paiement et montrons où va l’argent.",
     "Demo place: not bookable": "Lieu de démonstration : non réservable",
@@ -467,6 +427,22 @@ _FR: dict[str, str] = {
     "Your host has the same reference, so there’s nothing to arrange on the side.": "Votre hôte a la même référence : rien à arranger en dehors de Fichua.",
     "We’re holding your room for a few minutes. Pay now to confirm it.": "Nous gardons votre chambre quelques minutes. Payez maintenant pour la confirmer.",
     "Just paid? This page updates in a moment.": "Vous venez de payer ? Cette page se met à jour dans un instant.",
+    # Added 29 Nov 2026: the checkout's busy button, and the languages hosts speak.
+    'Opening secure payment…': 'Ouverture du paiement sécurisé…',
+    'English': 'anglais',
+    'French': 'français',
+    'Kinyarwanda': 'kinyarwanda',
+    'Swahili': 'swahili',
+    'Fon': 'fon',
+    'Yoruba': 'yoruba',
+    'Baoulé': 'baoulé',
+    'Dioula': 'dioula',
+    'Spanish': 'espagnol',
+    'German': 'allemand',
+    'Italian': 'italien',
+    'Portuguese': 'portugais',
+    'Arabic': 'arabe',
+    'Demo place.': 'Lieu de démonstration.',
 }
 
 

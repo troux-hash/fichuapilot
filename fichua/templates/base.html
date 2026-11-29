@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ lang or 'en' }}"{% if request.query_params.get('theme') %} data-theme="{{ request.query_params.get('theme') }}"{% endif %}>
+<html lang="{{ html_langs.get(lang, 'en') }}"{% if request.query_params.get('theme') %} data-theme="{{ request.query_params.get('theme') }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -31,10 +31,13 @@
     <div class="container">
       <a class="logo" href="/" aria-label="{{ app_name }}"><span class="logo-mark" aria-hidden="true">F</span>{{ app_name }}</a>
       <nav class="nav" aria-label="{{ t('Main') }}">{% block nav %}<a href="/manage">{{ t("Manage booking") }}</a><a href="/partners">{{ t("List your place") }}</a>{% endblock %}</nav>
-      <div class="lang-switch" role="group" aria-label="{{ t('Language') }}">
-        <a href="/lang/en?{{ qs({'next': here(request)}) }}" class="{{ 'is-on' if lang != 'fr' }}" hreflang="en" lang="en" {% if lang != 'fr' %}aria-current="true"{% endif %}>EN</a>
-        <a href="/lang/fr?{{ qs({'next': here(request)}) }}" class="{{ 'is-on' if lang == 'fr' }}" hreflang="fr" lang="fr" {% if lang == 'fr' %}aria-current="true"{% endif %}>FR</a>
-      </div>
+      {# Four languages since 29 Nov 2026, each named in its own words; a list rather than a row, to fit a phone. #}
+      <details class="lang-menu">
+        <summary aria-label="{{ t('Language') }}: {{ lang_names.get(lang, 'English') }}"><span lang="{{ html_langs.get(lang, 'en') }}">{{ lang_short.get(lang, 'EN') }}</span></summary>
+        <div class="lang-menu__panel">
+          {% for code in langs %}<a href="/lang/{{ code }}?{{ qs({'next': here(request)}) }}" hreflang="{{ html_langs[code] }}" lang="{{ html_langs[code] }}"{% if code == lang %} aria-current="true"{% endif %}>{{ lang_names[code] }}</a>{% endfor %}
+        </div>
+      </details>
       {# Phones: the same links behind one button, so owners always find "List your place" (design review F08). #}
       <details class="menu">
         <summary>{{ t("Menu") }}</summary>

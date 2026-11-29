@@ -28,22 +28,29 @@ cost, what do I keep control of, how much work is it.
    no-break space French needs.
 8. **French uses vous**, and the same one-word-per-thing rule: séjour, hôte, réservation, référence Fichua,
    commission de Fichua.
+9. **Chinese (Simplified, since 29 Nov 2026) uses 您**, full-width punctuation (，。：？“”), and a space between
+   Chinese and Latin words or numbers ("Fichua 认证", "3 晚"). No italics: the pages turn off slanted Chinese.
+10. **Portuguese (Brazilian, since 29 Nov 2026) speaks to você** without saying it, and "a Fichua" is
+   feminine, like "a empresa". Amounts read "US$ 118"; dates "qui., 10 de dez.".
+11. **Every new sentence goes into all four tables** (`fichua/fr.py`, `zh.py`, `pt.py`): a test fails if
+   one is missing or loses a {value}. Messages to hosts and the WhatsApp messages stay in English or French,
+   the languages hosts read and Meta has approved.
 
 ## Vocabulary
 
-| Say | Not | French |
-|---|---|---|
-| type of stay (the five) | kind of place, category | type de séjour |
-| place (a hotel or lodge) | property, listing | lieu |
-| host | operator, owner (to travellers) | hôte |
-| Manage booking (menu, WhatsApp) | My trips, Bookings | Gérer ma réservation |
-| Find your booking (the form) | Look up | Retrouver votre réservation |
-| Fichua reference | booking code, PNR | référence Fichua |
-| total price, all-in | rate, from-price | prix total, tout compris |
-| Fichua’s fee | commission, service charge | commission de Fichua |
-| Test mode | pilot, sandbox, demo | Mode test |
-| Fichua Verified, the five checks | vetted, certified | Vérifié par Fichua, les cinq contrôles |
-| invitation code (owners) | access code | — (owner pages are English) |
+| Say | Not | French | Chinese | Portuguese |
+|---|---|---|---|---|
+| type of stay (the five) | kind of place, category | type de séjour | 住宿类型 | tipo de estadia |
+| place (a hotel or lodge) | property, listing | lieu | 住处 | acomodação |
+| host | operator, owner (to travellers) | hôte | 房东 | anfitrião |
+| Manage booking (menu, WhatsApp) | My trips, Bookings | Gérer ma réservation | 管理预订 | Gerenciar reserva |
+| Find your booking (the form) | Look up | Retrouver votre réservation | 查找您的预订 | Encontre sua reserva |
+| Fichua reference | booking code, PNR | référence Fichua | Fichua 预订号 | código Fichua |
+| total price, all-in | rate, from-price | prix total, tout compris | 总价、全包价格 | preço total, com tudo incluído |
+| Fichua’s fee | commission, service charge | commission de Fichua | Fichua 佣金 | comissão da Fichua |
+| Test mode | pilot, sandbox, demo | Mode test | 测试模式 | Modo de teste |
+| Fichua Verified, the five checks | vetted, certified | Vérifié par Fichua, les cinq contrôles | Fichua 认证、五项核查 | Verificado pela Fichua, as cinco verificações |
+| invitation code (owners) | access code | — (owner pages are English) | — | — |
 
 ## Search and sharing
 
