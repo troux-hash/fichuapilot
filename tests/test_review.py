@@ -141,7 +141,11 @@ def test_place_page_has_sticky_box_for_laptops_and_inline_box_for_phones():
 
 def test_owner_front_door_price_and_no_code_route():
     landing = TestClient(app).get("/partners").text
-    assert "7% of the bookings Fichua brings. Nothing else." in landing.replace("<strong>", "").replace("</strong>", "")
+    plain = landing.replace("<strong>", "").replace("</strong>", "")
+    # Owner pricing of 29 Nov 2026: subscription worth one night, plus the commission; nothing during the pilot.
+    assert "A monthly subscription equal to one night’s rate at your place, plus 7% commission" in plain
+    assert "no fees for your first three months, and none until we’ve delivered your first ten bookings" in plain
+    assert "Nothing else" not in plain
     assert "No code? Ask on WhatsApp" not in landing  # hidden while Fichua's number is not set
     with db.connect() as conn:
         app_settings.put(conn, "admin_whatsapp", "+250788000999")

@@ -15,9 +15,16 @@
     <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">F</span>Fichua <span class="sidebar__tag" style="margin-left:6px">Partners</span></a>
     <h1>Be seen as a place, not a bed in a grid.</h1>
     <p>Get a page that tells your story, in your words and with your photos. Guests book at one honest price, and you keep your agents, tour operators and other channels.</p>
-    {# The owner's price in one line (design review F28, decision of 25 Nov 2026: the commission only). #}
-    <p class="price-line"><strong>{{ pct(commission) }}</strong> of the bookings Fichua brings. Nothing else.</p>
+    {# Owner pricing, decided 29 Nov 2026 (replaces "the commission only" of 25 Nov): a monthly subscription worth one
+       night at the place, plus the commission on the bookings Fichua brings. Pilot: no fees at all until both three
+       months and the first ten bookings have passed. Partner terms §6 already announce a fee 30 days ahead. #}
+    <div class="price-line">
+      <p class="price-line__title">We grow with you</p>
+      <p>A monthly subscription equal to <strong>one night’s rate</strong> at your place, plus <strong>{{ pct(commission) }}</strong> commission on the bookings Fichua brings you.</p>
+      <p class="price-line__pilot"><strong>Pilot phase:</strong> no fees for your first three months, and none until we’ve delivered your first ten bookings.</p>
+    </div>
     <ul>
+      <li>{{ tick }}A hotel manager built in: your calendar, bookings, walk-ins and payouts in one place, on your phone.</li>
       <li>{{ tick }}Nothing goes live until you submit it and our team reviews it.</li>
       <li>{{ tick }}You set your prices, rooms, closed dates and cancellation rules.</li>
       <li>{{ tick }}Guests can message you on WhatsApp before they book. Fichua takes the booking and the payment.</li>

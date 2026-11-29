@@ -52,7 +52,7 @@ def _form_dict(form) -> dict:
 # --------------------------------------------------------------------------- access
 
 def _landing(request: Request, conn, status_code: int = 200, **ctx):
-    """The owners' front door: the price in one line and a way in without a code (design review F28)."""
+    """The owners' front door: the pricing (subscription, commission, pilot terms) and a way in without a code (F28)."""
     rates = app_settings.all_settings(conn)
     wa = enquiries.fichua_link(conn, "Hello Fichua, I run a hotel or lodge and would like an invitation code.")
     ctx.setdefault("form", {})
