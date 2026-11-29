@@ -201,11 +201,8 @@ _FR: dict[str, str] = {
     "Pay {amount} and confirm": "Payer {amount} et confirmer",
     "Not available": "Indisponible",
     "{amount} at today’s rate. Your card is charged in US dollars.": "{amount} au taux du jour. Votre carte est débitée en dollars américains.",
-    "By paying, you accept the": "En payant, vous acceptez les",
     "terms of service": "conditions d’utilisation",
-    "and this room’s cancellation policy. The": "et les conditions d’annulation de cette chambre. La",
     "privacy policy": "politique de confidentialité",
-    "explains how we use your details.": "explique comment nous utilisons vos informations.",
     "Room": "Chambre",
     "Total to pay now": "Total à payer maintenant",
     "Please enter the lead guest's full name.": "Indiquez le nom complet du voyageur principal.",
@@ -443,6 +440,7 @@ _FR: dict[str, str] = {
     'Portuguese': 'portugais',
     'Arabic': 'arabe',
     'Demo place.': 'Lieu de démonstration.',
+    'By paying, you accept the {terms} and this room’s cancellation policy. The {privacy} explains how we use your details.': 'En payant, vous acceptez les {terms} et les conditions d’annulation de cette chambre. La {privacy} explique comment nous utilisons vos informations.',
 }
 
 

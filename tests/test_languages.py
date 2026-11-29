@@ -42,7 +42,7 @@ def test_types_of_stay_tags_and_checks_in_four_languages():
 
 def test_home_in_chinese_and_portuguese():
     zh = client("zh").get("/").text
-    assert '<html lang="zh-Hans"' in zh and "您想要哪种住宿？" in zh and "都市绿洲与精品酒店" in zh
+    assert '<html lang="zh-Hans"' in zh and "您想找哪种住宿？" in zh and "都市绿洲与精品酒店" in zh
     assert "下一步：地点和时间" in zh and "测试模式" in zh
     pt = client("pt").get("/").text
     assert '<html lang="pt-BR"' in pt and "Que tipo de estadia você procura?" in pt and "Praias, lagos e lagoas" in pt
@@ -92,3 +92,22 @@ def test_messages_to_hosts_stay_in_a_language_they_read():
     for lang in ("zh", "pt"):
         text = enquiries.message({"name": "Kivu Lodge"}, stay, "FCH-TEST01", lang=lang)
         assert text.startswith("Hello") and "Kivu Lodge" in text
+
+
+def test_review_of_29_nov_legal_line_and_fonts():
+    # The checkout's legal line is one sentence per language, links inside, in each language's word order.
+    from pathlib import Path
+    legal = "By paying, you accept the {terms} and this room’s cancellation policy. The {privacy} explains how we use your details."
+    assert 't("' + legal + '", terms=terms_link, privacy=privacy_link)|safe' in Path("fichua/templates/pages/checkout.html").read_text(encoding="utf-8")
+    try:
+        i18n.use("zh")
+        assert i18n.t(legal, terms="<a>T</a>", privacy="<a>P</a>") == "付款即表示您接受<a>T</a>以及此客房的取消政策。<a>P</a>说明了我们如何使用您的信息。"
+        i18n.use("pt")
+        assert i18n.t(legal, terms="<a>T</a>", privacy="<a>P</a>").startswith("Ao pagar, você aceita os <a>T</a> e a política")
+    finally:
+        i18n.use("en")
+    # Google Fonts never holds the page back (it is blocked in mainland China); Chinese uses one typeface family.
+    page = client("zh").get("/").text
+    assert 'media="print" onload="this.media=\'all\'"' in page
+    tokens = Path("public/static/css/tokens.css").read_text(encoding="utf-8")
+    assert '--font-display: "Newsreader", var(--font-cjk-sans), sans-serif;' in tokens and "--tracking-display: 0;" in tokens

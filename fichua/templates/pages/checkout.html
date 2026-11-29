@@ -87,7 +87,10 @@
         {% if offer %}{{ t("Pay {amount} and confirm", amount=price(offer.total_price)) }}{% else %}{{ t("Not available") }}{% endif %}
       </button>
       {% if offer %}{% set loc = local_price(offer.total_price, hotel.country) %}{% if loc %}<p class="muted small" style="text-align:center;margin:0">{{ t("{amount} at today’s rate. Your card is charged in US dollars.", amount=loc) }}</p>{% endif %}{% endif %}
-      <p class="legal-note" style="text-align:center">{{ t("By paying, you accept the") }} <a href="/terms" target="_blank" rel="noopener">{{ t("terms of service") }}</a> {{ t("and this room’s cancellation policy. The") }} <a href="/privacy" target="_blank" rel="noopener">{{ t("privacy policy") }}</a> {{ t("explains how we use your details.") }}</p>
+      {# One sentence per language with the links inside, so each language keeps its own word order. #}
+      {% set terms_link %}<a href="/terms" target="_blank" rel="noopener">{{ t("terms of service") }}</a>{% endset %}
+      {% set privacy_link %}<a href="/privacy" target="_blank" rel="noopener">{{ t("privacy policy") }}</a>{% endset %}
+      <p class="legal-note" style="text-align:center">{{ t("By paying, you accept the {terms} and this room’s cancellation policy. The {privacy} explains how we use your details.", terms=terms_link, privacy=privacy_link)|safe }}</p>
     </form>
 
     <aside class="card summary-card">

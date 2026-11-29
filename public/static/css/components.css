@@ -892,3 +892,8 @@ a.seal:hover { text-decoration: none; filter: var(--btn-hover-filter); }
 .pay-method.is-soon { border-style: dashed; color: var(--color-muted); cursor: default; }
 .photo-credits { margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--color-muted); }
 .photo-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Chinese (29 Nov 2026): the tracked capital-letter labels keep Chinese characters at their natural spacing. */
+html:lang(zh) :where(.label-caps, .trust__eyebrow, .hero__eyebrow, .search__field > label, .search__field > .label,
+  .recent .label, .hotel-head__eyebrow, .facts dt, .host__eyebrow, .detail-grid dt, .door__facts dt, .receipt__eyebrow,
+  .receipt__grid dt, .legal__eyebrow, .pilot-strip strong, .pilot-banner strong, .money-panel__title) { letter-spacing: 0.02em; }
