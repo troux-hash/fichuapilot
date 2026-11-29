@@ -29,10 +29,15 @@ cost, what do I keep control of, how much work is it.
 8. **French uses vous**, and the same one-word-per-thing rule: séjour, hôte, réservation, référence Fichua,
    commission de Fichua.
 9. **Chinese (Simplified, since 29 Nov 2026) uses 您**, full-width punctuation (，。：？“”), and a space between
-   Chinese and Latin words or numbers ("Fichua 认证", "3 晚"). No italics: the pages turn off slanted Chinese.
+   Chinese and Latin words or numbers ("Fichua 认证", "3 晚"). Small independent places are 酒店与民宿 in titles
+   and promises (民宿 is what Chinese travellers search for), 住处 when counting or naming one. Type: one modern
+   Chinese typeface for headings and text on every device (PingFang, Microsoft YaHei, Noto Sans CJK; no serif that
+   only some devices have), line spacing 1.3 for headings and 1.7 for text, no tracking, no slanted characters.
 10. **Portuguese (Brazilian, since 29 Nov 2026) speaks to você** without saying it, and "a Fichua" is
    feminine, like "a empresa". Amounts read "US$ 118"; dates "qui., 10 de dez.".
-11. **Every new sentence goes into all four tables** (`fichua/fr.py`, `zh.py`, `pt.py`): a test fails if
+11. **Sentences with links stay whole**: write "By paying, you accept the {terms}…" with the links as values,
+   never fragments around them, so each language keeps its own word order.
+12. **Every new sentence goes into all four tables** (`fichua/fr.py`, `zh.py`, `pt.py`): a test fails if
    one is missing or loses a {value}. Messages to hosts and the WhatsApp messages stay in English or French,
    the languages hosts read and Meta has approved.
 
@@ -41,7 +46,7 @@ cost, what do I keep control of, how much work is it.
 | Say | Not | French | Chinese | Portuguese |
 |---|---|---|---|---|
 | type of stay (the five) | kind of place, category | type de séjour | 住宿类型 | tipo de estadia |
-| place (a hotel or lodge) | property, listing | lieu | 住处 | acomodação |
+| place (a hotel or lodge) | property, listing | lieu | 住处 (titles: 酒店与民宿) | acomodação |
 | host | operator, owner (to travellers) | hôte | 房东 | anfitrião |
 | Manage booking (menu, WhatsApp) | My trips, Bookings | Gérer ma réservation | 管理预订 | Gerenciar reserva |
 | Find your booking (the form) | Look up | Retrouver votre réservation | 查找您的预订 | Encontre sua reserva |
