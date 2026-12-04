@@ -12,6 +12,6 @@
 1. Make the change, run the tests, check it in the local preview.
 2. Commit and `git push` to `main` (GitHub: troux-hash/fichuapilot). Vercel deploys production automatically.
 3. `.venv\Scripts\python scripts\vercel_status.py --wait` → must end `READY` (use `--logs` if it fails).
-4. Smoke-check https://fichuapilot.vercel.app (`/api/health` must say `postgres`).
+4. Smoke-check https://fichua.co (`/api/health` must say `postgres`); fichuapilot.vercel.app serves the same deployment.
 - Secrets live only in the gitignored `.env` (DATABASE_URL = Supabase pooler, VERCEL_TOKEN, SECRET_KEY, ADMIN_PASSWORD). Never print or commit them.
 - Vercel functions run in `pdx1` to sit next to the Supabase database in us-west-2; keep them together if either moves.

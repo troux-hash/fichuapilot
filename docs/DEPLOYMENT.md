@@ -4,11 +4,11 @@
 
 | | |
 |---|---|
-| Live site | https://fichuapilot.vercel.app. Own address **https://fichua.co** added 3 Dec 2026, live once its DNS is set ([below](#own-address-fichuaco)) |
+| Live site | **https://fichua.co** since 3 Dec 2026 ([below](#own-address-fichuaco)). https://fichuapilot.vercel.app serves the same site |
 | Code | github.com/troux-hash/fichuapilot (branch `main` = production) |
 | Hosting | Vercel project `fichuapilot`, functions in `pdx1` (Oregon) |
 | Database | Supabase Postgres, us-west-2 (Oregon), via the transaction pooler |
-| Payments | Stripe, **test mode** (US account, USD). Webhook `https://fichuapilot.vercel.app/api/stripe/webhook` (checkout.session.completed / async_payment_succeeded), created through the API; its signing secret is `STRIPE_WEBHOOK_SECRET` |
+| Payments | Stripe, **test mode** (US account, USD). Webhook `https://fichua.co/api/stripe/webhook` (checkout.session.completed / async_payment_succeeded; moved from fichuapilot.vercel.app on 3 Dec 2026, same endpoint and secret), created through the API; its signing secret is `STRIPE_WEBHOOK_SECRET` |
 | WhatsApp | Connected (26 Nov 2026) through the Cloud API with Meta's test number +1 555-422-4130, which only reaches the up to 5 numbers listed under "To" on the app's API Setup page. Messages are sent as approved **templates** (`fichua/services/whatsapp_templates.py`, English + French): `python scripts/whatsapp_templates.py list` shows their approval. Settings: `WHATSAPP_TOKEN` (system user Fichua-api), `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_BUSINESS_ACCOUNT_ID` in `.env` and on Vercel. To move to the real number: verify it in WhatsApp Manager, register it for the Cloud API, then change `WHATSAPP_PHONE_NUMBER_ID` and redeploy. `WHATSAPP_SEND_MODE=text` sends free text instead (only reaches people who wrote to you in the last 24 h) |
 | Admin sign-in | Named accounts with optional two-step login (Admin → Team). The shared `ADMIN_PASSWORD` signs in only until the first account exists. Locked out: `python scripts/admin_users.py reset <email>` (uses the live `DATABASE_URL`). Failed sign-ins, wrong access codes and checkouts are rate-limited per IP (`fichua/services/ratelimit.py`) |
 | Legal pages | `/terms`, `/privacy`, `/partners/terms`. Fill in the legal company name and contact email in Admin → Settings, and have a lawyer review the text before taking real bookings |
@@ -19,8 +19,9 @@
 
 ## Own address: fichua.co
 
-Chosen 3 Dec 2026. fichua.co is the main address; www.fichua.co, fichuabooking.com and www.fichuabooking.com are on
-the same Vercel project and send visitors on to it (308). fichuapilot.vercel.app keeps working.
+Chosen and live on 3 Dec 2026: fichua.co is the main address, with a Let's Encrypt certificate that Vercel renews.
+www.fichua.co, fichuabooking.com and www.fichuabooking.com are on the same Vercel project and send visitors on to it
+(308) once their records are in. fichuapilot.vercel.app serves the same site.
 `python scripts/vercel_domains.py` lists each address and the records it still needs (`add <domain> [--to <main>]`
 adds one).
 
@@ -47,10 +48,12 @@ Where the records are set:
 - fichuabooking.com is on "client hold" at Name.com. Its record last changed on 20 Nov 2026, 15 days after it was
   registered, which is when a domain goes on hold if its owner's email address wasn't confirmed. It works once
   Name.com lifts the hold.
-- Once fichua.co answers: set `PUBLIC_URL=https://fichua.co` on Vercel and redeploy (links in messages, the
-  sitemap and calendar files then always use it), move the Stripe webhook to `https://fichua.co/api/stripe/webhook`,
-  and switch the smoke check in CLAUDE.md. Never make fichuapilot.vercel.app redirect before the webhook has moved:
-  Stripe doesn't follow redirects, so payment confirmations would stop.
+- Status on 3 Dec 2026: fichua.co's two A records are in. Still to add: fichua.co's www CNAME (in Lovable), and
+  fichuabooking.com's three records once its hold is lifted.
+- Done 3 Dec 2026: `PUBLIC_URL=https://fichua.co` on Vercel for production (invite and share links, canonical
+  pages, the sitemap, calendar files and Stripe's return pages use it, whichever address a visitor came in by); the
+  Stripe webhook moved to `https://fichua.co/api/stripe/webhook`; the smoke check in CLAUDE.md uses fichua.co.
+  Making fichuapilot.vercel.app redirect to fichua.co is now safe (Stripe no longer calls it) but not set up.
 
 The steps below are how this was set up — only needed for a fresh environment.
 
