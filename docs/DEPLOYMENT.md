@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Live site | https://fichuapilot.vercel.app |
+| Live site | https://fichuapilot.vercel.app. Own address **https://fichua.co** added 3 Dec 2026, live once its DNS is set ([below](#own-address-fichuaco)) |
 | Code | github.com/troux-hash/fichuapilot (branch `main` = production) |
 | Hosting | Vercel project `fichuapilot`, functions in `pdx1` (Oregon) |
 | Database | Supabase Postgres, us-west-2 (Oregon), via the transaction pooler |
@@ -16,6 +16,32 @@
 
 **Every push to `main` deploys automatically.** Check a deploy with
 `python scripts/vercel_status.py --wait` (needs `VERCEL_TOKEN` in `.env`).
+
+## Own address: fichua.co
+
+Chosen 3 Dec 2026. fichua.co is the main address; www.fichua.co, fichuabooking.com and www.fichuabooking.com are on
+the same Vercel project and send visitors on to it (308). fichuapilot.vercel.app keeps working. Both domains are
+registered at Name.com, which also holds their DNS. `python scripts/vercel_domains.py` lists each address and the
+records it still needs (`add <domain> [--to <main>]` adds one).
+
+| Domain | Type | Host | Value |
+|---|---|---|---|
+| fichua.co | A | (empty, the bare domain) | 216.198.79.1 |
+| fichua.co | A | (empty, the bare domain) | 64.29.17.1 |
+| fichua.co | CNAME | www | a20ac913658ebfff.vercel-dns-017.com |
+| fichuabooking.com | A | (empty, the bare domain) | 216.198.79.1 |
+| fichuabooking.com | A | (empty, the bare domain) | 64.29.17.1 |
+| fichuabooking.com | CNAME | www | a20ac913658ebfff.vercel-dns-017.com |
+
+- Leave fichua.co's MX and TXT records alone: they deliver its email through Forward Email. Keep Name.com's
+  nameservers.
+- fichuabooking.com is on "client hold" at Name.com. Its record last changed on 20 Nov 2026, 15 days after it was
+  registered, which is when a domain goes on hold if its owner's email address wasn't confirmed. It works once
+  Name.com lifts the hold.
+- Once fichua.co answers: set `PUBLIC_URL=https://fichua.co` on Vercel and redeploy (links in messages, the
+  sitemap and calendar files then always use it), move the Stripe webhook to `https://fichua.co/api/stripe/webhook`,
+  and switch the smoke check in CLAUDE.md. Never make fichuapilot.vercel.app redirect before the webhook has moved:
+  Stripe doesn't follow redirects, so payment confirmations would stop.
 
 The steps below are how this was set up — only needed for a fresh environment.
 
