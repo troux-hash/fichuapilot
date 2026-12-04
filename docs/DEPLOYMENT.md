@@ -20,21 +20,30 @@
 ## Own address: fichua.co
 
 Chosen 3 Dec 2026. fichua.co is the main address; www.fichua.co, fichuabooking.com and www.fichuabooking.com are on
-the same Vercel project and send visitors on to it (308). fichuapilot.vercel.app keeps working. Both domains are
-registered at Name.com, which also holds their DNS. `python scripts/vercel_domains.py` lists each address and the
-records it still needs (`add <domain> [--to <main>]` adds one).
+the same Vercel project and send visitors on to it (308). fichuapilot.vercel.app keeps working.
+`python scripts/vercel_domains.py` lists each address and the records it still needs (`add <domain> [--to <main>]`
+adds one).
+
+Where the records are set:
+- **fichua.co** was bought through Lovable on 31 Mar 2026 (Name.com is the registrar behind it), so its DNS is edited
+  in Lovable, not at Name.com: Workspace settings → Workspace domains → fichua.co → Advanced → DNS records →
+  Add record, by a workspace owner or admin, with Host `@` for the bare domain. If fichua.co is connected to a Lovable
+  project, disconnect it there first (the registration stays): Lovable keeps @ and www for a connected project.
+- **fichuabooking.com** is registered through Name.com too. If it isn't in Lovable's Workspace domains, it is in a
+  Name.com account, whose DNS screen takes an empty Host for the bare domain. Delete its placeholder A record
+  (34.111.179.208) when adding these.
 
 | Domain | Type | Host | Value |
 |---|---|---|---|
-| fichua.co | A | (empty, the bare domain) | 216.198.79.1 |
-| fichua.co | A | (empty, the bare domain) | 64.29.17.1 |
+| fichua.co | A | @ (the bare domain) | 216.198.79.1 |
+| fichua.co | A | @ (the bare domain) | 64.29.17.1 |
 | fichua.co | CNAME | www | a20ac913658ebfff.vercel-dns-017.com |
-| fichuabooking.com | A | (empty, the bare domain) | 216.198.79.1 |
-| fichuabooking.com | A | (empty, the bare domain) | 64.29.17.1 |
+| fichuabooking.com | A | @ (the bare domain) | 216.198.79.1 |
+| fichuabooking.com | A | @ (the bare domain) | 64.29.17.1 |
 | fichuabooking.com | CNAME | www | a20ac913658ebfff.vercel-dns-017.com |
 
-- Leave fichua.co's MX and TXT records alone: they deliver its email through Forward Email. Keep Name.com's
-  nameservers.
+- Leave fichua.co's MX and TXT records alone: they deliver its email through Forward Email. Don't change the
+  nameservers (Lovable: Advanced → Nameservers): moving them takes the email offline until every record is recreated.
 - fichuabooking.com is on "client hold" at Name.com. Its record last changed on 20 Nov 2026, 15 days after it was
   registered, which is when a domain goes on hold if its owner's email address wasn't confirmed. It works once
   Name.com lifts the hold.
