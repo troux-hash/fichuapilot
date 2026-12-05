@@ -8,10 +8,11 @@ from __future__ import annotations
 from xml.sax.saxutils import escape
 
 from ..db import Connection
-from . import catalog, currency
+from . import catalog, currency, destinations
 
 LODGING_TYPES = {"Hotel": "Hotel", "Boutique": "Hotel", "Resort": "Resort"}  # everything else: LodgingBusiness
-PUBLIC_PAGES = ["/", "/partners", "/terms", "/privacy", "/partners/terms"]
+PUBLIC_PAGES = ["/", "/stays", "/destinations", *(destinations.path(c) for c in destinations.COUNTRIES), "/help",
+                "/partners", "/terms", "/privacy", "/partners/terms"]
 PRIVATE_PATHS = ["/admin", "/partners/", "/book", "/pay/", "/bookings/", "/manage", "/api/"]
 
 
@@ -62,6 +63,11 @@ def sitemap(conn: Connection, base: str) -> str:
     rows = conn.all("SELECT id, name, city, country, updated_at FROM hotels WHERE is_active = TRUE ORDER BY id")
     urls = [(base + path, None) for path in PUBLIC_PAGES]
     urls += [(base + catalog.hotel_path(r), str(r.get("updated_at") or "")[:10] or None) for r in rows]
+    hosts = conn.all("SELECT id, host_name FROM hotels WHERE is_active = TRUE AND COALESCE(is_demo, FALSE) = FALSE "
+                     "AND host_consent_at IS NOT NULL AND TRIM(COALESCE(host_name, '')) <> '' ORDER BY id")
+    if hosts:  # Meet the hosts and each host's page, only once a host has chosen to be seen
+        urls.append((base + "/hosts", None))
+        urls += [(base + destinations.host_path({"id": r["id"], "host": {"name": r["host_name"]}}), None) for r in hosts]
     items = []
     for loc, modified in urls:
         lastmod = f"<lastmod>{modified}</lastmod>" if modified else ""

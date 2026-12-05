@@ -23,7 +23,7 @@
 </section>
 
 <div class="container container--wide">
-  <form class="find" id="find" action="/search" method="get" role="search" aria-label="{{ t('Find your stay') }}" data-find data-kind-form>
+  <form class="find" id="find" action="/stays" method="get" role="search" aria-label="{{ t('Find your stay') }}" data-find data-kind-form>
     <div class="find__bar">
       <div class="find__field find__field--where">
         <label for="find-where">{{ t("Where") }}</label>
@@ -90,7 +90,7 @@
     </header>
     <div class="type-grid">
       {% for k in KINDS %}
-      <a class="type-card type-card--{{ k.id }}" href="/search?{{ qs({'kind': k.id}) }}">
+      <a class="type-card type-card--{{ k.id }}" href="/stays?{{ qs({'kind': k.id}) }}">
         <span class="type-card__media" aria-hidden="true">{% if kind_photos.get(k.id) %}{{ ui.photo(kind_photos[k.id], '', sizes='(min-width: 1080px) 400px, (min-width: 720px) 30vw, 46vw') }}{% endif %}</span>
         <span class="type-card__text">
           <span class="type-card__name">{{ pick(k.name) }}</span>
@@ -120,7 +120,7 @@
     </header>
     <div class="country-grid">
       {% for c in countries %}
-      <a class="country-card country-card--{{ loop.index }}" href="/search?{{ qs({'where': c.where}) }}">
+      <a class="country-card country-card--{{ loop.index }}" href="{{ c.path }}">
         <span class="country-card__name">{{ t(c.name)|replace("'", "’") }}</span>
         <span class="country-card__line">{{ t(c.line) }}</span>
         <span class="country-card__go">{% if c.count %}{{ tn(c.count, "Explore 1 place", "Explore {n} places") }}{% else %}{{ t("See the places") }}{% endif %}<span aria-hidden="true"> →</span></span>

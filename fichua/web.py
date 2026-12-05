@@ -85,6 +85,26 @@ def rates() -> dict[str, str]:
 
 def forget_rates() -> None:
     _rates["at"] = 0.0
+    _hosts["at"] = 0.0
+
+
+# How many hosts have a public page, for the Connect pillar (cached like the rates).
+_hosts: dict = {"at": 0.0, "n": 0}
+
+
+def hosts_shown() -> int:
+    """Every page's header asks, so a database hiccup hides Connect for a minute instead of breaking the page
+    (the error page itself wears this header)."""
+    if time.time() - _hosts["at"] > 60:
+        from .db import db
+        from .services import destinations
+        try:
+            with db.connect() as conn:
+                _hosts["n"] = destinations.count_hosts(conn)
+        except Exception:
+            _hosts["n"] = 0
+        _hosts["at"] = time.time()
+    return _hosts["n"]
 
 
 def local(amount, country) -> str:
@@ -208,6 +228,7 @@ def here(request: Request) -> str:
 
 templates.env.globals["here"] = here
 templates.env.globals["help_link"] = help_link
+templates.env.globals["hosts_shown"] = hosts_shown
 templates.env.globals["base_url"] = base_url
 templates.env.globals["asset"] = asset
 templates.env.globals["trust_partners"] = trust_partners

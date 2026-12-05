@@ -8,8 +8,8 @@ from fastapi.responses import RedirectResponse, Response
 
 from .. import i18n
 from ..db import db
-from ..services import (app_settings, bookings, catalog, currency, dates, enquiries, kinds, legal, notify, partners,
-                        payments, policies, ratelimit, seo, stay_calendar)
+from ..services import (app_settings, bookings, catalog, currency, dates, destinations, enquiries, kinds, legal, notify,
+                        partners, payments, policies, ratelimit, seo, stay_calendar)
 from ..services.search import discover, largest_room, where_options
 from ..web import base_url, qs, render
 
@@ -47,12 +47,6 @@ def _dated(request: Request) -> bool:
     return bool(q.get("check_in") and q.get("check_out")) and q.get("dates") != "any"
 
 
-# The three countries on the home page, with the December 2026 brief's line for each, in the founder's order.
-COUNTRIES = [
-    {"name": "Rwanda", "line": "Reconnect with what matters."},
-    {"name": "Benin", "line": "Come closer to your roots."},
-    {"name": "Côte d'Ivoire", "line": "Life is better together."},
-]
 
 
 @router.get("/")
@@ -84,8 +78,8 @@ def home(request: Request):
     hero = kinds.kind("water")
     real = [h for h in hotels if not h["demo"]]
     kind_counts = {k: sum(1 for h in real if kinds.matches(h, [k])) for k in kinds.KIND_IDS}
-    countries = [{**c, "where": f"country:{c['name']}",
-                  "count": sum(1 for h in real if h.get("country") == c["name"])} for c in COUNTRIES]
+    countries = [{**c, "path": destinations.path(c),
+                  "count": sum(1 for h in real if h.get("country") == c["name"])} for c in destinations.COUNTRIES]
     # "We check each place" only once a real place shows five dated checks; until then "Reviewed by our team" (F04).
     proven = any(not h["demo"] and len(checks.get(h["id"], {})) >= len(kinds.CHECKS) for h in hotels)
     # The search keeps what the traveller chose (from the results page's "Edit" chips): where, dates, party, types.
@@ -126,7 +120,12 @@ def where(request: Request):
 
 
 @router.get("/search")
-@router.get("/stays")  # "Book · Hotels & stays" in the header: every place, until step 2 gives it its own page
+def old_results(request: Request):
+    """Results moved to /stays (step 2 of the December brief); links shared before then still land on them."""
+    return RedirectResponse(_same_query("/stays", request), status_code=301)
+
+
+@router.get("/stays")  # "Book · Hotels & stays" in the header
 def results(request: Request):
     q = request.query_params
     i18n.use(i18n.lang_of(request))
@@ -238,6 +237,68 @@ def hotel_page(request: Request, country: str, city: str, slug: str):
                   similar=similar, commission=commission, picked=picked, dated=_dated(request), tips=tips,
                   policy=policies.POLICIES.get(h.get("cancellation_policy") or "flexible", policies.POLICIES["flexible"]),
                   back_qs=qs(back), date_note=_date_note(request, stay))
+
+
+@router.get("/destinations")
+def destinations_page(request: Request):
+    """Explore · Destinations: the three countries, each with the brief's line and its real places counted."""
+    with db.connect() as conn:
+        hotels = catalog.live_hotels(conn)
+    countries = [{**c, "path": destinations.path(c), **destinations.overview(c, hotels)} for c in destinations.COUNTRIES]
+    return render(request, "pages/destinations.html", countries=countries)
+
+
+@router.get("/destinations/{slug}")
+def country_page(request: Request, slug: str):
+    """A country: the brief's line, its cities and types of stay, places with their prices, its hosts and the
+    practical facts. Counts only count real places; no events or travel advice until verified."""
+    c = destinations.country(slug)
+    if not c:
+        return render(request, "pages/not_found.html", status_code=404)
+    if slug != c["slug"]:
+        return RedirectResponse(destinations.path(c), status_code=301)
+    stay = _stay_from(request)
+    with db.connect() as conn:
+        hotels = catalog.live_hotels(conn)
+        data = discover(conn, [], f"country:{c['name']}", stay, False)
+        commission = app_settings.get_float(conn, "commission_pct")
+    base = {"where": f"country:{c['name']}", "guests": stay.guests, "rooms": stay.rooms, "dates": "any"}
+    places = [i for g in data["groups"] for i in g["places"]]
+    return render(request, "pages/country.html", country=c, facts=destinations.facts(c), stay=stay, base=base,
+                  places=places, commission=commission, **destinations.overview(c, hotels),
+                  others=[o for o in destinations.COUNTRIES if o is not c], canonical=base_url(request) + destinations.path(c))
+
+
+@router.get("/hosts")
+def hosts_page(request: Request):
+    """Connect · Meet the hosts: the people behind the places, only those who chose to show their profile."""
+    with db.connect() as conn:
+        hosts = destinations.public_hosts(catalog.live_hotels(conn))
+    return render(request, "pages/hosts.html", hosts=hosts)
+
+
+@router.get("/hosts/{slug}")
+def host_page(request: Request, slug: str):
+    """One host: their face and words, why we chose their place, their places nearby, how the place runs, the
+    place itself and a way to ask them a question. Only with the host's consent, and never for a demo place."""
+    stay = _stay_from(request)
+    with db.connect() as conn:
+        found = catalog.hotel_by_slug(conn, slug)
+        h = next((x for x in catalog.live_hotels(conn) if found and x["id"] == found["id"]), None)
+        if not h or not h.get("host") or h.get("demo"):
+            return render(request, "pages/not_found.html", status_code=404)
+        path = destinations.host_path(h)
+        if request.url.path != path:
+            return RedirectResponse(_same_query(path, request), status_code=301)
+        tips = catalog.place_tips(conn, h["id"])
+        verification = kinds.verification(h, kinds.checks_by_hotel(conn, [h["id"]]).get(h["id"]))
+    c = next((x for x in destinations.COUNTRIES if x["name"] == h.get("country")), None)
+    base = base_url(request)
+    photo = h["host"].get("photo")
+    share = seo.absolute(f"{photo}?size=card" if photo else (h.get("images") or [None])[0], base)
+    return render(request, "pages/host.html", hotel=h, host=h["host"], tips=tips, verification=verification,
+                  stay=stay, can_ask=bool(enquiries.hotel_number(h)), country=c, share_image=share,
+                  canonical=base + path)
 
 
 @router.get("/sitemap.xml")

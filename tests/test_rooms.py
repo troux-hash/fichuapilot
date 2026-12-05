@@ -80,7 +80,7 @@ def test_too_few_rooms_left_is_explained():
 
 def test_big_groups_get_a_several_rooms_search():
     page = guest.get("/search", params={"destination": "Kigali", **STAY, "guests": 12}).text
-    hint = re.search(r'href="/search\?([^"]+)">Search for 12 guests in (\d) rooms', page)
+    hint = re.search(r'href="/stays\?([^"]+)">Search for 12 guests in (\d) rooms', page)
     assert hint, "expected a one-tap search with several rooms"
-    follow = guest.get("/search?" + hint.group(1).replace("&amp;", "&")).text
+    follow = guest.get("/stays?" + hint.group(1).replace("&amp;", "&")).text
     assert "No room" not in follow and f"{hint.group(2)} rooms" in follow

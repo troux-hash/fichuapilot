@@ -26,7 +26,7 @@
 {% set v = verification %}
 {% set ask_query = dict(stay.as_params(), kind=picked) %}
 <div class="container place-page">
-  <a class="back-link" href="/search?{{ back_qs }}">← {{ t("Back to results") }}</a>
+  <a class="back-link" href="/stays?{{ back_qs }}">← {{ t("Back to results") }}</a>
   {% if date_note %}<div class="alert alert-info date-note" role="status">{{ date_note }}</div>{% endif %}
   {% if hotel.demo %}<div class="alert alert-warning" role="note"><strong>{{ t("Demo place.") }}</strong> {{ t("Shown to explain how Fichua works. It is not a real listing, and nothing here has been checked.") }}</div>{% endif %}
 
@@ -58,29 +58,11 @@
   </section>
   {% endif %}
 
-  {% if hotel.why %}
-  <section class="place-section why-place" aria-labelledby="why-title">
-    <p class="eyebrow">{{ t("Behind the place") }}</p>
-    <h2 id="why-title">{{ t("Here is why we chose this place") }}</h2>
-    <ol class="why-place__list">{% for r in hotel.why.reasons %}<li>{{ r }}</li>{% endfor %}</ol>
-    {% set w = hotel.why %}
-    {% if w.by and w.on %}<p class="why-place__sign">{{ t("{name}, Fichua, after the visit of {date}", name=w.by, date=fdate(w.on, 'long')) }}</p>
-    {% elif w.on %}<p class="why-place__sign">{{ t("The Fichua team, after the visit of {date}", date=fdate(w.on, 'long')) }}</p>
-    {% elif w.by %}<p class="why-place__sign">{{ t("{name}, Fichua", name=w.by) }}</p>{% endif %}
-  </section>
-  {% endif %}
+  {{ ui.why_place(hotel) }}
 
   {{ ui.standard(v, hotel) }}
 
-  {% if hotel.practice.any %}
-  <section class="place-section" aria-labelledby="runs-title">
-    <h2 id="runs-title">{{ t("How this place runs") }}</h2>
-    {% for p in kinds.PRACTICE %}
-    <div class="box box--tight runs"><strong>{{ pick(p.name) }}</strong>
-      {% if hotel.practice[p.id] %}<span>{{ hotel.practice[p.id] }}</span>{% else %}<span class="muted">{{ t("Not yet verified") }}</span>{% endif %}</div>
-    {% endfor %}
-  </section>
-  {% endif %}
+  {{ ui.runs(hotel) }}
 
   <section class="place-section">
     <h2>{{ t("About this place") }}</h2>
@@ -159,14 +141,7 @@
   {# Phones: where the money goes, which laptops see in the booking box beside the page. #}
   <div class="only-phone">{{ ui.money_panel(cheapest.total_price if cheapest else none, commission, compact=true, suffix='p') }}</div>
 
-  {% if tips %}
-  <section class="place-section tips" aria-labelledby="tips-title">
-    <h2 id="tips-title">{% if hotel.host %}{{ t("{name}’s places nearby", name=hotel.host.name) }}{% else %}{{ t("Places nearby, from your host") }}{% endif %}</h2>
-    <ul class="tips__list">
-      {% for tip in tips %}<li class="tips__item"><strong>{{ tip.name }}</strong>{% if tip.why or tip.distance %}<span class="muted">{{ [tip.why, tip.distance]|select|join(' · ') }}</span>{% endif %}</li>{% endfor %}
-    </ul>
-  </section>
-  {% endif %}
+  {{ ui.tips(hotel, tips) }}
 
   <section class="place-section">
     <h2>{{ t("Good to know") }}</h2>

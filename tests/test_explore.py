@@ -1,0 +1,196 @@
+"""Step 2 of the December 2026 upgrade, part B (5 Dec 2026): results live at /stays (old links follow them); Explore
+shows the three countries, each with a page of its places, cities, types of stay and practical facts, counting real
+places only; Connect shows the hosts who chose to be seen, each with a page, never on a demo place."""
+import re
+from contextlib import contextmanager
+
+from fastapi.testclient import TestClient
+
+from fichua import web
+from fichua.db import db
+from fichua.main import app
+from fichua.services import catalog, destinations
+
+guest = TestClient(app)
+HOST_COLS = ("is_demo", "host_name", "host_role", "host_languages", "host_welcome", "host_consent_at",
+             "why_chosen", "why_by", "why_on")
+
+
+def _client() -> TestClient:
+    return TestClient(app)  # its own cookies: following the language links sets one
+
+
+def _place(country: str = "Rwanda") -> dict:
+    with db.connect() as conn:
+        return dict(conn.one("SELECT id, name, city, country FROM hotels WHERE is_active = TRUE AND status = 'live' "
+                             "AND country = :c ORDER BY name", {"c": country}))
+
+
+def _real_count(country: str) -> int:
+    with db.connect() as conn:
+        return sum(1 for h in catalog.live_hotels(conn) if h["country"] == country and not h["demo"])
+
+
+@contextmanager
+def _demo(country: str):
+    """Every place in the country as a demo place for the test, then each exactly as it was."""
+    with db.connect() as conn:
+        rows = conn.all("SELECT id, is_demo FROM hotels WHERE country = :c", {"c": country})
+        conn.run("UPDATE hotels SET is_demo = TRUE WHERE country = :c", {"c": country})
+    try:
+        yield
+    finally:
+        with db.connect() as conn:
+            for r in rows:
+                conn.run("UPDATE hotels SET is_demo = :d WHERE id = :id", {"d": r["is_demo"], "id": r["id"]})
+
+
+@contextmanager
+def _host(hotel_id: str, demo: bool = False):
+    """Divine, who ticked the box to show her profile on the place (or on a demo place), then the place as it was."""
+    with db.connect() as conn:
+        row = dict(conn.one(f"SELECT {', '.join(HOST_COLS)} FROM hotels WHERE id = :id", {"id": hotel_id}))
+        conn.run("UPDATE hotels SET is_demo = :demo, host_name = 'Divine', host_role = 'Owner', "
+                 "host_languages = 'English, French', host_welcome = 'The art in the lobby changes every month.', "
+                 "host_consent_at = CURRENT_TIMESTAMP WHERE id = :id", {"demo": demo, "id": hotel_id})
+    web.forget_rates()  # the Connect pillar's count is kept for a minute
+    try:
+        yield destinations.host_path({"id": hotel_id, "host": {"name": "Divine"}})
+    finally:
+        with db.connect() as conn:
+            conn.run(f"UPDATE hotels SET {', '.join(f'{c} = :{c}' for c in HOST_COLS)} WHERE id = :id",
+                     {**row, "id": hotel_id})
+        web.forget_rates()
+
+
+def _pillars(page: str) -> list[str]:
+    return re.findall(r'href="([^"]+)"', page.split('<nav class="pillars"', 1)[1].split("</nav>", 1)[0])
+
+
+def test_results_live_at_stays_and_old_links_follow():
+    r = guest.get("/search", params={"where": "city:Kigali", "dates": "any"}, follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"].startswith("/stays?")
+    assert "Kigali" in r.headers["location"] and "dates=any" in r.headers["location"]
+    assert guest.get("/search", follow_redirects=False).headers["location"] == "/stays"
+    results = guest.get(r.headers["location"])
+    assert results.status_code == 200 and 'href="/stays/rwanda/' in results.text  # Kigali's places
+    for page in (results.text, guest.get("/").text, guest.get("/where").text):
+        assert 'href="/search' not in page and 'action="/search"' not in page
+
+
+def test_explore_shows_the_three_countries_with_real_counts_only():
+    page = guest.get("/destinations").text
+    assert "Three countries. Endless reasons to go." in page and 'aria-current="page"' in page
+    for c in destinations.COUNTRIES:
+        assert f'href="/destinations/{c["slug"]}"' in page and c["line"] in page
+    rwanda = page.split('href="/destinations/rwanda"', 1)[1].split("</a>", 1)[0]
+    n = _real_count("Rwanda")
+    assert n and ("Explore 1 place" if n == 1 else f"Explore {n} places") in rwanda
+    with _demo("Rwanda"):  # demo places are never counted
+        rwanda = guest.get("/destinations").text.split('href="/destinations/rwanda"', 1)[1].split("</a>", 1)[0]
+        assert "See the places" in rwanda and "Explore" not in rwanda
+
+
+def test_a_country_has_its_line_places_and_the_facts_we_can_stand_behind():
+    page = guest.get("/destinations/rwanda").text
+    assert "<title>Independent hotels and lodges in Rwanda · " in page and "Reconnect with what matters." in page
+    assert re.search(r'rel="canonical" href="https?://[^"]+/destinations/rwanda"', page)
+    assert "Where to stay in Rwanda" in page and "Good to know before you go" in page
+    facts = page.split('class="facts"', 1)[1].split("</dl>", 1)[0]
+    for fact in ("Rwandan franc (RWF)", "You pay in US dollars.", "UTC+2, all year round", "+250",
+                 "Official languages", "Kinyarwanda, English, French and Swahili"):
+        assert fact in facts, fact
+    stays = set(re.findall(r'href="(/stays/[a-z-]+)/', page))
+    assert stays == {"/stays/rwanda"}  # its places, and only its places
+    city = _place()["city"]
+    assert f'href="/stays?where=city%3A{city}"' in page
+    n = _real_count("Rwanda")
+    assert f'<span class="chip__count">' in page and ("Explore 1 place" if n == 1 else f"Explore {n} places") in page
+    with _demo("Rwanda"):
+        demo = guest.get("/destinations/rwanda").text
+        assert "chip__count" not in demo and "See the places" in demo and "Explore" not in demo.split("<main", 1)[1]
+    benin = guest.get("/destinations/benin").text
+    for fact in ("West African CFA franc (FCFA)", "UTC+1, all year round", "+229", "Official language<", "French"):
+        assert fact in benin, fact
+    ivory = guest.get("/destinations/cote-d-ivoire").text
+    assert "Côte d’Ivoire" in ivory and "UTC+0, all year round" in ivory and "+225" in ivory
+    assert 'href="/destinations/rwanda"' in ivory and 'href="/destinations/benin"' in ivory  # the other two
+    # One address per country; nothing for a country Fichua doesn't cover.
+    r = guest.get("/destinations/Rwanda", follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "/destinations/rwanda"
+    assert guest.get("/destinations/kenya").status_code == 404
+
+
+def test_a_country_reads_in_french_chinese_and_portuguese():
+    words = {
+        "fr": {"cote-d-ivoire": ["Hôtels et lodges indépendants en Côte d’Ivoire", "Où séjourner en Côte d’Ivoire",
+                                 "Fuseau horaire", "Franc CFA d’Afrique de l’Ouest (FCFA)", "Langue officielle"],
+               "benin": ["Où séjourner au Bénin"]},
+        "zh": {"rwanda": ["卢旺达的独立酒店与民宿", "在卢旺达住哪里", "卢旺达法郎（RWF）", "卢旺达语、英语、法语和斯瓦希里语"]},
+        "pt": {"cote-d-ivoire": ["Onde ficar na Costa do Marfim", "Franco CFA da África Ocidental (FCFA)"],
+               "rwanda": ["Onde ficar em Ruanda", "kinyarwanda, inglês, francês e suaíli"]},
+    }
+    for lang, pages in words.items():
+        client = _client()
+        client.get(f"/lang/{lang}?next=/destinations")
+        assert ("Destinos" if lang == "pt" else "目的地" if lang == "zh" else "Destinations") in client.get("/").text
+        for slug, lines in pages.items():
+            page = client.get(f"/destinations/{slug}").text
+            for line in lines:
+                assert line in page, (lang, slug, line)
+
+
+def test_connect_waits_for_a_host_who_chose_to_be_seen():
+    web.forget_rates()
+    place = _place()
+    empty = guest.get("/hosts").text
+    assert "Hosts appear here once they choose to share their profile." in empty and 'content="noindex"' in empty
+    home = guest.get("/").text
+    assert _pillars(home) == ["/stays", "/destinations"] and 'href="/hosts' not in home
+    with _host(place["id"]) as path:
+        home = guest.get("/").text
+        assert _pillars(home) == ["/stays", "/destinations", "/hosts"] and "Meet the hosts" in home
+        hosts = guest.get("/hosts").text
+        assert f'href="{path}"' in hosts and "Divine" in hosts and "The art in the lobby changes every month." in hosts
+        assert "noindex" not in hosts and "Owner · " + place["name"] in hosts
+        assert f'href="{path}"' in guest.get("/destinations/rwanda").text  # and on her country's page
+        assert f'href="{path}"' not in guest.get("/destinations/benin").text
+    with _host(place["id"], demo=True) as path:  # a demo place has no real host to meet
+        assert _pillars(guest.get("/").text) == ["/stays", "/destinations"]
+        assert "Divine" not in guest.get("/hosts").text and guest.get(path).status_code == 404
+
+
+def test_a_host_page_leads_to_the_stay_and_has_one_address():
+    place = _place()
+    with db.connect() as conn:
+        hotel = catalog.get_hotel(conn, place["id"])
+    with _host(place["id"]) as path:
+        with db.connect() as conn:
+            conn.run("UPDATE hotels SET why_chosen = :w, why_by = 'Grace', why_on = '2026-11-28' WHERE id = :id",
+                     {"w": "The owner knows every artist on the walls.\nQuiet rooms on a busy street.", "id": place["id"]})
+        assert path == f"/hosts/divine-{catalog.slugify(place['id'])}"
+        page = guest.get(path).text
+        assert "Meet the host" in page and '<h1 id="host-title" class="host-hero__name">Divine</h1>' in page
+        assert "The art in the lobby changes every month." in page and "Speaks English and French" in page
+        assert f"<title>Divine, your host at {place['name']} · " in page
+        assert re.search(rf'rel="canonical" href="https?://[^"]+{re.escape(path)}"', page)
+        assert "Stay with Divine" in page and f'href="{hotel["path"]}#rooms"' in page and "See rooms and book" in page
+        assert "Here is why we chose this place" in page and "The owner knows every artist on the walls." in page
+        assert "Grace, Fichua, after the visit of" in page
+        assert 'href="/destinations/rwanda"' in page and "More places in Rwanda" in page
+        # Another name, or capitals, in the link: on to the one address, keeping the dates.
+        r = guest.get(f"/hosts/someone-{place['id']}?guests=3", follow_redirects=False)
+        assert r.status_code == 301 and r.headers["location"] == path + "?guests=3"
+    assert guest.get(path).status_code == 404  # consent withdrawn: no page
+    assert guest.get("/hosts/nobody-xx-0000").status_code == 404
+
+
+def test_the_sitemap_lists_explore_and_the_hosts_who_chose_to_be_seen():
+    xml = guest.get("/sitemap.xml").text
+    for path in ("/stays", "/destinations", "/destinations/rwanda", "/destinations/benin",
+                 "/destinations/cote-d-ivoire", "/help"):
+        assert f"{path}</loc>" in xml, path
+    assert "/hosts" not in xml
+    with _host(_place()["id"]) as path:
+        xml = guest.get("/sitemap.xml").text
+        assert "/hosts</loc>" in xml and f"{path}</loc>" in xml

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui with context %}
+{% set summary = host.welcome or t("{name} welcomes you at {place}, {city}.", name=host.name, place=hotel.name, city=hotel.city) %}
+{% block title %}{{ t("{name}, your host at {place}", name=host.name, place=hotel.name) }} · {{ app_name }}{% endblock %}
+{% block meta %}
+<meta name="description" content="{{ summary|truncate(160, killwords=false, end='…') }}">
+<link rel="canonical" href="{{ canonical }}">
+<meta property="og:site_name" content="{{ app_name }}">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:title" content="{{ t('{name}, your host at {place}', name=host.name, place=hotel.name) }}">
+<meta property="og:description" content="{{ summary|truncate(200, killwords=false, end='…') }}">
+{% if share_image %}<meta property="og:image" content="{{ share_image }}">{% endif %}
+{% endblock %}
+
+{# One host (step 2 of the December brief, 5 Dec 2026), with their consent and on a real place only: their face and
+   welcome, a way to ask them a question, their place with its seal, why we chose it, their places nearby and how the
+   place runs. Booking stays on Fichua: the place's rooms are one tap away. #}
+{% block content %}
+{% set v = verification %}
+<div class="container host-page">
+  <a class="back-link" href="/hosts">← {{ t("Meet the hosts") }}</a>
+
+  <section class="host-hero" aria-labelledby="host-title">
+    {{ ui.host_face(host, 'host-hero__photo', eager=true) }}
+    <div class="host-hero__body">
+      <p class="eyebrow">{{ t("Meet the host") }}</p>
+      <h1 id="host-title" class="host-hero__name">{{ host.name }}</h1>
+      <p class="host-hero__place">{% if host.role %}{{ t(host.role) }} · {% endif %}<a href="{{ hotel.path }}">{{ hotel.name }}</a><span class="muted"> · {{ ui.place_where(hotel) }}</span></p>
+      {% if host.languages %}{% set spoken = [] %}{% for l in host.languages %}{% set _ = spoken.append(t(l)) %}{% endfor %}<p class="host-hero__speaks">{{ t("Speaks {langs}", langs=join_words(spoken)) }}</p>{% endif %}
+      {% if host.welcome %}<blockquote class="host-hero__welcome">“{{ host.welcome }}”</blockquote>{% endif %}
+      {% if can_ask %}{{ ui.ask_link(hotel, stay, t("Ask {name} on WhatsApp", name=host.name)) }}
+      {{ ui.backed_note(host.name) }}{% endif %}
+    </div>
+  </section>
+
+  <section class="place-section host-place" aria-labelledby="stay-title">
+    <h2 id="stay-title">{{ t("Stay with {name}", name=host.name) }}</h2>
+    <a class="host-place__card" href="{{ hotel.path }}">
+      {% if hotel.images %}<span class="host-place__photo">{{ ui.photo(hotel.images[0], hotel.name, sizes='(min-width: 760px) 280px, 92vw') }}</span>{% endif %}
+      <span class="host-place__body">
+        <span class="kind-label">{{ kind_name(hotel.kind) }}{% if hotel.kind_also %} · {{ kind_name(hotel.kind_also) }}{% endif %}</span>
+        <strong class="host-place__name">{{ hotel.name }}</strong>
+        <span class="muted">{{ ui.place_where(hotel) }}</span>
+        <span class="host-place__seal">{{ ui.verified_line(v, hotel) }}</span>
+      </span>
+    </a>
+    <a class="btn btn-book" href="{{ hotel.path }}#rooms">{{ t("See rooms and book") }}</a>
+  </section>
+
+  {{ ui.why_place(hotel) }}
+
+  {{ ui.tips(hotel, tips) }}
+
+  {{ ui.runs(hotel) }}
+
+  {% if country %}<p class="host-page__more"><a href="/destinations/{{ country.slug }}">{{ t("More places {in_country}", in_country=t(country.within)) }} <span aria-hidden="true">→</span></a></p>{% endif %}
+</div>
+{% endblock %}

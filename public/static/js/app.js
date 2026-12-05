@@ -79,7 +79,7 @@
       items.forEach((r) => {
         const a = document.createElement("a");
         a.className = "chip";
-        a.href = "/search?" + new URLSearchParams(r);
+        a.href = "/stays?" + new URLSearchParams(r);
         const fmt = (s) => new Date(s + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" });
         a.textContent = `${r.destination} · ${fmt(r.check_in)}–${fmt(r.check_out)} · ${r.guests}`;
         list.appendChild(a);

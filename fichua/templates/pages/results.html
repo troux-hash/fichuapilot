@@ -40,12 +40,12 @@
 
   {% if full %}
   <p class="muted small full-note">{{ tn(full, "1 more place is full on these dates.", "{n} more places are full on these dates.") }}
-    <a href="/search?{{ qs(base, dates='any', check_in=none, check_out=none) }}">{{ t("See them without dates") }}</a></p>
+    <a href="/stays?{{ qs(base, dates='any', check_in=none, check_out=none) }}">{{ t("See them without dates") }}</a></p>
   {% endif %}
 
   {% if count == 0 and largest_room and stay.guests > largest_room * stay.rooms %}
   <div class="alert alert-info" role="status">{{ t("No single room here sleeps {guests} guests: the largest sleeps {n}.", guests=stay.guests, n=largest_room) }}
-    {% if rooms_hint %}<a href="/search?{{ qs(base, rooms=rooms_hint) }}">{{ t("Search for {guests} guests in {rooms} rooms", guests=stay.guests, rooms=rooms_hint) }}</a>{% endif %}</div>
+    {% if rooms_hint %}<a href="/stays?{{ qs(base, rooms=rooms_hint) }}">{{ t("Search for {guests} guests in {rooms} rooms", guests=stay.guests, rooms=rooms_hint) }}</a>{% endif %}</div>
   {% endif %}
 
   {% if count < 2 %}
@@ -54,9 +54,9 @@
     <p class="muted small">{{ t("We only list places our team has checked, so the choice is smaller. Try:") }}</p>
     <div class="options">
       {% for w in widen %}
-        {% if w.kind == 'all_kinds' %}{% set href = '/search?' ~ qs(base, kind=none) %}{% set label = t("Every type of stay, {where}", where=ui.where_label(where)) %}
-        {% elif w.kind == 'everywhere' %}{% set href = '/search?' ~ qs(base, where=none) %}{% set label = t("{kinds}, anywhere", kinds=ui.kinds_summary(picked)) %}
-        {% else %}{% set href = '/search?' ~ qs(base, dates='any', check_in=none, check_out=none) %}{% set label = t("The same search without dates") %}{% endif %}
+        {% if w.kind == 'all_kinds' %}{% set href = '/stays?' ~ qs(base, kind=none) %}{% set label = t("Every type of stay, {where}", where=ui.where_label(where)) %}
+        {% elif w.kind == 'everywhere' %}{% set href = '/stays?' ~ qs(base, where=none) %}{% set label = t("{kinds}, anywhere", kinds=ui.kinds_summary(picked)) %}
+        {% else %}{% set href = '/stays?' ~ qs(base, dates='any', check_in=none, check_out=none) %}{% set label = t("The same search without dates") %}{% endif %}
         <a class="option" href="{{ href }}"><span>{{ label }}</span><span class="option__count">{{ w.count }}</span></a>
       {% endfor %}
     </div>

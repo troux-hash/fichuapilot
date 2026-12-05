@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block title %}{{ t("Meet the hosts") }} · {{ app_name }}{% endblock %}
+{% block meta %}
+<meta name="description" content="{{ t('Meet the people who make your stay') }}. {{ t('Closer to your host. Backed by Fichua.') }}">
+{% if not hosts %}<meta name="robots" content="noindex">{% endif %}
+<meta property="og:site_name" content="{{ app_name }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ t('Meet the hosts') }} · {{ app_name }}">
+<meta property="og:description" content="{{ t('Closer to your host. Backed by Fichua.') }}">
+<meta property="og:image" content="{{ base_url(request) }}/static/img/brand/share.png">
+{% endblock %}
+
+{# Connect · Meet the hosts (step 2 of the December brief, 5 Dec 2026): the people behind the places, only those who
+   ticked the box in the partner portal, and never on a demo place. No invented faces: until a host consents, the page
+   says hosts appear here once they choose to, and the Connect pillar stays out of the header. #}
+{% block content %}
+<div class="container container--wide hosts-page">
+  <header class="explore-page__head">
+    <p class="eyebrow">{{ t("Connect") }}</p>
+    <h1 class="page-title">{{ t("Meet the people who make your stay") }}</h1>
+    <p class="lede">{{ t("Closer to your host. Backed by Fichua.") }}</p>
+  </header>
+  {% if hosts %}
+  <div class="host-grid host-grid--wide">
+    {% for h in hosts %}{{ ui.host_tile(h, welcome=true) }}{% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">{{ t("Hosts appear here once they choose to share their profile.") }} <a href="/stays">{{ t("See every place") }}</a></p>
+  {% endif %}
+</div>
+{% endblock %}

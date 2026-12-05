@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from fichua import web
 from fichua.db import db
 from fichua.main import app
 
@@ -44,17 +45,21 @@ def test_every_page_wears_the_new_identity():
 
 
 def test_the_header_shows_only_pillars_that_lead_somewhere():
+    web.forget_rates()  # Connect's host count is kept for a minute
     guest = _client()
     home = guest.get("/").text
     pillars = home.split('<nav class="pillars"', 1)[1].split("</nav>", 1)[0]
-    assert re.findall(r'href="([^"]+)"', pillars) == ["/stays"] and "Hotels &amp; stays" in pillars
+    # Book, and Explore since step 2. Connect waits for a host who chose to be seen (test_explore covers it).
+    assert re.findall(r'href="([^"]+)"', pillars) == ["/stays", "/destinations"]
+    assert "Hotels &amp; stays" in pillars and "Destinations" in pillars
     stays = guest.get("/stays")
     assert stays.status_code == 200 and 'href="/stays" aria-current="page"' in stays.text
     assert "List your place" in home.split('<details class="menu">', 1)[1].split("</details>", 1)[0]
-    # Help & contact has its own page since step 2; Explore, offers, hosts, True Connections and accounts arrive with
-    # the rest of steps 2 to 4: nothing points at them yet.
+    # Help & contact and Explore have their pages since step 2; offers, True Connections and accounts arrive with
+    # steps 3 and 4, and Meet the hosts with the first host who chooses to be seen: nothing points at them yet.
     assert home.count('href="/help"') >= 3  # header, menu, footer
-    for later in ("/destinations", "/offers", "/hosts", "/connections", "/account"):
+    assert home.count('href="/destinations"') >= 3  # header, menu, footer
+    for later in ("/offers", "/hosts", "/connections", "/account"):
         assert f'href="{later}' not in home, later
 
 

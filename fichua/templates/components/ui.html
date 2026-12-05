@@ -141,6 +141,61 @@
 </section>
 {% endmacro %}
 
+{# Shared by a stay and its host's page (step 2): why we chose the place, how it runs, the host's places nearby. #}
+{% macro why_place(hotel) %}
+{% if hotel.why %}
+<section class="place-section why-place" aria-labelledby="why-title">
+  <p class="eyebrow">{{ t("Behind the place") }}</p>
+  <h2 id="why-title">{{ t("Here is why we chose this place") }}</h2>
+  <ol class="why-place__list">{% for r in hotel.why.reasons %}<li>{{ r }}</li>{% endfor %}</ol>
+  {% set w = hotel.why %}
+  {% if w.by and w.on %}<p class="why-place__sign">{{ t("{name}, Fichua, after the visit of {date}", name=w.by, date=fdate(w.on, 'long')) }}</p>
+  {% elif w.on %}<p class="why-place__sign">{{ t("The Fichua team, after the visit of {date}", date=fdate(w.on, 'long')) }}</p>
+  {% elif w.by %}<p class="why-place__sign">{{ t("{name}, Fichua", name=w.by) }}</p>{% endif %}
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro runs(hotel) %}
+{% if hotel.practice.any %}
+<section class="place-section" aria-labelledby="runs-title">
+  <h2 id="runs-title">{{ t("How this place runs") }}</h2>
+  {% for p in kinds.PRACTICE %}
+  <div class="box box--tight runs"><strong>{{ pick(p.name) }}</strong>
+    {% if hotel.practice[p.id] %}<span>{{ hotel.practice[p.id] }}</span>{% else %}<span class="muted">{{ t("Not yet verified") }}</span>{% endif %}</div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro tips(hotel, tips) %}
+{% if tips %}
+<section class="place-section tips" aria-labelledby="tips-title">
+  <h2 id="tips-title">{% if hotel.host %}{{ t("{name}’s places nearby", name=hotel.host.name) }}{% else %}{{ t("Places nearby, from your host") }}{% endif %}</h2>
+  <ul class="tips__list">
+    {% for tip in tips %}<li class="tips__item"><strong>{{ tip.name }}</strong>{% if tip.why or tip.distance %}<span class="muted">{{ [tip.why, tip.distance]|select|join(' · ') }}</span>{% endif %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endmacro %}
+
+{# A host's face: their photo in the arch (the arch shape is kept for host portraits), or their initial. #}
+{% macro host_face(host, cls='host-face', eager=false) -%}
+{%- if host.photo %}<img class="{{ cls }}" src="{{ host.photo }}?size=card" alt=""{% if not eager %} loading="lazy"{% endif %}>
+{%- else %}<span class="{{ cls }} {{ cls }}--initial" aria-hidden="true">{{ host.name[:1] }}</span>{% endif -%}
+{%- endmacro %}
+
+{# A host on Meet the hosts and on their country's page: face, name, role and place, where, and their welcome. #}
+{% macro host_tile(h, welcome=false) %}
+<a class="host-tile" href="{{ h.host_path }}">
+  {{ host_face(h.host, 'host-tile__photo') }}
+  <span class="host-tile__name">{{ h.host.name }}</span>
+  <span class="host-tile__place">{% if h.host.role %}{{ t(h.host.role) }} · {% endif %}{{ h.name }}</span>
+  <span class="host-tile__where">{{ place_where(h) }}</span>
+  {% if welcome and h.host.welcome %}<span class="host-tile__welcome">“{{ h.host.welcome|truncate(140, killwords=false, end='…') }}”</span>{% endif %}
+</a>
+{% endmacro %}
+
 {# How travellers pay. Visa works today; mobile money is shown as coming, never as available (decision of 25 Nov 2026). #}
 {% macro pay_methods(sentence=false) -%}
 {% if sentence %}{{ t("Pay by Visa card. Mobile money is coming soon.") }}{% else %}{{ t("Visa card. Mobile money is coming soon.") }}{% endif %}

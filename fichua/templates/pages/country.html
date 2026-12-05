@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% import "components/ui.html" as ui with context %}
+{% set cname = t(country.name)|replace("'", "’") %}
+{% set where = 'country:' ~ country.name %}
+{% set within = t(country.within) %}
+{% block title %}{{ t("Independent hotels and lodges {in_country}", in_country=within) }} · {{ app_name }}{% endblock %}
+{% block meta %}
+<meta name="description" content="{{ t(country.line) }} {{ t('Independent hotels and lodges {in_country}, checked by our team. Talk to your host, pay securely, see every fee.', in_country=within) }}">
+<link rel="canonical" href="{{ canonical }}">
+<meta property="og:site_name" content="{{ app_name }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:title" content="{{ cname }} · {{ app_name }}">
+<meta property="og:description" content="{{ t(country.line) }}">
+<meta property="og:image" content="{{ base_url(request) }}/static/img/brand/share.png">
+{% endblock %}
+
+{# A country (step 2 of the December brief, 5 Dec 2026): the brief's line, where to stay (cities and types of stay
+   from the live inventory), places with their prices, the hosts who chose to be seen, and the practical facts we
+   can stand behind. Counts count real places only. Events, visas and travel advice wait until verified. #}
+{% block content %}
+<section class="country-hero country-hero--{{ country.slug }}" aria-labelledby="country-title">
+  <div class="container container--wide country-hero__inner">
+    <a class="country-hero__back" href="/destinations">← {{ t("Destinations") }}</a>
+    <h1 id="country-title" class="country-hero__name">{{ cname }}</h1>
+    <p class="country-hero__line">{{ t(country.line) }}</p>
+    <a class="btn btn-book" href="/stays?{{ qs({'where': where}) }}">{% if real %}{{ tn(real, "Explore 1 place", "Explore {n} places") }}{% else %}{{ t("See the places") }}{% endif %}</a>
+  </div>
+</section>
+
+<div class="container container--wide country-page">
+  {% if cities or types %}
+  <section class="place-section" aria-labelledby="where-title">
+    <h2 id="where-title">{{ t("Where to stay {in_country}", in_country=within) }}</h2>
+    {% if cities %}<p class="country-page__label">{{ t("Cities") }}</p>
+    <div class="chips">{% for city in cities %}<a class="chip" href="/stays?{{ qs({'where': city.where}) }}">{{ city.name }}{% if city.count %} <span class="chip__count">{{ city.count }}</span>{% endif %}</a>{% endfor %}</div>{% endif %}
+    {% if types %}<p class="country-page__label">{{ t("Types of stay") }}</p>
+    <div class="chips">{% for k in types %}<a class="chip" href="/stays?{{ qs({'where': where, 'kind': k.id}) }}">{{ kind_name(k.id) }}{% if k.count %} <span class="chip__count">{{ k.count }}</span>{% endif %}</a>{% endfor %}</div>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="place-section" aria-labelledby="stays-title">
+    <h2 id="stays-title">{{ t("Places to stay") }}</h2>
+    {% if places %}
+    <div class="place-grid">
+      {% for item in places[:6] %}{{ ui.place_card(item, base, [], stay, false, commission) }}{% endfor %}
+    </div>
+    {% if places|length > 6 %}<p><a class="btn btn-secondary" href="/stays?{{ qs({'where': where}) }}">{{ tn(places|length, "See 1 place", "See all {n} places") }}</a></p>{% endif %}
+    {% else %}
+    <p class="muted">{{ t("No places here yet.") }} <a href="/stays">{{ t("See every place") }}</a></p>
+    {% endif %}
+  </section>
+
+  {% if hosts %}
+  <section class="place-section" aria-labelledby="hosts-title">
+    <h2 id="hosts-title">{{ t("Meet the hosts") }}</h2>
+    <div class="host-grid">
+      {% for h in hosts %}{{ ui.host_tile(h) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="place-section country-facts" aria-labelledby="facts-title">
+    <h2 id="facts-title">{{ t("Good to know before you go") }}</h2>
+    <dl class="facts">
+      <div><dt>{{ t("Money") }}</dt><dd>{{ t(facts.currency) }}<span class="facts__note">{{ t("You pay in US dollars. Amounts in local money are estimates at today’s rate.") }}</span></dd></div>
+      <div><dt>{{ t("Time") }}</dt><dd>{{ t("{offset}, all year round", offset=facts.utc) }}</dd></div>
+      <div><dt>{{ t("Calling code") }}</dt><dd>{{ facts.dial }}</dd></div>
+      {% set spoken = [] %}{% for l in facts.languages %}{% set _ = spoken.append(t(l)) %}{% endfor %}
+      <div><dt>{{ t("Official languages") if facts.languages|length > 1 else t("Official language") }}</dt><dd>{{ join_words(spoken) }}</dd></div>
+    </dl>
+  </section>
+
+  <nav class="place-section country-others" aria-label="{{ t('Other destinations') }}">
+    <h2>{{ t("Other destinations") }}</h2>
+    <div class="options">
+      {% for o in others %}<a class="option" href="/destinations/{{ o.slug }}"><span class="option__stack"><span>{{ t(o.name)|replace("'", "’") }}</span><span class="muted small">{{ t(o.line) }}</span></span><span aria-hidden="true">→</span></a>{% endfor %}
+    </div>
+  </nav>
+</div>
+{% endblock %}

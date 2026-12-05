@@ -881,7 +881,8 @@ a.seal:hover { text-decoration: none; filter: var(--btn-hover-filter); }
 /* Chinese (29 Nov 2026): the tracked capital-letter labels keep Chinese characters at their natural spacing. */
 html:lang(zh) :where(.label-caps, .trust__eyebrow, .hero__eyebrow, .search__field > label, .search__field > .label,
   .recent .label, .hotel-head__eyebrow, .facts dt, .host__eyebrow, .detail-grid dt, .door__facts dt, .receipt__eyebrow,
-  .receipt__grid dt, .legal__eyebrow, .pilot-strip strong, .pilot-banner strong, .money-panel__title, .eyebrow) { letter-spacing: 0.02em; }
+  .receipt__grid dt, .legal__eyebrow, .pilot-strip strong, .pilot-banner strong, .money-panel__title, .eyebrow,
+  .country-page__label) { letter-spacing: 0.02em; }
 
 /* ==========================================================================
    Home, in the December 2026 brief's order (step 1 of the upgrade, 5 Dec 2026): the hero and its search, the trust
@@ -1179,3 +1180,72 @@ html:lang(zh) .country-card__line { font-style: normal; }
 .help-contact p { margin: 0; color: var(--color-ink-soft); }
 .help-contact__ways { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .help__terms { margin: 0; }
+
+/* ==========================================================================
+   Step 2, part B (5 Dec 2026): Explore (the destinations, a country) and Connect (meet the hosts, a host)
+   ========================================================================== */
+.explore-page, .hosts-page { padding-block: var(--space-7) var(--space-9); }
+.explore-page__head { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
+.explore-page__head .page-title { margin: 0; font-family: var(--font-display); font-weight: var(--weight-display); }
+.explore-page__head .lede { color: var(--color-ink-soft); }
+
+/* A country: a band in its card's colours on the home page (forest, white, ink) */
+.country-hero { padding-block: var(--space-6) var(--space-8); }
+.country-hero--rwanda { background: var(--forest); color: var(--linen); }
+.country-hero--benin { background: var(--color-surface); color: var(--ink); border-bottom: 1px solid var(--color-border); }
+.country-hero--cote-d-ivoire { background: var(--ink); color: var(--linen); }
+.country-hero__inner { display: grid; gap: var(--space-3); justify-items: start; }
+.country-hero__back { font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.country-hero--rwanda .country-hero__back { color: var(--sand-light); }
+.country-hero--cote-d-ivoire .country-hero__back { color: var(--sand); }
+.country-hero--benin .country-hero__back { color: var(--color-primary); }
+.country-hero__name { margin: var(--space-4) 0 0; font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--text-hero);
+  line-height: 1; letter-spacing: var(--tracking-display); color: inherit; }
+.country-hero__line { margin: 0; font-family: var(--font-display); font-style: italic; font-size: var(--text-xl); line-height: 1.35; }
+html:lang(zh) .country-hero__line { font-style: normal; }
+.country-hero .btn-book { margin-top: var(--space-3); }
+.country-page { padding-bottom: var(--space-9); }
+.country-page__label { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-xs); font-weight: var(--weight-heavy); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-muted); }
+.chip__count { font-size: var(--text-xs); font-weight: var(--weight-heavy); color: var(--color-primary); }
+.country-facts .facts dd { line-height: var(--leading-normal); }
+.facts__note { display: block; margin-top: 2px; color: var(--color-muted); }
+@media (min-width: 720px) { .country-others .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Hosts: their face in the arch, their name, role and place, and (on Meet the hosts) the start of their welcome */
+.host-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.host-tile { display: grid; justify-items: start; align-content: start; gap: var(--space-1); padding: var(--space-5); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-ink); text-decoration: none;
+  transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
+.host-tile:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+.host-tile__photo { width: 96px; height: 120px; margin-bottom: var(--space-2); border-radius: var(--radius-arch); object-fit: cover; background: var(--color-surface-2); }
+.host-tile__photo--initial { display: grid; place-items: center; font-family: var(--font-display); font-size: var(--text-3xl); color: var(--color-ink-soft); }
+.host-tile__name { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.2; }
+.host-tile__place { font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-primary); }
+.host-tile__where { font-size: var(--text-sm); color: var(--color-muted); }
+.host-tile__welcome { margin-top: var(--space-2); font-family: var(--font-display); font-style: italic; line-height: 1.45; color: var(--color-ink-soft); }
+html:lang(zh) .host-tile__welcome, html:lang(zh) .host-hero__welcome { font-style: normal; }
+
+.host-page { max-width: 920px; padding-bottom: var(--space-9); }
+.host-hero { display: grid; gap: var(--space-5); align-items: start; }
+@media (min-width: 720px) { .host-hero { grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-7); } }
+.host-hero__photo { width: 180px; height: auto; aspect-ratio: 4 / 5; border-radius: var(--radius-arch); object-fit: cover; background: var(--color-surface-2); }
+@media (min-width: 720px) { .host-hero__photo { width: 100%; } }
+.host-hero__photo--initial { display: grid; place-items: center; font-family: var(--font-display); font-size: var(--text-hero); color: var(--color-ink-soft); }
+.host-hero__body { display: grid; gap: var(--space-3); justify-items: start; min-width: 0; }
+.host-hero__body > * { margin: 0; }
+.host-hero__name { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--text-3xl); line-height: var(--leading-tight); }
+.host-hero__place { font-weight: var(--weight-bold); color: var(--color-ink-soft); }
+.host-hero__speaks { font-size: var(--text-sm); color: var(--color-muted); }
+.host-hero__welcome { max-width: 56ch; font-family: var(--font-display); font-style: italic; font-size: var(--text-xl); line-height: 1.45; color: var(--color-ink); }
+.host-place { display: grid; gap: var(--space-3); justify-items: start; }
+.host-place > h2 { margin: 0; }
+.host-place__card { display: grid; width: 100%; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  background: var(--color-surface); color: var(--color-ink); text-decoration: none; transition: box-shadow var(--speed) var(--ease); }
+@media (min-width: 640px) { .host-place__card { grid-template-columns: 260px minmax(0, 1fr); } }
+.host-place__card:hover { text-decoration: none; box-shadow: var(--shadow-glow); }
+.host-place__photo img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-surface-2); }
+.host-place__body { display: grid; align-content: center; gap: var(--space-1); padding: var(--space-4) var(--space-5); }
+.host-place__name { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-display); }
+.host-place__seal { margin-top: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-primary); }
+.host-page__more { margin-top: var(--space-7); font-weight: var(--weight-bold); }

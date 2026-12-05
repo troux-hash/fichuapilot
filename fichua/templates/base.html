@@ -44,10 +44,14 @@
     <div class="container container--wide site-header__row">
       {{ brand.logo() }}
       {# The brief's five pillars (December 2026): Book, Explore, Special offers, Connect, Belong. Each one appears
-         once its page exists, so no link leads nowhere: Explore (/destinations), Special offers (/offers), Connect
-         (/hosts) and Belong (/connections) arrive with steps 2 to 4 of the upgrade. #}
-      <nav class="pillars" aria-label="{{ t('Main') }}">{% block nav %}
-        <a class="pillar" href="/stays"{% if request.url.path in ('/stays', '/search') %} aria-current="page"{% endif %}><span class="pillar__name">{{ t("Book") }}</span><span class="pillar__line">{{ t("Hotels & stays") }}</span></a>
+         once its page has something real behind it, so no link leads nowhere: Explore since step 2; Connect once a
+         host has chosen to show their profile on a real place; Special offers (/offers) and Belong (/connections)
+         with steps 3 and 4. #}
+      {% set connect = hosts_shown() %}
+      <nav class="pillars" aria-label="{{ t('Main') }}">{% block nav %}{% set path = request.url.path %}
+        <a class="pillar" href="/stays"{% if path == '/stays' or path.startswith('/stays/') %} aria-current="page"{% endif %}><span class="pillar__name">{{ t("Book") }}</span><span class="pillar__line">{{ t("Hotels & stays") }}</span></a>
+        <a class="pillar" href="/destinations"{% if path.startswith('/destinations') %} aria-current="page"{% endif %}><span class="pillar__name">{{ t("Explore") }}</span><span class="pillar__line">{{ t("Destinations") }}</span></a>
+        {% if hosts_shown() %}<a class="pillar" href="/hosts"{% if path.startswith('/hosts') %} aria-current="page"{% endif %}><span class="pillar__name">{{ t("Connect") }}</span><span class="pillar__line">{{ t("Meet the hosts") }}</span></a>{% endif %}
       {% endblock %}</nav>
       {# Service on the right: help (/help since step 2), the booking and, from step 4, the traveller's own account.
          "Manage booking" keeps its name: Meta-approved WhatsApp messages send travellers to it by that name
@@ -67,6 +71,8 @@
           <summary>{{ t("Menu") }}</summary>
           <div class="menu__panel">
             <a href="/stays"><span class="menu__pillar">{{ t("Book") }}</span>{{ t("Hotels & stays") }}</a>
+            <a href="/destinations"><span class="menu__pillar">{{ t("Explore") }}</span>{{ t("Destinations") }}</a>
+            {% if connect %}<a href="/hosts"><span class="menu__pillar">{{ t("Connect") }}</span>{{ t("Meet the hosts") }}</a>{% endif %}
             <span class="menu__rule" aria-hidden="true"></span>
             <a href="/help">{{ t("Help & contact") }}<small>{{ t("Answers, and our team") }}</small></a>
             <a href="/manage">{{ t("Manage booking") }}<small>{{ t("Find, change or cancel it") }}</small></a>
@@ -96,6 +102,8 @@
             <h2 class="site-footer__title">{{ t("Travellers") }}</h2>
             <ul>
               <li><a href="/stays">{{ t("Hotels & stays") }}</a></li>
+              <li><a href="/destinations">{{ t("Destinations") }}</a></li>
+              {% if hosts_shown() %}<li><a href="/hosts">{{ t("Meet the hosts") }}</a></li>{% endif %}
               <li><a href="/manage">{{ t("Manage booking") }}</a></li>
               <li><a href="/help">{{ t("Help & contact") }}</a></li>
             </ul>

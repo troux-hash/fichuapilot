@@ -4,7 +4,7 @@
 {% block body_class %}has-sticky-cta{% endblock %}
 
 {% block content %}
-<form class="container container--narrow where-page" action="/search" method="get" data-where-form>
+<form class="container container--narrow where-page" action="/stays" method="get" data-where-form>
   {% for k in picked %}<input type="hidden" name="kind" value="{{ k }}">{% endfor %}
   <header class="page-head">
     <h1>{{ t("Where and when") }}</h1>
