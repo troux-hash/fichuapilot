@@ -15,8 +15,8 @@
 <meta property="og:image" content="{{ base_url(request) }}/static/img/brand/share.png">
 {% endblock %}
 
-{# A country (step 2 of the December brief, 5 Dec 2026): the brief's line, where to stay (cities and types of stay
-   from the live inventory), places with their prices, the hosts who chose to be seen, and the practical facts we
+{# A country (step 2 of the December brief, 5 Dec 2026): the brief's line, where to stay (types of stay from the
+   live inventory; no breakdown by city), places with their prices, the hosts who chose to be seen, and the practical facts we
    can stand behind. Counts count real places only. Events, visas and travel advice wait until verified. #}
 {% block content %}
 <section class="country-hero country-hero--{{ country.slug }}" aria-labelledby="country-title">
@@ -29,13 +29,12 @@
 </section>
 
 <div class="container container--wide country-page">
-  {% if cities or types %}
+  {# The country as one destination (5 Dec 2026): types of stay, no breakdown by city. #}
+  {% if types %}
   <section class="place-section" aria-labelledby="where-title">
     <h2 id="where-title">{{ t("Where to stay {in_country}", in_country=within) }}</h2>
-    {% if cities %}<p class="country-page__label">{{ t("Cities") }}</p>
-    <div class="chips">{% for city in cities %}<a class="chip" href="/stays?{{ qs({'where': city.where}) }}">{{ city.name }}{% if city.count %} <span class="chip__count">{{ city.count }}</span>{% endif %}</a>{% endfor %}</div>{% endif %}
-    {% if types %}<p class="country-page__label">{{ t("Types of stay") }}</p>
-    <div class="chips">{% for k in types %}<a class="chip" href="/stays?{{ qs({'where': where, 'kind': k.id}) }}">{{ kind_name(k.id) }}{% if k.count %} <span class="chip__count">{{ k.count }}</span>{% endif %}</a>{% endfor %}</div>{% endif %}
+    <p class="country-page__label">{{ t("Types of stay") }}</p>
+    <div class="chips">{% for k in types %}<a class="chip" href="/stays?{{ qs({'where': where, 'kind': k.id}) }}">{{ kind_name(k.id) }}{% if k.count %} <span class="chip__count">{{ k.count }}</span>{% endif %}</a>{% endfor %}</div>
   </section>
   {% endif %}
 

@@ -3,7 +3,8 @@
 Countries carry the brief's line and only the practical facts Fichua can stand behind: the local currency, the time,
 the dialling code and the official languages. Events, visas and travel advice wait until the team has verified them
 (the brief's own rule: "Verify all events, travel information and bookable concepts before publishing").
-Places, cities, types of stay and hosts come from the live inventory; counts only ever count real places.
+Places, types of stay and hosts come from the live inventory, by country (never by city); counts only ever count
+real places.
 """
 from __future__ import annotations
 
@@ -59,16 +60,10 @@ def count_hosts(conn: Connection) -> int:
 
 
 def overview(c: dict, hotels: list[dict]) -> dict:
-    """A country's places: its cities and types of stay (with counts of real places only), and its public hosts."""
+    """A country's places as one destination: its types of stay (counting real places only) and its public hosts.
+    No breakdown by city (5 Dec 2026)."""
     here = [h for h in hotels if h.get("country") == c["name"]]
     real = [h for h in here if not h.get("demo")]
-    cities: dict[str, dict] = {}
-    for h in here:
-        city = (h.get("city") or "").strip()
-        if city:
-            entry = cities.setdefault(city, {"name": city, "where": f"city:{city}", "count": 0})
-            entry["count"] += 0 if h.get("demo") else 1
     types = [{"id": k, "count": sum(1 for h in real if kinds.matches(h, [k]))}
              for k in kinds.KIND_IDS if any(kinds.matches(h, [k]) for h in here)]
-    return {"total": len(here), "real": len(real), "cities": sorted(cities.values(), key=lambda x: x["name"]),
-            "types": types, "hosts": public_hosts(here)}
+    return {"total": len(here), "real": len(real), "types": types, "hosts": public_hosts(here)}

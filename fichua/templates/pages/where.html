@@ -19,7 +19,7 @@
       {% for o in options %}
       <label class="option option--level{{ o.level }}">
         <input type="radio" name="where" value="{{ o.value }}" {% if o.value == chosen %}checked{% endif %}>
-        <span>{% if o.level == 0 %}{{ t("Anywhere") }}{% elif o.level == 1 %}{{ t(o.country) }}{% else %}{{ o.city }}{% endif %}</span>
+        <span>{% if o.level == 0 %}{{ t("Anywhere") }}{% else %}{{ t(o.country)|replace("'", "’") }}{% endif %}</span>
         <span class="option__count">{{ o.count }}</span>
       </label>
       {% endfor %}

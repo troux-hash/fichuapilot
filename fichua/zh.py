@@ -562,7 +562,6 @@ _ZH: dict[str, str] = {
     'Independent hotels and lodges {in_country}, checked by our team. Talk to your host, pay securely, see every fee.': '{in_country}的独立酒店与民宿，均经我们团队核实。与房东直接沟通，安全付款，每笔费用一目了然。',
     'Independent hotels and lodges in Rwanda, Benin and Côte d’Ivoire, checked by our team.': '卢旺达、贝宁和科特迪瓦的独立酒店与民宿，均经我们团队核实。',
     'Where to stay {in_country}': '在{in_country}住哪里',
-    'Cities': '城市',
     'Types of stay': '住宿类型',
     'Places to stay': '住处',
     'See 1 place': '查看 1 个住处',
@@ -583,7 +582,7 @@ _ZH: dict[str, str] = {
     'Hosts appear here once they choose to share their profile.': '房东选择公开个人资料后，就会出现在这里。',
     'Meet the host': '认识房东',
     '{name}, your host at {place}': '{name}，您在 {place} 的房东',
-    '{name} welcomes you at {place}, {city}.': '{name} 在 {city} 的 {place} 欢迎您。',
+    '{name} welcomes you at {place}, {country}.': '{name} 在{country}的 {place} 欢迎您。',
     'Stay with {name}': '入住 {name} 的住处',
     'More places {in_country}': '{in_country}的更多住处',
     # Added 5 Dec 2026, step 2 of the upgrade, part C: My Bookings by email link.

@@ -587,7 +587,6 @@ _FR: dict[str, str] = {
     'Independent hotels and lodges {in_country}, checked by our team. Talk to your host, pay securely, see every fee.': 'Des hôtels et lodges indépendants {in_country}, vérifiés par notre équipe. Parlez à votre hôte, payez en toute sécurité, voyez chaque frais.',
     'Independent hotels and lodges in Rwanda, Benin and Côte d’Ivoire, checked by our team.': 'Des hôtels et lodges indépendants au Rwanda, au Bénin et en Côte d’Ivoire, vérifiés par notre équipe.',
     'Where to stay {in_country}': 'Où séjourner {in_country}',
-    'Cities': 'Villes',
     'Types of stay': 'Types de séjour',
     'Places to stay': 'Lieux de séjour',
     'See 1 place': 'Voir 1 lieu',
@@ -608,7 +607,7 @@ _FR: dict[str, str] = {
     'Hosts appear here once they choose to share their profile.': 'Les hôtes apparaissent ici dès qu’ils choisissent de partager leur profil.',
     'Meet the host': 'Rencontrez votre hôte',
     '{name}, your host at {place}': '{name}, votre hôte · {place}',
-    '{name} welcomes you at {place}, {city}.': '{place}, {city} : {name} vous accueille.',
+    '{name} welcomes you at {place}, {country}.': '{place}, {country} : {name} vous accueille.',
     'Stay with {name}': 'Séjourner chez {name}',
     'More places {in_country}': 'D’autres lieux {in_country}',
     # Added 5 Dec 2026, step 2 of the upgrade, part C: My Bookings by email link.

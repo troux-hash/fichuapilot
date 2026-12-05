@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import "components/ui.html" as ui with context %}
-{% set summary = host.welcome or t("{name} welcomes you at {place}, {city}.", name=host.name, place=hotel.name, city=hotel.city) %}
+{% set country_name = t(hotel.country)|replace("'", "’") %}
+{% set summary = host.welcome or t("{name} welcomes you at {place}, {country}.", name=host.name, place=hotel.name, country=country_name) %}
 {% block title %}{{ t("{name}, your host at {place}", name=host.name, place=hotel.name) }} · {{ app_name }}{% endblock %}
 {% block meta %}
 <meta name="description" content="{{ summary|truncate(160, killwords=false, end='…') }}">
@@ -26,7 +27,7 @@
     <div class="host-hero__body">
       <p class="eyebrow">{{ t("Meet the host") }}</p>
       <h1 id="host-title" class="host-hero__name">{{ host.name }}</h1>
-      <p class="host-hero__place">{% if host.role %}{{ t(host.role) }} · {% endif %}<a href="{{ hotel.path }}">{{ hotel.name }}</a><span class="muted"> · {{ ui.place_where(hotel) }}</span></p>
+      <p class="host-hero__place">{% if host.role %}{{ t(host.role) }} · {% endif %}<a href="{{ hotel.path }}">{{ hotel.name }}</a><span class="muted"> · {{ country_name }}</span></p>
       {% if host.languages %}{% set spoken = [] %}{% for l in host.languages %}{% set _ = spoken.append(t(l)) %}{% endfor %}<p class="host-hero__speaks">{{ t("Speaks {langs}", langs=join_words(spoken)) }}</p>{% endif %}
       {% if host.welcome %}<blockquote class="host-hero__welcome">“{{ host.welcome }}”</blockquote>{% endif %}
       {% if can_ask %}{{ ui.ask_link(hotel, stay, t("Ask {name} on WhatsApp", name=host.name)) }}

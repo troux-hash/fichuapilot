@@ -28,7 +28,7 @@
       <div class="find__field find__field--where">
         <label for="find-where">{{ t("Where") }}</label>
         <select id="find-where" name="where">
-          {% for o in options %}<option value="{{ o.value }}"{% if o.value == chosen %} selected{% endif %}>{% if o.level == 0 %}{{ t("Anywhere") }}{% elif o.level == 1 %}{{ t(o.country)|replace("'", "’") }}{% else %}&#8195;{{ o.city }}{% endif %}</option>{% endfor %}
+          {% for o in options %}<option value="{{ o.value }}"{% if o.value == chosen %} selected{% endif %}>{% if o.level == 0 %}{{ t("Anywhere") }}{% else %}{{ t(o.country)|replace("'", "’") }}{% endif %}</option>{% endfor %}
         </select>
       </div>
       <div class="find__field find__field--date">

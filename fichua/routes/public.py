@@ -11,7 +11,7 @@ from .. import i18n
 from ..db import db
 from ..services import (app_settings, bookings, catalog, currency, dates, destinations, enquiries, kinds, legal, mailer,
                         notify, partners, payments, policies, ratelimit, seo, stay_calendar)
-from ..services.search import discover, largest_room, where_options
+from ..services.search import by_country, discover, largest_room, where_choice, where_options
 from ..web import base_url, qs, render
 
 router = APIRouter()
@@ -62,6 +62,7 @@ def home(request: Request):
         hotels = catalog.live_hotels(conn)
         checks = kinds.checks_by_hotel(conn, [h["id"] for h in hotels])
         options = where_options(conn, [])
+        chosen = where_choice(conn, request.query_params.get("where"), options)
     # Each kind's tile shows a real photo from a fully checked real place of that kind (design review F05, F06; the
     # five checks include the photos). Until one exists, the kind's own free photo from the region (kinds.py), credited
     # under the tiles. Demo places never stand in.
@@ -85,9 +86,6 @@ def home(request: Request):
     proven = any(not h["demo"] and len(checks.get(h["id"], {})) >= len(kinds.CHECKS) for h in hotels)
     # The search keeps what the traveller chose (from the results page's "Edit" chips): where, dates, party, types.
     stay = _stay_from(request)
-    chosen = q.get("where") or "all"
-    if chosen not in {o["value"] for o in options}:
-        chosen = "all"
     return render(request, "pages/home.html", picked=_picked(request), fichua_wa=fichua_wa, kind_photos=kind_photos,
                   photo_credits=credits, proven=proven, options=options, chosen=chosen, stay=stay,
                   dated=_dated(request), today=dates.presets()[0]["check_in"], hero=hero, kind_counts=kind_counts,
@@ -113,9 +111,7 @@ def where(request: Request):
     stay = _stay_from(request)
     with db.connect() as conn:
         options = where_options(conn, picked)
-    chosen = q.get("where") or "all"
-    if chosen not in {o["value"] for o in options}:
-        chosen = "all"
+        chosen = where_choice(conn, q.get("where"), options)
     return render(request, "pages/where.html", picked=picked, options=options, chosen=chosen, stay=stay,
                   no_dates=q.get("dates") == "any", presets=dates.presets())
 
@@ -135,6 +131,7 @@ def results(request: Request):
     stay = _stay_from(request)
     dated = _dated(request)
     with db.connect() as conn:
+        where_value = by_country(conn, where_value)  # an old city link shows its country
         data = discover(conn, picked, where_value, stay, dated)
         widen = []
         if data["count"] < 2:  # few or none: offer the nearest wider searches, with their counts

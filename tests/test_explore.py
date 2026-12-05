@@ -1,6 +1,7 @@
 """Step 2 of the December 2026 upgrade, part B (5 Dec 2026): results live at /stays (old links follow them); Explore
-shows the three countries, each with a page of its places, cities, types of stay and practical facts, counting real
-places only; Connect shows the hosts who chose to be seen, each with a page, never on a demo place."""
+shows the three countries, each with a page of its places, types of stay and practical facts, counting real places
+only; Connect shows the hosts who chose to be seen, each with a page, never on a demo place. Destinations are offered
+by country, never by city (the founder's call, the same day); a place's own card still says its town."""
 import re
 from contextlib import contextmanager
 
@@ -73,9 +74,31 @@ def test_results_live_at_stays_and_old_links_follow():
     assert "Kigali" in r.headers["location"] and "dates=any" in r.headers["location"]
     assert guest.get("/search", follow_redirects=False).headers["location"] == "/stays"
     results = guest.get(r.headers["location"])
-    assert results.status_code == 200 and 'href="/stays/rwanda/' in results.text  # Kigali's places
+    assert results.status_code == 200 and 'href="/stays/rwanda/' in results.text  # Kigali's country, Rwanda
+    title = results.text.split('class="results-title"', 1)[1].split("</h1>", 1)[0]
+    assert "Rwanda" in title and "Kigali" not in title
+    main = results.text.split("<main", 1)[1]
+    assert "where=country%3ARwanda" in main and "where=city%3A" not in main
     for page in (results.text, guest.get("/").text, guest.get("/where").text):
         assert 'href="/search' not in page and 'action="/search"' not in page
+
+
+def test_destinations_are_offered_by_country_never_by_city():
+    city = _place()["city"]
+    home = guest.get("/", params={"where": f"city:{city}"}).text  # an old link to a city: its country is chosen
+    picker = home.split('id="find-where"', 1)[1].split("</select>", 1)[0]
+    values = re.findall(r'<option value="([^"]*)"', picker)
+    assert values[0] == "all" and len(values) > 1 and all(v.startswith("country:") for v in values[1:])
+    assert '<option value="country:Rwanda" selected>' in picker and city not in picker
+    unknown = guest.get("/", params={"where": "city:Atlantis"}).text.split('id="find-where"', 1)[1]
+    assert '<option value="all" selected>' in unknown.split("</select>", 1)[0]
+    where = guest.get("/where", params={"where": f"city:{city}"}).text
+    radios = re.findall(r'name="where" value="([^"]*)"', where)
+    assert radios[0] == "all" and len(radios) > 1 and all(v.startswith("country:") for v in radios[1:])
+    assert re.search(r'value="country:Rwanda"\s+checked', where) and city not in where.split("<main", 1)[1]
+    # A place's own card still says its town: a guest needs it to choose.
+    results = guest.get("/stays", params={"where": "country:Rwanda", "dates": "any"}).text
+    assert f"{city}, Rwanda" in results
 
 
 def test_explore_shows_the_three_countries_with_real_counts_only():
@@ -102,8 +125,8 @@ def test_a_country_has_its_line_places_and_the_facts_we_can_stand_behind():
         assert fact in facts, fact
     stays = set(re.findall(r'href="(/stays/[a-z-]+)/', page))
     assert stays == {"/stays/rwanda"}  # its places, and only its places
-    city = _place()["city"]
-    assert f'href="/stays?where=city%3A{city}"' in page
+    assert "where=city%3A" not in page and ">Cities<" not in page  # one destination, not a list of cities
+    assert 'href="/stays?where=country%3ARwanda&amp;kind=' in page  # its types of stay
     n = _real_count("Rwanda")
     assert f'<span class="chip__count">' in page and ("Explore 1 place" if n == 1 else f"Explore {n} places") in page
     with _demo("Rwanda"):
@@ -153,6 +176,7 @@ def test_connect_waits_for_a_host_who_chose_to_be_seen():
         hosts = guest.get("/hosts").text
         assert f'href="{path}"' in hosts and "Divine" in hosts and "The art in the lobby changes every month." in hosts
         assert "noindex" not in hosts and "Owner · " + place["name"] in hosts
+        assert '<span class="host-tile__where">Rwanda</span>' in hosts  # her country, not her town
         assert f'href="{path}"' in guest.get("/destinations/rwanda").text  # and on her country's page
         assert f'href="{path}"' not in guest.get("/destinations/benin").text
     with _host(place["id"], demo=True) as path:  # a demo place has no real host to meet
@@ -171,6 +195,7 @@ def test_a_host_page_leads_to_the_stay_and_has_one_address():
         assert path == f"/hosts/divine-{catalog.slugify(place['id'])}"
         page = guest.get(path).text
         assert "Meet the host" in page and '<h1 id="host-title" class="host-hero__name">Divine</h1>' in page
+        assert '<span class="muted"> · Rwanda</span></p>' in page.split('class="host-hero__place"', 1)[1]
         assert "The art in the lobby changes every month." in page and "Speaks English and French" in page
         assert f"<title>Divine, your host at {place['name']} · " in page
         assert re.search(rf'rel="canonical" href="https?://[^"]+{re.escape(path)}"', page)

@@ -139,17 +139,31 @@ def in_where(hotel: dict, where: str | None) -> bool:
 
 
 def where_options(conn: Connection, picked: list[str]) -> list[dict]:
-    """Every country and city with a matching live place, with how many there are."""
+    """Anywhere, then every country with a matching live place, with how many there are. Destinations are offered by
+    country only (the founder's call, 5 Dec 2026); a place's own card and page still say its town."""
     hotels = [h for h in catalog.live_hotels(conn) if not picked or kinds.matches(h, picked)]
-    options = [{"value": "all", "country": None, "city": None, "count": len(hotels), "level": 0}]
+    options = [{"value": "all", "country": None, "count": len(hotels), "level": 0}]
     for country in sorted({h["country"] for h in hotels if h.get("country")}):
-        in_country = [h for h in hotels if h.get("country") == country]
-        options.append({"value": f"country:{country}", "country": country, "city": None,
-                        "count": len(in_country), "level": 1})
-        for city in sorted({h["city"] for h in in_country if h.get("city")}):
-            options.append({"value": f"city:{city}", "country": country, "city": city,
-                            "count": sum(1 for h in in_country if h.get("city") == city), "level": 2})
+        options.append({"value": f"country:{country}", "country": country,
+                        "count": sum(1 for h in hotels if h.get("country") == country), "level": 1})
     return options
+
+
+def by_country(conn: Connection, where: str | None) -> str | None:
+    """Links from before 5 Dec 2026 may name a city ("city:Kigali"); destinations are countries now, so the city's
+    country stands in ("country:Rwanda"), or Anywhere for a city with no live place. Other values are kept."""
+    if not where or not where.startswith("city:"):
+        return where
+    city = where[5:].strip().lower()
+    country = next((h["country"] for h in catalog.live_hotels(conn)
+                    if h.get("country") and (h.get("city") or "").strip().lower() == city), None)
+    return f"country:{country}" if country else "all"
+
+
+def where_choice(conn: Connection, value: str | None, options: list[dict]) -> str:
+    """The destination to show as chosen in the search: one of the options, a city's country, or Anywhere."""
+    value = by_country(conn, value)
+    return value if value in {o["value"] for o in options} else "all"
 
 
 def _rank(item: dict, picked: list[str]) -> tuple:

@@ -81,7 +81,7 @@
 {%- endmacro %}
 
 {% macro where_label(value) -%}
-{%- if not value or value == 'all' %}{{ t("Anywhere") }}{% elif value.startswith('country:') %}{{ t(value[8:]) }}{% elif value.startswith('city:') %}{{ value[5:] }}{% else %}{{ value }}{% endif -%}
+{%- if not value or value == 'all' %}{{ t("Anywhere") }}{% elif value.startswith('country:') %}{{ t(value[8:]) }}{% else %}{{ value }}{% endif -%}
 {%- endmacro %}
 
 {% macro place_where(h) -%}
@@ -185,13 +185,14 @@
 {%- else %}<span class="{{ cls }} {{ cls }}--initial" aria-hidden="true">{{ host.name[:1] }}</span>{% endif -%}
 {%- endmacro %}
 
-{# A host on Meet the hosts and on their country's page: face, name, role and place, where, and their welcome. #}
+{# A host on Meet the hosts and on their country's page: face, name, role and place, their country (never the city),
+   and their welcome. #}
 {% macro host_tile(h, welcome=false) %}
 <a class="host-tile" href="{{ h.host_path }}">
   {{ host_face(h.host, 'host-tile__photo') }}
   <span class="host-tile__name">{{ h.host.name }}</span>
   <span class="host-tile__place">{% if h.host.role %}{{ t(h.host.role) }} · {% endif %}{{ h.name }}</span>
-  <span class="host-tile__where">{{ place_where(h) }}</span>
+  {% if h.country %}<span class="host-tile__where">{{ t(h.country)|replace("'", "’") }}</span>{% endif %}
   {% if welcome and h.host.welcome %}<span class="host-tile__welcome">“{{ h.host.welcome|truncate(140, killwords=false, end='…') }}”</span>{% endif %}
 </a>
 {% endmacro %}
