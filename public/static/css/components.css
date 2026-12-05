@@ -894,7 +894,7 @@ html:lang(zh) :where(.label-caps, .trust__eyebrow, .hero__eyebrow, .search__fiel
 @media (min-width: 720px) { .hero2 { min-height: 480px; } }
 @media (min-width: 1080px) { .hero2 { min-height: 460px; } }
 /* Short laptop screens (1366 x 768): a lower hero and flatter tiles keep the dates on the first screen. */
-@media (min-width: 1080px) and (max-height: 780px) { .hero2 { min-height: 360px; } }
+@media (min-width: 1080px) and (max-height: 780px) { .hero2 { min-height: 340px; } }
 .hero2__media { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--forest); }
 .hero2__media img { width: 100%; height: 100%; object-fit: cover; }
 .hero2__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(38, 45, 41, 0.05) 30%, rgba(38, 45, 41, 0.72)); }
