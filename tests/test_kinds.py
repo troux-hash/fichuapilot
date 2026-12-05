@@ -113,7 +113,7 @@ def test_english_and_french_with_a_remembered_choice():
     r = browser.get("/lang/fr", params={"next": "/where?kind=water"}, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/where?kind=water" and "lang=fr" in r.headers["set-cookie"]
     browser.cookies.set("lang", "fr")
-    assert "Où et quand" in browser.get("/where", params={"kind": "water"}).text
+    assert "Quand et où" in browser.get("/where", params={"kind": "water"}).text
     home_fr = browser.get("/").text
     assert "Trouvez votre raison de partir" in home_fr and "Trouver votre séjour" in home_fr
     assert browser.get("/lang/fr", params={"next": "https://evil.example"}, follow_redirects=False).headers["location"] == "/"

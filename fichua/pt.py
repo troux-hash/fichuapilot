@@ -32,7 +32,7 @@ _PT: dict[str, str] = {
     'Hello Fichua, I’m not sure which type of stay suits my trip. Can you help?': 'Olá, Fichua! Não sei qual tipo de estadia combina com a minha viagem. Vocês podem me ajudar?',
     'Hello Fichua, I’m looking for a place to stay and haven’t found one yet. Can you help?': 'Olá, Fichua! Estou procurando um lugar para ficar e ainda não encontrei. Vocês podem me ajudar?',
     'We vet the host, handle the booking, secure your payment and show where the money goes.': 'Verificamos o anfitrião, cuidamos da reserva, protegemos seu pagamento e mostramos para onde vai o dinheiro.',
-    'Where and when': 'Onde e quando',
+    'When and where': 'Quando e onde',
     'Where': 'Onde',
     'Destinations with a match, and how many places each has.': 'Só aparecem destinos com opções para você, com o número de acomodações de cada um.',
     'When': 'Quando',

@@ -892,7 +892,9 @@ html:lang(zh) :where(.label-caps, .trust__eyebrow, .hero__eyebrow, .search__fiel
 /* 01 · Hero: one photo, the brief's line on it, the search card overlapping its lower edge */
 .hero2 { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 340px; color: var(--overlay-fg); }
 @media (min-width: 720px) { .hero2 { min-height: 480px; } }
-@media (min-width: 1080px) { .hero2 { min-height: 540px; } }
+@media (min-width: 1080px) { .hero2 { min-height: 460px; } }
+/* Short laptop screens (1366 x 768): a lower hero and flatter tiles keep the dates on the first screen. */
+@media (min-width: 1080px) and (max-height: 780px) { .hero2 { min-height: 360px; } }
 .hero2__media { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--forest); }
 .hero2__media img { width: 100%; height: 100%; object-fit: cover; }
 .hero2__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(38, 45, 41, 0.05) 30%, rgba(38, 45, 41, 0.72)); }
@@ -903,9 +905,39 @@ html:lang(zh) :where(.label-caps, .trust__eyebrow, .hero__eyebrow, .search__fiel
 .hero2__title { max-width: 14ch; margin: 0; font-size: var(--text-hero); line-height: 1.02; color: var(--linen); text-wrap: balance; }
 .hero2__sub { margin: var(--space-3) 0 0; max-width: 40ch; font-size: var(--text-lg); font-weight: var(--weight-medium); color: var(--linen); }
 
-/* The search card: stacked on phones, two rows on tablets, one pill on laptops */
-.find { position: relative; z-index: 2; margin-top: calc(-1 * var(--space-9)); display: grid; gap: var(--space-3);
-  padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-lg); }
+/* The search card leads with the type of stay, then the dates (5 Dec 2026). The five photo tiles scroll sideways in
+   one row on phones and tablets and sit five across on laptops; under them the fields stack on phones, go two by two
+   on tablets and make one line on laptops. */
+.find { --find-pad: var(--space-4); position: relative; z-index: 2; margin-top: calc(-1 * var(--space-9)); display: grid; gap: var(--space-4);
+  padding: var(--find-pad); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-lg); }
+.find__types { display: grid; gap: var(--space-2); min-width: 0; }
+.find__types-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; }
+.type-picks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(140px, 1fr); gap: var(--space-3);
+  margin: 0 calc(-1 * var(--find-pad)); padding: var(--space-2) var(--find-pad); scroll-padding: 0 var(--find-pad);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+.type-pick { position: relative; display: grid; grid-template-rows: auto 1fr; overflow: hidden; scroll-snap-align: start;
+  border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-ink);
+  cursor: pointer; transition: border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
+.type-pick:hover { border-color: var(--color-ink-soft); }
+.type-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.type-pick__media { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--kind-tone, var(--linen-deep)); }
+.type-pick__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease); }
+.type-pick:hover .type-pick__media img { transform: scale(1.04); }
+.type-pick__name { padding: var(--space-2) var(--space-3) var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-bold); line-height: 1.25; text-wrap: balance; }
+.type-pick__tick { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: 50%; background: var(--chip-active-bg); color: var(--chip-active-fg); box-shadow: var(--shadow-glow);
+  opacity: 0; transform: scale(0.6); transition: opacity var(--speed) var(--ease), transform var(--speed) var(--ease); }
+/* Chosen: a forest frame, a tick on the photo and a forest name. The tick and the name follow the box without :has()
+   (it sits before them); the frame uses :has() or the .is-checked class app.js adds on older phones. */
+.type-pick input:checked ~ .type-pick__media .type-pick__tick { opacity: 1; transform: none; }
+.type-pick input:checked ~ .type-pick__name { color: var(--color-primary); }
+.type-pick:has(input:checked), .type-pick.is-checked { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+.type-pick:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+.type-pick--urban { --kind-tone: var(--kind-urban); }
+.type-pick--eco { --kind-tone: var(--kind-eco); }
+.type-pick--heritage { --kind-tone: var(--kind-heritage); }
+.type-pick--wild { --kind-tone: var(--kind-wild); }
+.type-pick--water { --kind-tone: var(--kind-water); }
 .find__bar { display: grid; gap: var(--space-3); }
 .find__field { display: grid; gap: var(--space-1); min-width: 0; }
 .find__field > label, .find__label { font-size: var(--text-xs); font-weight: var(--weight-heavy); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
@@ -919,30 +951,19 @@ html:lang(zh) :where(.label-caps, .trust__eyebrow, .hero__eyebrow, .search__fiel
 .find__field--guests .stepper input { border: 0; background: transparent; font: inherit; font-weight: var(--weight-heavy); color: var(--color-ink); }
 .find .stepper__btn { width: 36px; height: 36px; }
 .find__submit { min-height: 52px; }
-.find__foot { display: grid; gap: var(--space-2); }
-.find__types > summary { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap-min); font-size: var(--text-sm);
-  font-weight: var(--weight-bold); color: var(--color-ink); cursor: pointer; list-style: none; }
-.find__types > summary::-webkit-details-marker { display: none; }
-.find__types > summary::after { content: ""; width: 7px; height: 7px; margin: -3px 0 0 var(--space-2); border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform var(--speed) var(--ease); }
-.find__types[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
-.find__optional { font-weight: var(--weight-regular); color: var(--color-muted); }
-.find__type-set { display: grid; gap: var(--space-2); margin: 0; padding: 0 0 var(--space-2); border: 0; min-width: 0; }
 .find__hint { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
 @media (min-width: 720px) {
-  .find { padding: var(--space-5); }
+  .find { --find-pad: var(--space-5); }
   .find__bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .find__field--where { grid-column: 1 / -1; }
   .find__submit { grid-column: 1 / -1; }
 }
 @media (min-width: 1080px) {
-  .find { padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); border-radius: var(--radius-lg); }
-  .find__bar { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto auto; align-items: end; gap: var(--space-4); }
-  .find__field--where, .find__submit { grid-column: auto; }
-  .find__submit { min-height: 48px; padding: 0 var(--space-6); }
-  .find__foot { grid-template-columns: auto 1fr; align-items: start; column-gap: var(--space-6); }
-  .find__foot > .find__hint { padding-top: 12px; text-align: right; }
+  .type-picks { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; }
+  .type-pick__media { aspect-ratio: 2 / 1; }
+  .find__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1.2fr) auto; align-items: end; gap: var(--space-4); }
+  .find__submit { grid-column: auto; min-height: 48px; padding: 0 var(--space-6); }
 }
+@media (min-width: 1080px) and (max-height: 780px) { .type-pick__media { aspect-ratio: 5 / 2; } }
 
 /* 02 · Trust strip: four promises in a row on laptops, two by two on phones */
 .promise-strip { padding: var(--space-7) 0 var(--space-5); }

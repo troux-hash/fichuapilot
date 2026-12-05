@@ -271,6 +271,14 @@
       if (where && where.value === "all") where.disabled = true;
     });
     window.addEventListener("pageshow", () => $$("[disabled]", findForm).forEach((el) => { el.disabled = false; }));
+    // Phones and tablets: a type of stay picked earlier (back from the results) is brought into the tile row's view.
+    const typeRow = $(".type-picks", findForm), picked = $(".type-picks input:checked", findForm);
+    if (typeRow && picked && typeRow.scrollWidth > typeRow.clientWidth) {
+      const row = typeRow.getBoundingClientRect(), tile = picked.closest("label").getBoundingClientRect();
+      if (tile.left < row.left || tile.right > row.right) {
+        typeRow.scrollLeft += tile.left - row.left - (parseFloat(getComputedStyle(typeRow).paddingLeft) || 0);
+      }
+    }
     // Phones: the "Find your stay" bar shows only once the search card has scrolled up out of sight.
     const findBar = $("[data-find-sticky]");
     if (findBar && "IntersectionObserver" in window) {

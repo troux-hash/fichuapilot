@@ -32,7 +32,7 @@ _ZH: dict[str, str] = {
     'Hello Fichua, I’m not sure which type of stay suits my trip. Can you help?': '您好 Fichua，我不确定哪种住宿类型适合我的行程，能帮我看看吗？',
     'Hello Fichua, I’m looking for a place to stay and haven’t found one yet. Can you help?': '您好 Fichua，我在找住处，但还没找到合适的，能帮我看看吗？',
     'We vet the host, handle the booking, secure your payment and show where the money goes.': '我们核实房东、处理预订、保障您的付款，并说明每一笔钱的去向。',
-    'Where and when': '地点和时间',
+    'When and where': '时间和地点',
     'Where': '地点',
     'Destinations with a match, and how many places each has.': '只列出有合适住处的目的地，并注明各有几处。',
     'When': '时间',

@@ -40,8 +40,8 @@ _FR: dict[str, str] = {
     "We vet the host, handle the booking, secure your payment and show where the money goes.":
         "Nous vérifions l’hôte, gérons la réservation, sécurisons votre paiement et montrons où va l’argent.",
 
-    # Where and when
-    "Where and when": "Où et quand",
+    # When and where
+    "When and where": "Quand et où",
     "Where": "Où",
     "Destinations with a match, and how many places each has.": "Les destinations où un lieu correspond, et combien chacune en compte.",
     "When": "Quand",

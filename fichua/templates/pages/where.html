@@ -1,30 +1,16 @@
 {% extends "base.html" %}
 {% import "components/ui.html" as ui with context %}
-{% block title %}{{ t("Where and when") }} · {{ app_name }}{% endblock %}
+{% block title %}{{ t("When and where") }} · {{ app_name }}{% endblock %}
 {% block body_class %}has-sticky-cta{% endblock %}
 
 {% block content %}
 <form class="container container--narrow where-page" action="/stays" method="get" data-where-form>
   {% for k in picked %}<input type="hidden" name="kind" value="{{ k }}">{% endfor %}
   <header class="page-head">
-    <h1>{{ t("Where and when") }}</h1>
+    <h1>{{ t("When and where") }}</h1>
     <p class="page-head__summary"><span>{{ ui.kinds_summary(picked) }}</span>
       <a class="link-strong" href="/?{{ qs({'kind': picked}) }}">{{ t("Edit") }}</a></p>
   </header>
-
-  <section class="form-section" aria-labelledby="where-label">
-    <h2 class="label-caps" id="where-label">{{ t("Where") }}</h2>
-    <p class="muted small">{{ t("Destinations with a match, and how many places each has.") }}</p>
-    <div class="options" role="radiogroup" aria-labelledby="where-label">
-      {% for o in options %}
-      <label class="option option--level{{ o.level }}">
-        <input type="radio" name="where" value="{{ o.value }}" {% if o.value == chosen %}checked{% endif %}>
-        <span>{% if o.level == 0 %}{{ t("Anywhere") }}{% else %}{{ t(o.country)|replace("'", "’") }}{% endif %}</span>
-        <span class="option__count">{{ o.count }}</span>
-      </label>
-      {% endfor %}
-    </div>
-  </section>
 
   <section class="form-section" aria-labelledby="when-label">
     <h2 class="label-caps" id="when-label">{{ t("When") }}</h2>
@@ -55,6 +41,20 @@
         <input type="number" name="rooms" value="{{ stay.rooms }}" min="1" max="8" inputmode="numeric" aria-labelledby="rooms-label">
         <button type="button" class="stepper__btn" data-step="1" aria-label="{{ t('Add one') }}">+</button>
       </div>
+    </div>
+  </section>
+
+  <section class="form-section" aria-labelledby="where-label">
+    <h2 class="label-caps" id="where-label">{{ t("Where") }}</h2>
+    <p class="muted small">{{ t("Destinations with a match, and how many places each has.") }}</p>
+    <div class="options" role="radiogroup" aria-labelledby="where-label">
+      {% for o in options %}
+      <label class="option option--level{{ o.level }}">
+        <input type="radio" name="where" value="{{ o.value }}" {% if o.value == chosen %}checked{% endif %}>
+        <span>{% if o.level == 0 %}{{ t("Anywhere") }}{% else %}{{ t(o.country)|replace("'", "’") }}{% endif %}</span>
+        <span class="option__count">{{ o.count }}</span>
+      </label>
+      {% endfor %}
     </div>
   </section>
 

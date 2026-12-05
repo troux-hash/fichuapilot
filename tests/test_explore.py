@@ -5,6 +5,7 @@ by country, never by city (the founder's call, the same day), and a place's card
 the street address and the map stay where a guest needs them."""
 import re
 from contextlib import contextmanager
+from datetime import date, timedelta
 
 from fastapi.testclient import TestClient
 
@@ -115,6 +116,29 @@ def test_destinations_are_offered_by_country_never_by_city():
     assert "in Rwanda, reviewed by the Fichua team." in meta and city not in meta
     if hotel.get("full_address"):
         assert city in page.split('id="location"', 1)[1].split("</section>", 1)[0]
+
+
+def test_the_search_leads_with_the_type_of_stay_then_the_dates():
+    """The owner's call (5 Dec 2026): the five types of stay come first, as photo tiles, then the dates, the guests and
+    where. The phone's search page and the results header read in the same order."""
+    form = guest.get("/", params={"kind": "water"}).text.split('id="find"', 1)[1].split("</form>", 1)[0]
+    assert len(re.findall(r'name="kind" value="[^"]+"', form)) == 5 and re.search(r'value="water"\s+checked', form)
+    assert form.count('class="type-pick__media"') == 5 and "<details" not in form
+    spots = [form.index(m) for m in ('name="kind"', 'id="find-in"', 'id="find-out"', 'name="guests"',
+                                     'id="find-where"', 'type="submit"')]
+    assert spots == sorted(spots)
+    where = guest.get("/where").text
+    assert "<title>When and where" in where
+    assert where.index('id="when-label"') < where.index('id="who-label"') < where.index('id="where-label"')
+    stay = {"kind": "eco", "where": "country:Rwanda", "guests": 2,
+            "check_in": (date.today() + timedelta(days=30)).isoformat(),
+            "check_out": (date.today() + timedelta(days=33)).isoformat()}
+    results = guest.get("/stays", params=stay).text
+    title = results.split('class="results-title"', 1)[1].split("</h1>", 1)[0].split(" · ")
+    assert len(title) == 4 and "Rwanda" in title[3] and "Rwanda" not in title[2]
+    chips = results.split('aria-label="Your search"', 1)[1].split("</div>", 1)[0]
+    labels = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r'<a class="chip"[^>]*>(.*?)</a>', chips, re.S)]
+    assert len(labels) == 4 and labels[1] == title[2].strip() and "2 guests" in labels[2] and "Rwanda" in labels[3]
 
 
 def test_explore_shows_the_three_countries_with_real_counts_only():

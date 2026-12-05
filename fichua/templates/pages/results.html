@@ -8,14 +8,15 @@
 {% set pencil %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4z"/></svg>{% endset %}
 <div class="container results-page">
   <header class="page-head">
-    <h1 class="results-title">{{ tn(count, "1 place", "{n} places") }} · {{ ui.kinds_summary(picked)|lower if picked else t("all types of stay") }} · {{ ui.where_label(where) }}{% if dated %} · {{ frange(stay.check_in, stay.check_out) }}{% endif %}</h1>
+    <h1 class="results-title">{{ tn(count, "1 place", "{n} places") }} · {{ ui.kinds_summary(picked)|lower if picked else t("all types of stay") }}{% if dated %} · {{ frange(stay.check_in, stay.check_out) }}{% endif %} · {{ ui.where_label(where) }}</h1>
     {% if date_note %}<div class="alert alert-info date-note" role="status">{{ date_note }}</div>{% endif %}
     <div class="chips" role="group" aria-label="{{ t('Your search') }}">
-      {# The home search opens with this search filled in and its types of stay showing (December 2026 brief). #}
+      {# In the home search's order: the type of stay, then the dates, guests and where (5 Dec 2026). The first chip
+         opens the home search with this search filled in. #}
       <a class="chip" href="/?{{ qs(base) }}#find">{{ ui.kinds_summary(picked) }}{{ pencil }}</a>
-      <a class="chip" href="{{ edit_where }}">{{ ui.where_label(where) }}{{ pencil }}</a>
       <a class="chip" href="{{ edit_where }}">{% if dated %}{{ frange(stay.check_in, stay.check_out) }}{% else %}{{ t("Any dates") }}{% endif %}{{ pencil }}</a>
       <a class="chip" href="{{ edit_where }}">{{ tn(stay.guests, "1 guest", "{n} guests") }}{% if stay.rooms > 1 %}, {{ tn(stay.rooms, "1 room", "{n} rooms") }}{% endif %}{{ pencil }}</a>
+      <a class="chip" href="{{ edit_where }}">{{ ui.where_label(where) }}{{ pencil }}</a>
     </div>
     <p class="muted small rank-line">{{ t("Best match first, then the most checked. No one can pay to rank higher.") }}</p>
   </header>
