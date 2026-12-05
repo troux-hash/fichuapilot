@@ -26,6 +26,11 @@ def country(slug: str) -> dict | None:
     return next((c for c in COUNTRIES if c["slug"] == slug.lower()), None)
 
 
+def country_of(hotel: dict) -> dict | None:
+    """The country a place is in, as one of the three destinations."""
+    return next((c for c in COUNTRIES if c["name"] == hotel.get("country")), None)
+
+
 def path(c: dict) -> str:
     return f"/destinations/{c['slug']}"
 

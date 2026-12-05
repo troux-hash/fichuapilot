@@ -23,11 +23,12 @@ def absolute(url: str | None, base: str) -> str | None:
 
 
 def summary(hotel: dict) -> str:
-    """One quotable sentence: what the place is and where, in the words a search result or assistant shows."""
+    """One quotable sentence: what the place is and where, in the words a search result or assistant shows. Where
+    is the country: places are presented by country, never by town (5 Dec 2026)."""
     kind = (hotel.get("property_type") or "hotel").lower()
     stars = f"{hotel['star_rating']}-star " if hotel.get("star_rating") else ""
-    where = ", ".join(p for p in (hotel.get("city"), hotel.get("country")) if p)
-    return f"{hotel['name']} is a {stars}{kind} in {where}, reviewed by the Fichua team. Book at one all-in price."
+    where = f" in {hotel['country']}" if hotel.get("country") else ""
+    return f"{hotel['name']} is a {stars}{kind}{where}, reviewed by the Fichua team. Book at one all-in price."
 
 
 def lodging(hotel: dict, rooms: list[dict], url: str, base: str) -> dict:

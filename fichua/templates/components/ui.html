@@ -84,8 +84,10 @@
 {%- if not value or value == 'all' %}{{ t("Anywhere") }}{% elif value.startswith('country:') %}{{ t(value[8:]) }}{% else %}{{ value }}{% endif -%}
 {%- endmacro %}
 
+{# Where a place is, as guests see it before booking: its country, never its town (the founder's call, 5 Dec 2026).
+   The street address and the map stay in the stay page's "Where you'll stay", and on the booking. #}
 {% macro place_where(h) -%}
-{{ [h.area, h.city]|select|join(', ') }}{% if h.country %}, {{ t(h.country) }}{% endif %}
+{% if h.country %}{{ t(h.country)|replace("'", "’") }}{% endif %}
 {%- endmacro %}
 
 {# What Fichua checked, in one line. A demo place says so and claims nothing (design review F01). Since step 2
@@ -267,7 +269,7 @@
   <div class="place-card__body">
     <div>
       <h3 class="place-card__name"><a href="{{ link }}">{{ h.name }}</a></h3>
-      <p class="small place-card__where"><span class="kind-label">{{ kind_name(h.kind) }}</span> <span class="muted">· {{ [h.city, t(h.country) if h.country else none]|select|join(', ') }}</span></p>
+      <p class="small place-card__where"><span class="kind-label">{{ kind_name(h.kind) }}</span> {% if h.country %}<span class="muted">· {{ place_where(h) }}</span>{% endif %}</p>
     </div>
     {% if h.host %}{% set langs = h.host.languages or [] %}<p class="place-card__host">{% if h.host.photo %}<img class="face" src="{{ h.host.photo }}?size=card" alt="" width="36" height="36" loading="lazy">{% endif %}<span>{{ t("Hosted by {name}", name=h.host.name) }}{% if langs %}{% set shown = [] %}{% for l in langs[:2] %}{% set _ = shown.append(t(l)) %}{% endfor %} · {{ shown|join('、' if lang == 'zh' else ', ') }}{% if langs|length > 2 %} +{{ langs|length - 2 }}{% endif %}{% endif %}</span></p>{% endif %}
     <div class="place-price">{{ place_price(item, stay, dated, h.country) }}</div>

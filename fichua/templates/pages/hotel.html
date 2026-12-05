@@ -2,14 +2,14 @@
 {% import "components/ui.html" as ui with context %}
 {% import "components/icons.html" as i %}
 
-{% block title %}{{ hotel.name }}, {{ hotel.city }} · {{ app_name }}{% endblock %}
+{% block title %}{{ hotel.name }}{% if hotel.country %}, {{ ui.place_where(hotel) }}{% endif %} · {{ app_name }}{% endblock %}
 {% block meta %}
 <meta name="description" content="{{ summary }}">
 <link rel="canonical" href="{{ canonical }}">
 <meta property="og:site_name" content="{{ app_name }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ canonical }}">
-<meta property="og:title" content="{{ hotel.name }}, {{ hotel.city }} · {{ t('on Fichua') }}">
+<meta property="og:title" content="{{ hotel.name }}{% if hotel.country %}, {{ ui.place_where(hotel) }}{% endif %} · {{ t('on Fichua') }}">
 <meta property="og:description" content="{{ summary }}">
 {% if share_image %}<meta property="og:image" content="{{ share_image }}">
 <meta name="twitter:card" content="summary_large_image">{% endif %}
@@ -66,7 +66,8 @@
 
   <section class="place-section">
     <h2>{{ t("About this place") }}</h2>
-    <p class="lede">{{ hotel.description or t("A place to stay in {city}.", city=hotel.city) }}</p>
+    {% if hotel.description %}<p class="lede">{{ hotel.description }}</p>
+    {% elif country %}<p class="lede">{{ t("A place to stay {in_country}.", in_country=t(country.within)) }}</p>{% endif %}
     {% if picked %}
     {% set matched = hotel.kind if hotel.kind in picked else hotel.kind_also %}
     {% if matched %}<p class="why"><strong>{{ t("Why it matches your search:") }}</strong> {{ kind_name(matched) }}. {{ pick(kinds.kind(matched).reason) }}</p>{% endif %}

@@ -83,7 +83,7 @@ _ZH: dict[str, str] = {
     'Not yet': '尚未',
     'This place was reviewed before the five checks were introduced: address, contact number, photos and prices were checked by our team.': '此住处在五项核查推出之前已经过审核：我们的团队核实了地址、联系电话、照片和价格。',
     'About this place': '关于此住处',
-    'A place to stay in {city}.': '位于 {city} 的住处。',
+    'A place to stay {in_country}.': '位于{in_country}的住处。',
     'Your host': '您的房东',
     'Speaks {langs}': '会说{langs}',
     'Price and terms': '价格与条款',

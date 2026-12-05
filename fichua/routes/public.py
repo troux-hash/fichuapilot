@@ -233,6 +233,7 @@ def hotel_page(request: Request, country: str, city: str, slug: str):
                   share_image=seo.absolute((h.get("images") or [None])[0], base),
                   structured=seo.lodging(h, rooms, canonical, base), verification=verification,
                   similar=similar, commission=commission, picked=picked, dated=_dated(request), tips=tips,
+                  country=destinations.country_of(h),
                   policy=policies.POLICIES.get(h.get("cancellation_policy") or "flexible", policies.POLICIES["flexible"]),
                   back_qs=qs(back), date_note=_date_note(request, stay))
 
@@ -248,7 +249,7 @@ def destinations_page(request: Request):
 
 @router.get("/destinations/{slug}")
 def country_page(request: Request, slug: str):
-    """A country: the brief's line, its cities and types of stay, places with their prices, its hosts and the
+    """A country: the brief's line, its types of stay, places with their prices, its hosts and the
     practical facts. Counts only count real places; no events or travel advice until verified."""
     c = destinations.country(slug)
     if not c:
@@ -290,7 +291,7 @@ def host_page(request: Request, slug: str):
             return RedirectResponse(_same_query(path, request), status_code=301)
         tips = catalog.place_tips(conn, h["id"])
         verification = kinds.verification(h, kinds.checks_by_hotel(conn, [h["id"]]).get(h["id"]))
-    c = next((x for x in destinations.COUNTRIES if x["name"] == h.get("country")), None)
+    c = destinations.country_of(h)
     base = base_url(request)
     photo = h["host"].get("photo")
     share = seo.absolute(f"{photo}?size=card" if photo else (h.get("images") or [None])[0], base)

@@ -1,7 +1,8 @@
 """Step 2 of the December 2026 upgrade, part B (5 Dec 2026): results live at /stays (old links follow them); Explore
 shows the three countries, each with a page of its places, types of stay and practical facts, counting real places
 only; Connect shows the hosts who chose to be seen, each with a page, never on a demo place. Destinations are offered
-by country, never by city (the founder's call, the same day); a place's own card still says its town."""
+by country, never by city (the founder's call, the same day), and a place's card and page say its country, not its town;
+the street address and the map stay where a guest needs them."""
 import re
 from contextlib import contextmanager
 
@@ -96,9 +97,24 @@ def test_destinations_are_offered_by_country_never_by_city():
     radios = re.findall(r'name="where" value="([^"]*)"', where)
     assert radios[0] == "all" and len(radios) > 1 and all(v.startswith("country:") for v in radios[1:])
     assert re.search(r'value="country:Rwanda"\s+checked', where) and city not in where.split("<main", 1)[1]
-    # A place's own card still says its town: a guest needs it to choose.
+    # A place's card and page say its country too, never its town (the founder's call, the same evening). The street
+    # address and the map stay under "Where you'll stay", where a guest needs them.
+    with db.connect() as conn:
+        towns = {h["city"] for h in catalog.live_hotels(conn) if h["country"] == "Rwanda" and h.get("city")}
     results = guest.get("/stays", params={"where": "country:Rwanda", "dates": "any"}).text
-    assert f"{city}, Rwanda" in results
+    lines = re.findall(r'class="small place-card__where">(.*?)</p>', results, re.S)
+    assert lines and all("Rwanda" in x and not any(town in x for town in towns) for x in lines)
+    place = _place()
+    with db.connect() as conn:
+        hotel = catalog.get_hotel(conn, place["id"])
+    page = guest.get(hotel["path"]).text
+    title = page.split("<title>", 1)[1].split("</title>", 1)[0]
+    head = page.split('class="place-head__where"', 1)[1].split("</p>", 1)[0]
+    assert title.endswith(", Rwanda · Fichua") and city not in title and "Rwanda" in head and city not in head
+    meta = re.search(r'<meta name="description" content="([^"]*)"', page).group(1)
+    assert "in Rwanda, reviewed by the Fichua team." in meta and city not in meta
+    if hotel.get("full_address"):
+        assert city in page.split('id="location"', 1)[1].split("</section>", 1)[0]
 
 
 def test_explore_shows_the_three_countries_with_real_counts_only():

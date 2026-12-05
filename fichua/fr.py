@@ -95,7 +95,7 @@ _FR: dict[str, str] = {
     "This place was reviewed before the five checks were introduced: address, contact number, photos and prices were checked by our team.":
         "Ce lieu a été contrôlé avant la mise en place des cinq contrôles : adresse, numéro de contact, photos et prix ont été vérifiés par notre équipe.",
     "About this place": "À propos de ce lieu",
-    "A place to stay in {city}.": "Un lieu où séjourner à {city}.",
+    "A place to stay {in_country}.": "Un lieu où séjourner {in_country}.",
     "Your host": "Votre hôte",
     "Speaks {langs}": "Parle {langs}",
     "Price and terms": "Prix et conditions",

@@ -83,7 +83,7 @@ _PT: dict[str, str] = {
     'Not yet': 'Ainda não',
     'This place was reviewed before the five checks were introduced: address, contact number, photos and prices were checked by our team.': 'Esta acomodação foi revisada antes das cinco verificações: nossa equipe conferiu o endereço, o telefone de contato, as fotos e os preços.',
     'About this place': 'Sobre esta acomodação',
-    'A place to stay in {city}.': 'Uma acomodação em {city}.',
+    'A place to stay {in_country}.': 'Uma acomodação {in_country}.',
     'Your host': 'Seu anfitrião',
     'Speaks {langs}': 'Fala {langs}',
     'Price and terms': 'Preço e condições',
