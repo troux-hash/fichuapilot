@@ -17,60 +17,60 @@
 {% endblock %}
 {% block body_class %}has-sticky-cta{% endblock %}
 
+{# A stay, host first (step 2 of the December brief, 5 Dec 2026): the place and its seal, the person who welcomes you,
+   why we chose it, what we checked and how; then what's included, the rooms with their totals, what happens if plans
+   change, the host's places nearby and the practical facts. Guests' reviews appear once real Fichua stays have them.
+   Laptops keep the booking box beside the page; phones get the total and the rooms button at the bottom. #}
 {% block content %}
 {% set available = rooms|selectattr('available')|list %}
 {% set v = verification %}
 {% set ask_query = dict(stay.as_params(), kind=picked) %}
-{% set ask_label = t("Ask on WhatsApp") %}
 <div class="container place-page">
   <a class="back-link" href="/search?{{ back_qs }}">← {{ t("Back to results") }}</a>
   {% if date_note %}<div class="alert alert-info date-note" role="status">{{ date_note }}</div>{% endif %}
   {% if hotel.demo %}<div class="alert alert-warning" role="note"><strong>{{ t("Demo place.") }}</strong> {{ t("Shown to explain how Fichua works. It is not a real listing, and nothing here has been checked.") }}</div>{% endif %}
 
-  {# Laptops: the page on the left, the booking box sticky on the right (design review F15, F16). Phones: one column. #}
   <div class="place-layout">
   <div class="place-main">
   <div class="place-hero">
     <div class="photo-strip photo-strip--hero">
       {% for img in hotel.images[:6] %}{{ ui.photo(img, t('{name}, photo {n}', name=hotel.name, n=loop.index), sizes='(min-width: 1080px) 560px, 92vw', eager=loop.first, card=not loop.first) }}{% endfor %}
     </div>
-    {{ ui.verified_badge(v, hotel, href='#checks') }}
+    {{ ui.verified_badge(v, hotel, href='#standard') }}
   </div>
 
   <header class="place-head">
-    <p class="kind-label">{{ kind_name(hotel.kind) }}{% if hotel.kind_also %} · {{ kind_name(hotel.kind_also) }}{% endif %}</p>
+    <p class="place-head__where"><a href="#location">{{ ui.place_where(hotel) }}</a></p>
     <h1>{{ hotel.name }}</h1>
-    <p class="muted"><a class="place-head__where" href="#location">{{ ui.place_where(hotel) }}</a>{% if hotel.star_rating %} · {{ ui.stars(hotel.star_rating) }}{% endif %}</p>
+    <p class="kind-label">{{ kind_name(hotel.kind) }}{% if hotel.kind_also %} · {{ kind_name(hotel.kind_also) }}{% endif %}{% if hotel.star_rating %} <span class="muted">· {{ ui.stars(hotel.star_rating) }}</span>{% endif %}</p>
+    <p class="place-head__seal{% if hotel.demo %} is-demo{% endif %}"><a href="#standard">{{ ui.verified_line(v, hotel) }}</a></p>
     <p class="place-card__kinds">{% for tg in hotel.tags %}<span class="tag">{{ tag_name(tg) }}</span>{% endfor %}{% if hotel.practice.badge %}<span class="tag tag--match">{{ t("Responsible practice") }}</span>{% endif %}</p>
     <p class="place-head__reason">{{ pick(kinds.kind(hotel.kind).reason) }}</p>
   </header>
 
-  <section class="box verify-box" id="checks" aria-label="{{ t('What Fichua checked') }}">
-    <p class="verify-box__line{% if hotel.demo %} is-demo{% endif %}">{% if not hotel.demo %}<span class="dot" aria-hidden="true">✓</span>{% endif %}<span>{{ ui.verified_line(v, hotel) }}</span></p>
-    <details class="verify-box__details"{% if v.count %} data-checks{% endif %}>
-      <summary>{{ t("See the five checks") }}</summary>
-      <dl class="checks">
-        {% for c in v["items"] %}
-        <div class="checks__row"><dt>{{ pick(c.name) }}</dt>
-          <dd class="{{ 'is-done' if c.done_on else 'is-pending' }}">{% if c.done_on %}{{ fdate(c.done_on, 'long') }}{% else %}{{ t("Not yet") }}{% endif %}</dd></div>
-        {% endfor %}
-      </dl>
-      {% if not v.count %}<p class="muted small">{{ t("This place was reviewed before the five checks were introduced: address, contact number, photos and prices were checked by our team.") }}</p>{% endif %}
-    </details>
+  {# The person first, with their consent; otherwise the way to ask the place itself. #}
+  {% if hotel.host %}{{ ui.host_card(hotel.host, hotel, stay, can_ask, query=ask_query) }}
+  {% elif can_ask %}
+  <section class="box ask-box" aria-labelledby="ask-title">
+    <h2 id="ask-title">{{ t("Questions before you book?") }}</h2>
+    {{ ui.ask_link(hotel, stay, t("Ask on WhatsApp"), query=ask_query) }}
+    {{ ui.backed_note() }}
   </section>
+  {% endif %}
 
-  {% if hotel.host %}{{ ui.host_card(hotel.host, hotel, stay, can_ask, query=ask_query) }}{% endif %}
-
-  <div class="only-phone">{{ ui.booking_box(hotel, stay, cheapest, rules, commission, can_ask, ask_query, 'p') }}</div>
-
-  <section class="place-section">
-    <h2>{{ t("About this place") }}</h2>
-    <p class="lede">{{ hotel.description or t("A place to stay in {city}.", city=hotel.city) }}</p>
-    {% if picked %}
-    {% set matched = hotel.kind if hotel.kind in picked else hotel.kind_also %}
-    {% if matched %}<p class="why"><strong>{{ t("Why it matches your search:") }}</strong> {{ kind_name(matched) }}. {{ pick(kinds.kind(matched).reason) }}</p>{% endif %}
-    {% endif %}
+  {% if hotel.why %}
+  <section class="place-section why-place" aria-labelledby="why-title">
+    <p class="eyebrow">{{ t("Behind the place") }}</p>
+    <h2 id="why-title">{{ t("Here is why we chose this place") }}</h2>
+    <ol class="why-place__list">{% for r in hotel.why.reasons %}<li>{{ r }}</li>{% endfor %}</ol>
+    {% set w = hotel.why %}
+    {% if w.by and w.on %}<p class="why-place__sign">{{ t("{name}, Fichua, after the visit of {date}", name=w.by, date=fdate(w.on, 'long')) }}</p>
+    {% elif w.on %}<p class="why-place__sign">{{ t("The Fichua team, after the visit of {date}", date=fdate(w.on, 'long')) }}</p>
+    {% elif w.by %}<p class="why-place__sign">{{ t("{name}, Fichua", name=w.by) }}</p>{% endif %}
   </section>
+  {% endif %}
+
+  {{ ui.standard(v, hotel) }}
 
   {% if hotel.practice.any %}
   <section class="place-section" aria-labelledby="runs-title">
@@ -83,17 +83,20 @@
   {% endif %}
 
   <section class="place-section">
-    <h2>{{ t("Good to know") }}</h2>
-    <dl class="facts">
-      <div><dt>{{ t("Check-in") }}</dt><dd>{{ t("From {time}", time=hotel.check_in_time or '14:00') }}</dd></div>
-      <div><dt>{{ t("Check-out") }}</dt><dd>{{ t("Until {time}", time=hotel.check_out_time or '11:00') }}</dd></div>
-      <div><dt>{{ t("Cancellation") }}</dt><dd>{{ t(policy[1]) }} {{ t("Each room shows its own date.") }}</dd></div>
-      <div><dt>{{ t("Children") }}</dt><dd>{% if hotel.children_allowed %}{{ t("Welcome") }}{% elif hotel.children_allowed is none %}{{ t("Ask the host") }}{% else %}{{ t("Not accepted") }}{% endif %}</dd></div>
-      <div><dt>{{ t("Pets") }}</dt><dd>{% if hotel.pets_allowed %}{{ t("Allowed") }}{% else %}{{ t("Not allowed") }}{% endif %}</dd></div>
-      <div><dt>{{ t("Smoking") }}</dt><dd>{% if hotel.smoking_allowed %}{{ t("Allowed in some areas") }}{% else %}{{ t("Not allowed") }}{% endif %}</dd></div>
-    </dl>
-    {% if hotel.amenities %}<ul class="amenity-grid">{% for a in hotel.amenities %}<li>{{ t(a) }}</li>{% endfor %}</ul>{% endif %}
+    <h2>{{ t("About this place") }}</h2>
+    <p class="lede">{{ hotel.description or t("A place to stay in {city}.", city=hotel.city) }}</p>
+    {% if picked %}
+    {% set matched = hotel.kind if hotel.kind in picked else hotel.kind_also %}
+    {% if matched %}<p class="why"><strong>{{ t("Why it matches your search:") }}</strong> {{ kind_name(matched) }}. {{ pick(kinds.kind(matched).reason) }}</p>{% endif %}
+    {% endif %}
   </section>
+
+  {% if hotel.amenities %}
+  <section class="place-section" aria-labelledby="included-title">
+    <h2 id="included-title">{{ t("What’s included") }}</h2>
+    <ul class="amenity-grid">{% for a in hotel.amenities %}<li>{{ t(a) }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
 
   <section id="rooms" class="place-section">
     <h2>{{ t("Choose your room") }}</h2>
@@ -123,8 +126,8 @@
       <div class="room__buy">
         {% if r.available %}
           <div class="price">
-            <span class="price__total">{{ price(r.total_price) }}</span>
-            <span class="price__meta">{% if stay.rooms > 1 %}{{ tn(stay.rooms, "1 room", "{n} rooms") }} · {% endif %}{{ tn(stay.nights, "1 night", "{n} nights") }} · {{ ui.night_price(r.per_night, r.even_nights) }}</span>
+            <span class="price__total">{{ t("{total} total", total=price(r.total_price)) }}</span>
+            <span class="price__meta">{% if stay.rooms > 1 %}{{ tn(stay.rooms, "1 room", "{n} rooms") }} · {% endif %}{{ tn(stay.nights, "1 night", "{n} nights") }} · {{ ui.night_price(r.per_night, r.even_nights) }} · {{ t("all-in") }}</span>
             {% set loc = local_price(r.total_price, hotel.country) %}{% if loc %}<span class="price__local">{{ loc }}</span>{% endif %}
           </div>
           {% if hotel.demo and not is_pilot() %}<span class="muted small">{{ t("Demo place: not bookable") }}</span>
@@ -143,6 +146,40 @@
     {% if not available %}
       <div class="alert alert-info">{{ t("No rooms available for {when}. Try other dates above.", when=ui.stay_summary(stay)) }}</div>
     {% endif %}
+  </section>
+
+  {% if rules %}
+  <section class="place-section plans" aria-labelledby="plans-title">
+    <h2 id="plans-title">{{ t("If your plans change") }}</h2>
+    <p class="rules__title">{{ t("If you cancel") }} <span class="muted">({{ cheapest.name }})</span></p>
+    {{ ui.rules_bar(rules) }}
+    <p class="muted small">{{ t("The host’s rules, worked out for your dates. You see them again before you pay.") }}</p>
+  </section>
+  {% endif %}
+  {# Phones: where the money goes, which laptops see in the booking box beside the page. #}
+  <div class="only-phone">{{ ui.money_panel(cheapest.total_price if cheapest else none, commission, compact=true, suffix='p') }}</div>
+
+  {% if tips %}
+  <section class="place-section tips" aria-labelledby="tips-title">
+    <h2 id="tips-title">{% if hotel.host %}{{ t("{name}’s places nearby", name=hotel.host.name) }}{% else %}{{ t("Places nearby, from your host") }}{% endif %}</h2>
+    <ul class="tips__list">
+      {% for tip in tips %}<li class="tips__item"><strong>{{ tip.name }}</strong>{% if tip.why or tip.distance %}<span class="muted">{{ [tip.why, tip.distance]|select|join(' · ') }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="place-section">
+    <h2>{{ t("Good to know") }}</h2>
+    <dl class="facts">
+      <div><dt>{{ t("Check-in") }}</dt><dd>{{ t("From {time}", time=hotel.check_in_time or '14:00') }}</dd></div>
+      <div><dt>{{ t("Check-out") }}</dt><dd>{{ t("Until {time}", time=hotel.check_out_time or '11:00') }}</dd></div>
+      <div><dt>{{ t("Payment") }}</dt><dd>{{ t("Pay in full when you book, through Fichua.") }}</dd></div>
+      <div><dt>{{ t("Cancellation") }}</dt><dd>{{ t(policy[1]) }} {{ t("Each room shows its own date.") }}</dd></div>
+      <div><dt>{{ t("Children") }}</dt><dd>{% if hotel.children_allowed %}{{ t("Welcome") }}{% elif hotel.children_allowed is none %}{{ t("Ask the host") }}{% else %}{{ t("Not accepted") }}{% endif %}</dd></div>
+      <div><dt>{{ t("Pets") }}</dt><dd>{% if hotel.pets_allowed %}{{ t("Allowed") }}{% else %}{{ t("Not allowed") }}{% endif %}</dd></div>
+      <div><dt>{{ t("Smoking") }}</dt><dd>{% if hotel.smoking_allowed %}{{ t("Allowed in some areas") }}{% else %}{{ t("Not allowed") }}{% endif %}</dd></div>
+    </dl>
+    <p class="small">{{ t("Questions?") }} <a href="/help">{{ t("Help & contact") }}</a></p>
   </section>
 
   {% if hotel.full_address %}
@@ -171,8 +208,9 @@
   </div>
 </div>
 
-<div class="sticky-cta sticky-cta--two">
-  {% if can_ask %}{{ ui.ask_link(hotel, stay, ask_label, query=ask_query) }}{% endif %}
+{# Phones: the total for these dates and the way to the rooms, always in reach. #}
+<div class="sticky-cta sticky-cta--price">
+  {% if cheapest %}<p class="sticky-cta__price"><strong>{{ t("{total} total", total=price(cheapest.total_price)) }}</strong><span>{{ frange(stay.check_in, stay.check_out) }} · {{ tn(stay.guests, "1 guest", "{n} guests") }}</span></p>{% endif %}
   <a class="btn btn-book" href="#rooms">{{ t("See rooms and book") }}</a>
 </div>
 {% endblock %}

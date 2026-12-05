@@ -126,6 +126,18 @@ CHECKS = [
 ]
 CHECK_IDS = [c["id"] for c in CHECKS]
 
+# How a check was done (step 2 of the December brief: "distinguish physical inspections from remote verification").
+# A visit and photos taken on site are in person by definition; a check with no method on record counts as remote,
+# so the page never claims more than the team wrote down.
+METHODS = ("in_person", "remote")
+ON_SITE = ("location", "photos")
+
+
+def method_of(check_id: str, recorded: str | None) -> str:
+    if check_id in ON_SITE:
+        return "in_person"
+    return recorded if recorded in METHODS else "remote"
+
 PRACTICE = [  # "How this place runs": each line is evidence Fichua saw, with its date in the words
     {"id": "people", "field": "practice_people", "name": {"en": "People", "fr": "Les personnes",
                                                           "zh": "人员", "pt": "Pessoas"}},
@@ -224,38 +236,56 @@ def checks_by_hotel(conn: Connection, hotel_ids: list[str]) -> dict[str, dict[st
     if not hotel_ids:
         return {}
     marks, params = conn.in_params(hotel_ids, "c")
-    rows = conn.all(f"SELECT hotel_id, check_id, done_on, note FROM hotel_checks WHERE hotel_id IN ({marks})", params)
+    rows = conn.all(f"SELECT hotel_id, check_id, done_on, note, method, evidence FROM hotel_checks "
+                    f"WHERE hotel_id IN ({marks})", params)
     out: dict[str, dict[str, dict]] = {}
     for r in rows:
         done = r["done_on"]
         if isinstance(done, str):
             done = date.fromisoformat(done[:10])
-        out.setdefault(r["hotel_id"], {})[r["check_id"]] = {"done_on": done, "note": r["note"] or ""}
+        out.setdefault(r["hotel_id"], {})[r["check_id"]] = {
+            "done_on": done, "note": r["note"] or "", "method": r["method"], "evidence": r["evidence"] or ""}
     return out
 
 
 def verification(hotel: dict, done: dict[str, dict] | None) -> dict:
-    """What travellers see: each check with its date, how many of five are done, and the latest date."""
+    """What travellers see: each check with its date, how it was done and its evidence; how many of five are done;
+    and the seal. All five done with a visit: "Inspected in person", dated by the visit. All five without one:
+    "Verified remotely". Fewer: "Partly verified". None: "Reviewed" (places approved before the checks)."""
     done = done or {}
-    items = [{"id": c["id"], "name": c["name"], "done_on": (done.get(c["id"]) or {}).get("done_on"),
-              "note": (done.get(c["id"]) or {}).get("note", "")} for c in CHECKS]
+    items = []
+    for c in CHECKS:
+        row = done.get(c["id"]) or {}
+        on = row.get("done_on")
+        items.append({"id": c["id"], "name": c["name"], "done_on": on, "note": row.get("note", ""),
+                      "method": method_of(c["id"], row.get("method")) if on else None,
+                      "evidence": (row.get("evidence") or "") if on else ""})
     dates = [i["done_on"] for i in items if i["done_on"]]
     count = len(dates)
+    groups = {m: [i for i in items if i["done_on"] and i["method"] == m] for m in METHODS}
+    seen = {m: max((i["done_on"] for i in g), default=None) for m, g in groups.items()}
+    full = count == len(CHECKS)
+    seal = ("inspected" if full and groups["in_person"] else "remote" if full
+            else "partly" if count else "reviewed")
     approved = hotel.get("approved_at")
     if isinstance(approved, str) and approved:
         approved = date.fromisoformat(approved[:10])
     elif approved is not None and hasattr(approved, "date"):
         approved = approved.date()
-    return {"items": items, "count": count, "full": count == len(CHECKS), "latest": max(dates) if dates else None,
-            "reviewed_on": approved}
+    return {"items": items, "count": count, "full": full, "latest": max(dates) if dates else None,
+            "reviewed_on": approved, "seal": seal, "groups": groups, "inspected_on": seen["in_person"],
+            "remote_on": seen["remote"], "pending": [i for i in items if not i["done_on"]]}
 
 
 def save_checks(conn: Connection, hotel_id: str, form: dict) -> list[str]:
-    """Record or clear each check from the admin form: check_<id> = a date, note_<id> = what was seen."""
+    """Record or clear each check from the admin form: check_<id> = a date, method_<id> = in_person or remote,
+    evidence_<id> = what travellers read, note_<id> = what the team keeps for itself."""
     errors = []
     for c in CHECKS:
         raw = (form.get(f"check_{c['id']}") or "").strip()
         note = (form.get(f"note_{c['id']}") or "").strip()[:200]
+        method = method_of(c["id"], (form.get(f"method_{c['id']}") or "").strip())
+        evidence = " ".join((form.get(f"evidence_{c['id']}") or "").split())[:200]
         conn.run("DELETE FROM hotel_checks WHERE hotel_id = :h AND check_id = :c", {"h": hotel_id, "c": c["id"]})
         if not raw:
             continue
@@ -267,9 +297,29 @@ def save_checks(conn: Connection, hotel_id: str, form: dict) -> list[str]:
         if done > date.today():
             errors.append(f"{c['name']['en']}: the date can't be in the future.")
             continue
-        conn.run("INSERT INTO hotel_checks (hotel_id, check_id, done_on, note) VALUES (:h, :c, :d, :n)",
-                 {"h": hotel_id, "c": c["id"], "d": done, "n": note})
+        conn.run("INSERT INTO hotel_checks (hotel_id, check_id, done_on, note, method, evidence) "
+                 "VALUES (:h, :c, :d, :n, :m, :e)",
+                 {"h": hotel_id, "c": c["id"], "d": done, "n": note, "m": method, "e": evidence or None})
     return errors
+
+
+def save_why(conn: Connection, hotel_id: str, form: dict) -> list[str]:
+    """"Here is why we chose this place": up to three reasons (why_1..3), who wrote them (why_by) and the visit
+    they follow (why_on). Travellers read them on the place's page, so only what the team saw goes here."""
+    reasons = [" ".join((form.get(f"why_{n}") or "").split())[:160] for n in (1, 2, 3)]
+    by = " ".join((form.get("why_by") or "").split())[:40]
+    raw = (form.get("why_on") or "").strip()
+    on = None
+    if raw:
+        try:
+            on = date.fromisoformat(raw)
+        except ValueError:
+            return ["Why we chose this place: pick a valid visit date."]
+        if on > date.today():
+            return ["Why we chose this place: the visit date can't be in the future."]
+    conn.run("UPDATE hotels SET why_chosen = :w, why_by = :b, why_on = :o WHERE id = :id",
+             {"w": "\n".join(r for r in reasons if r) or None, "b": by or None, "o": on, "id": hotel_id})
+    return []
 
 
 def depth(hotels: list[dict]) -> dict:

@@ -256,7 +256,8 @@ def _host_page(request: Request, conn, user, hotel, status_code: int = 200, erro
     preview = catalog.host_profile(hotel, photo)
     return _page(request, conn, user, hotel, "partners/host.html", "host", status_code=status_code,
                  errors=errors or [], form=form, photo=photo, preview=preview,
-                 roles=partners.HOST_ROLES, languages=partners.HOST_LANGUAGES, max_welcome=partners.MAX_HOST_WELCOME)
+                 roles=partners.HOST_ROLES, languages=partners.HOST_LANGUAGES, max_welcome=partners.MAX_HOST_WELCOME,
+                 tips=catalog.place_tips(conn, hotel["id"]), max_tips=partners.MAX_TIPS)
 
 
 @router.get("/host")
@@ -278,7 +279,7 @@ async def host_save(request: Request):
         user, hotel = _current(conn, request)
         if not hotel:
             return _login_redirect()
-        errors = partners.update_host(conn, hotel, data)
+        errors = partners.update_host(conn, hotel, data) or partners.save_tips(conn, hotel["id"], data)
         if not errors and files:
             old = [m["id"] for m in partners.media_list(conn, "host", hotel["id"])]
             error = await _save_uploads(conn, "host", hotel["id"], files[:1], thumbs[:1])

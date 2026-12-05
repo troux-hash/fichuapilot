@@ -219,6 +219,7 @@ def hotel_page(request: Request, country: str, city: str, slug: str):
             return RedirectResponse(_same_query(h["path"], request), status_code=301)
         rooms = catalog.hotel_rooms(conn, h["id"], stay)
         verification = kinds.verification(h, kinds.checks_by_hotel(conn, [h["id"]]).get(h["id"]))
+        tips = [] if h["demo"] else catalog.place_tips(conn, h["id"])
         similar = catalog.similar(conn, h)
         commission = h.get("commission_pct")
         if commission is None:
@@ -234,7 +235,7 @@ def hotel_page(request: Request, country: str, city: str, slug: str):
                   can_ask=bool(enquiries.hotel_number(h)), canonical=canonical, summary=seo.summary(h),
                   share_image=seo.absolute((h.get("images") or [None])[0], base),
                   structured=seo.lodging(h, rooms, canonical, base), verification=verification,
-                  similar=similar, commission=commission, picked=picked, dated=_dated(request),
+                  similar=similar, commission=commission, picked=picked, dated=_dated(request), tips=tips,
                   policy=policies.POLICIES.get(h.get("cancellation_policy") or "flexible", policies.POLICIES["flexible"]),
                   back_qs=qs(back), date_note=_date_note(request, stay))
 
@@ -489,6 +490,15 @@ def booking_cancel(request: Request, reference: str, t: str = Form("")):
 @router.get("/favicon.ico")
 def favicon():
     return RedirectResponse("/static/img/brand/favicon.ico", status_code=301)
+
+
+@router.get("/help")
+def help_page(request: Request):
+    """Help & contact (step 2 of the December brief): answers on booking, changes, payment and cancelling, what we
+    check and how, then our team. Every answer says what the product does today; Ask Fichua, the AI helper, comes later."""
+    with db.connect() as conn:
+        facts = legal.facts(conn)
+    return render(request, "pages/help.html", legal=facts, policy_rows=policies.POLICIES)
 
 
 @router.get("/manage")

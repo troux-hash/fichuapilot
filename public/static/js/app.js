@@ -233,12 +233,27 @@
     sync();
   }
 
-  // Place page: the seal on the photo opens the dated checks below it (design review F22).
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest('a[href="#checks"]')) return;
-    const details = $("#checks details");
-    if (details) details.open = true;
-  });
+  // Help: a search box filters the answers as you type, and opens the ones that match. Without JavaScript the box
+  // stays hidden and every answer is there, folded. Accents don't count, so "remboursement" finds "Remboursement".
+  const faqSearch = $("[data-faq-search]");
+  if (faqSearch) {
+    faqSearch.hidden = false;
+    const input = $("input", faqSearch), none = $("[data-faq-none]", faqSearch);
+    const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const items = $$("[data-faq-item]").map((el) => ({ el, text: fold(el.textContent) }));
+    input.addEventListener("input", () => {
+      const words = fold(input.value).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      items.forEach(({ el, text }) => {
+        const hit = words.every((w) => text.includes(w));
+        el.hidden = !hit;
+        if (el.tagName === "DETAILS") el.open = hit && words.length > 0;
+        if (hit) shown += 1;
+      });
+      $$("[data-faq-group]").forEach((g) => { g.hidden = !$$("[data-faq-item]", g).some((el) => !el.hidden); });
+      none.hidden = shown > 0;
+    });
+  }
 
   // Place page: hide the bottom bar while the rooms are on screen, so it never covers a Book button.
   const cta = $(".sticky-cta"), roomList = document.getElementById("rooms");

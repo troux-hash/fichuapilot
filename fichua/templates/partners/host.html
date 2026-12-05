@@ -2,7 +2,7 @@
 {% import "components/ui.html" as ui %}
 {% block ptitle %}Host profile{% endblock %}
 {% block page_title %}Host profile{% endblock %}
-{% block page_sub %}<p>Optional · Guests trust a face and a name. Nothing shows until you tick the box at the bottom.</p>{% endblock %}
+{% block page_sub %}<p>Optional · Guests trust a face and a name. Your profile shows only once you tick its box.</p>{% endblock %}
 {% block partner_content %}
 {% set v = form or {} %}
 {% set name = v.get('host_name') if form else hotel.host_name %}
@@ -43,6 +43,21 @@
       </div>
       <label class="check consent"><input type="checkbox" name="host_consent" value="1" {% if consent %}checked{% endif %}>
         <span>Show my first name, photo, languages and welcome on my Fichua page. Untick any time to hide them.</span></label>
+    </section>
+    {# Step 2 of the December brief: the host's own places nearby, under "Places nearby, from your host" on the page. #}
+    <section class="panel panel-pad" style="display:grid;gap:var(--space-4)" aria-labelledby="tips-title">
+      <div><h2 id="tips-title">Your places nearby</h2>
+        <p class="muted small" style="margin:4px 0 0">Up to {{ max_tips }} places you would send a friend to: a café, a market, a walk. They show on your page as soon as you save, with or without your profile. Leave a line empty to skip it.</p></div>
+      {% for n in range(1, max_tips + 1) %}{% set tip = tips[n - 1] if tips|length >= n else {} %}
+      <div class="form-grid-3 tips-form__row">
+        <div class="field"><label for="tip_name_{{ n }}">Place {{ n }}</label>
+          <input id="tip_name_{{ n }}" name="tip_name_{{ n }}" value="{{ v.get('tip_name_' ~ n, '') if form else (tip.name or '') }}" maxlength="60" placeholder="{{ ['e.g. Question Coffee', 'e.g. Kimironko market', 'e.g. the lake path'][n - 1] }}"></div>
+        <div class="field"><label for="tip_why_{{ n }}">Why you love it</label>
+          <input id="tip_why_{{ n }}" name="tip_why_{{ n }}" value="{{ v.get('tip_why_' ~ n, '') if form else (tip.why or '') }}" maxlength="140" placeholder="e.g. the best coffee in town, grown nearby"></div>
+        <div class="field"><label for="tip_distance_{{ n }}">How far</label>
+          <input id="tip_distance_{{ n }}" name="tip_distance_{{ n }}" value="{{ v.get('tip_distance_' ~ n, '') if form else (tip.distance or '') }}" maxlength="30" placeholder="e.g. 10 minutes on foot"></div>
+      </div>
+      {% endfor %}
     </section>
   </div>
   <aside class="panel panel-pad" style="position:sticky;top:var(--space-5);display:grid;gap:var(--space-3)">

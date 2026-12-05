@@ -362,6 +362,29 @@ def update_host(conn: Connection, hotel: dict, form: dict) -> list[str]:
     return []
 
 
+MAX_TIPS = 3
+
+
+def save_tips(conn: Connection, hotel_id: str, form: dict) -> list[str]:
+    """The host's places nearby (step 2 of the December brief): up to three, each a name, why the host loves it
+    and how far it is (tip_name_n, tip_why_n, tip_distance_n). Saved in the host's order; empty lines are skipped."""
+    rows, errors = [], []
+    for n in range(1, MAX_TIPS + 1):
+        name = " ".join((form.get(f"tip_name_{n}") or "").split())[:60]
+        why = " ".join((form.get(f"tip_why_{n}") or "").split())[:140]
+        distance = " ".join((form.get(f"tip_distance_{n}") or "").split())[:30]
+        if not name and (why or distance):
+            errors.append(f"Place nearby {n}: add its name, or clear the line.")
+        elif name:
+            rows.append({"h": hotel_id, "s": len(rows) + 1, "n": name, "w": why or None, "d": distance or None})
+    if errors:
+        return errors
+    conn.run("DELETE FROM place_tips WHERE hotel_id = :h", {"h": hotel_id})
+    for row in rows:
+        conn.run("INSERT INTO place_tips (hotel_id, slot, name, why, distance) VALUES (:h, :s, :n, :w, :d)", row)
+    return []
+
+
 def media_list(conn: Connection, owner_type: str, owner_id: str) -> list[dict]:
     return conn.all("SELECT id, label, sort FROM media WHERE owner_type = :t AND owner_id = :o "
                     "ORDER BY sort, created_at", {"t": owner_type, "o": owner_id})

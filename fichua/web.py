@@ -192,8 +192,8 @@ def money_split(total, commission_pct) -> dict:
 
 
 def help_link() -> str | None:
-    """"Help & contact" in the header and footer, until the brief's /help page exists (step 2): Fichua's own team on
-    WhatsApp, from Settings (cached like the rates), or None while no number is set."""
+    """Fichua's own team on WhatsApp, for "Talk to our team" on /help: from Settings (cached like the rates), or None
+    while no number is set."""
     number = currency.international_phone(rates().get("admin_whatsapp"), None)
     if not number:
         return None

@@ -203,7 +203,7 @@ async def approval_trust(request: Request, hotel_id: str):
                   "pp": (data.get("practice_people") or "").strip()[:200] or None,
                   "pl": (data.get("practice_place") or "").strip()[:200] or None,
                   "pm": (data.get("practice_money") or "").strip()[:200] or None, "id": hotel_id})
-        errors = kinds.save_checks(conn, hotel_id, data)
+        errors = kinds.save_checks(conn, hotel_id, data) + kinds.save_why(conn, hotel_id, data)
     query = {"decided": "trust"} if not errors else {"decided": "trust-errors", "why": " ".join(errors)}
     return RedirectResponse(f"/admin/approvals/{hotel_id}?{urlencode(query)}#trust", status_code=303)
 

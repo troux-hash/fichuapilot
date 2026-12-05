@@ -230,3 +230,16 @@ CREATE TABLE IF NOT EXISTS hotel_checks (
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (hotel_id, check_id)
 );
+-- Since 5 Dec 2026 each check also says how it was done (method: in_person | remote) and what travellers may read as
+-- its evidence; `note` stays for the team. Both columns are added in db.COLUMN_MIGRATIONS.
+
+-- The host's places nearby (step 2 of the December brief, 5 Dec 2026): up to three tips, in the host's own words.
+CREATE TABLE IF NOT EXISTS place_tips (
+    hotel_id        TEXT NOT NULL REFERENCES hotels(id) ON DELETE CASCADE,
+    slot            INTEGER NOT NULL,                     -- 1 to 3, in the host's order
+    name            TEXT NOT NULL,                        -- e.g. "Chez Lando, for brochettes"
+    why             TEXT,                                 -- why the host loves it
+    distance        TEXT,                                 -- e.g. "10 minutes on foot"
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (hotel_id, slot)
+);

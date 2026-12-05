@@ -40,7 +40,6 @@
 <body class="{% block body_class %}{% endblock %}">
   <a class="sr-only" href="#main">{{ t("Skip to content") }}</a>
   {% block header %}
-  {% set help = help_link() %}
   <header class="site-header">
     <div class="container container--wide site-header__row">
       {{ brand.logo() }}
@@ -50,10 +49,11 @@
       <nav class="pillars" aria-label="{{ t('Main') }}">{% block nav %}
         <a class="pillar" href="/stays"{% if request.url.path in ('/stays', '/search') %} aria-current="page"{% endif %}><span class="pillar__name">{{ t("Book") }}</span><span class="pillar__line">{{ t("Hotels & stays") }}</span></a>
       {% endblock %}</nav>
-      {# Service on the right: help, the booking and, from step 4, the traveller's own account. "Manage booking" keeps
-         its name: Meta-approved WhatsApp messages send travellers to it by that name (docs/VOICE.md). #}
+      {# Service on the right: help (/help since step 2), the booking and, from step 4, the traveller's own account.
+         "Manage booking" keeps its name: Meta-approved WhatsApp messages send travellers to it by that name
+         (docs/VOICE.md). #}
       <div class="utils">
-        {% if help %}<a class="util util--help" href="{{ help }}" target="_blank" rel="noopener">{{ icons.icon('chat', 18) }}<span>{{ t("Help & contact") }}</span></a>{% endif %}
+        <a class="util util--help" href="/help"{% if request.url.path == '/help' %} aria-current="page"{% endif %}>{{ icons.icon('help', 18) }}<span>{{ t("Help & contact") }}</span></a>
         <a class="util util--manage" href="/manage">{{ t("Manage booking") }}</a>
         {# Four languages since 29 Nov 2026, each named in its own words; a list rather than a row, to fit a phone. #}
         <details class="lang-menu">
@@ -68,7 +68,7 @@
           <div class="menu__panel">
             <a href="/stays"><span class="menu__pillar">{{ t("Book") }}</span>{{ t("Hotels & stays") }}</a>
             <span class="menu__rule" aria-hidden="true"></span>
-            {% if help %}<a href="{{ help }}" target="_blank" rel="noopener">{{ t("Help & contact") }}<small>{{ t("Our team, on WhatsApp") }}</small></a>{% endif %}
+            <a href="/help">{{ t("Help & contact") }}<small>{{ t("Answers, and our team") }}</small></a>
             <a href="/manage">{{ t("Manage booking") }}<small>{{ t("Find, change or cancel it") }}</small></a>
             <a href="/partners">{{ t("List your place") }}<small>{{ t("For independent hotels and lodges") }}</small></a>
           </div>
@@ -82,7 +82,6 @@
   <main id="main">{% block content %}{% endblock %}</main>
   {% block footer %}
   {% import "components/trust.html" as trust with context %}
-  {% set help = help_link() %}
   {# The footer on ink (new identity): the reversed logo, where Fichua starts, the links, then "Built at MIT". #}
   <footer class="site-footer">
     <div class="container container--wide site-footer__inner">
@@ -98,7 +97,7 @@
             <ul>
               <li><a href="/stays">{{ t("Hotels & stays") }}</a></li>
               <li><a href="/manage">{{ t("Manage booking") }}</a></li>
-              {% if help %}<li><a href="{{ help }}" target="_blank" rel="noopener">{{ t("Help & contact") }}</a></li>{% endif %}
+              <li><a href="/help">{{ t("Help & contact") }}</a></li>
             </ul>
           </div>
           <div>

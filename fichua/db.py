@@ -81,6 +81,13 @@ COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
     ("hotels", "practice_money", "TEXT"),
     # Synthetic places used to show how Fichua works: labelled "Demo place", never "Reviewed" (design review F01).
     ("hotels", "is_demo", "BOOLEAN"),
+    # Step 2 of the December brief (5 Dec 2026): how each check was done (in person or remotely) and the evidence
+    # travellers read; then the team's reasons for choosing the place, signed and dated after the visit.
+    ("hotel_checks", "method", "TEXT"),
+    ("hotel_checks", "evidence", "TEXT"),
+    ("hotels", "why_chosen", "TEXT"),
+    ("hotels", "why_by", "TEXT"),
+    ("hotels", "why_on", "DATE"),
 ]
 
 # Run on every start, so each must be safe to repeat. The synthetic seed (no owner, no phone, never approved,

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% import "components/icons.html" as i %}
+{% import "components/ui.html" as ui with context %}
+
+{% block title %}{{ t("Help & contact") }} · {{ app_name }}{% endblock %}
+{% block meta %}
+<meta name="description" content="{{ t('Answers on booking, changes, payment and cancelling, what we check and how, and how to reach our team.') }}">
+<meta property="og:site_name" content="{{ app_name }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ t('Help & contact') }} · {{ app_name }}">
+<meta property="og:description" content="{{ t('We are here to help.') }}">
+<meta property="og:image" content="{{ base_url(request) }}/static/img/brand/share.png">
+{% endblock %}
+
+{# Help & contact (step 2 of the December brief, 5 Dec 2026): "We are here to help." Every answer says what the
+   terms and the product do today (legal/terms.html, services/policies.py), so the page never promises more than a
+   booking gets. Our team's WhatsApp and email come from Admin → Settings and show only once set; no opening hours
+   or reply times until the team confirms them. The answers are folded, so the page works without JavaScript; with
+   it, a search box filters them. Ask Fichua, the AI helper, joins in step 4. #}
+{% block content %}
+{% set help = help_link() %}
+{% set reachable = help or legal.email %}
+<div class="container help">
+  <header class="help__head">
+    <p class="eyebrow">{{ t("Help & contact") }}</p>
+    <h1 class="page-title">{{ t("We are here to help.") }}</h1>
+    <p class="lede">{{ t("Answers on booking, changes, payment and cancelling, and what we check before a place can take bookings.") }}</p>
+  </header>
+
+  <nav class="help__actions" aria-label="{{ t('Quick help') }}">
+    <a class="help-action" href="/manage">{{ i.icon('calendar-check', 22) }}<span><strong>{{ t("Find your booking") }}</strong><small>{{ t("With your reference and email") }}</small></span></a>
+    {% if reachable %}<a class="help-action" href="#contact">{{ i.icon('chat', 22) }}<span><strong>{{ t("Talk to our team") }}</strong><small>{{ t("Have your reference ready") }}</small></span></a>{% endif %}
+    <a class="help-action" href="#standard">{{ i.icon('shield', 22) }}<span><strong>{{ t("What we check, and how") }}</strong><small>{{ t("The Fichua Standard") }}</small></span></a>
+  </nav>
+
+  <div class="help__search" data-faq-search hidden>
+    <label class="help__search-label" for="faq-q">{{ t("Search the answers") }}</label>
+    <input class="input" id="faq-q" type="search" autocomplete="off" placeholder="{{ t('For example: refund, dates, card') }}">
+    <p class="muted small" data-faq-none role="status" hidden>{{ t("No answer matches those words.") }}{% if reachable %} <a href="#contact">{{ t("Talk to our team") }}</a>{% endif %}</p>
+  </div>
+
+  <section class="faq" id="booking" data-faq-group aria-labelledby="faq-booking">
+    <h2 id="faq-booking">{{ t("Booking") }}</h2>
+    <details class="faq__item" data-faq-item><summary>{{ t("Do I need an account to book?") }}</summary>
+      <div class="faq__answer"><p>{{ t("No. You book with your name, email and WhatsApp number, and you get your booking page and your Fichua reference straight away.") }}</p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("How do I find my booking again?") }}</summary>
+      <div class="faq__answer"><p>{{ t("Open Manage booking and enter your Fichua reference, which starts with FCH and is in your WhatsApp confirmation, and the email you booked with.") }}</p>
+        <p><a href="/manage">{{ t("Find your booking") }} <span aria-hidden="true">→</span></a></p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("When is my booking confirmed?") }}</summary>
+      <div class="faq__answer"><p>{{ t("As soon as your payment succeeds. While you pay, we hold the room for {n} minutes. Then you get your booking page, and the confirmation on WhatsApp.", n=legal.hold_minutes) }}</p></div></details>
+  </section>
+
+  <section class="faq" id="changes" data-faq-group aria-labelledby="faq-changes">
+    <h2 id="faq-changes">{{ t("Changes and cancelling") }}</h2>
+    <details class="faq__item" data-faq-item><summary>{{ t("How do I cancel?") }}</summary>
+      <div class="faq__answer"><p>{{ t("Open your booking and choose Cancel and refund. If you cancel in time, we refund the full amount to the card you paid with. Banks usually take 5 to 10 working days to show it.") }}</p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("Can I change my dates?") }}</summary>
+      <div class="faq__answer"><p>{{ t("To change dates, cancel (if your policy allows it) and book again. Once free cancellation has ended, contact your host from your booking page.") }}</p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("What do the cancellation policies mean?") }}</summary>
+      <div class="faq__answer"><p>{{ t("Each room shows its policy, and the last day to cancel for free, before you pay:") }}</p>
+        <ul>{% for key, item in policy_rows.items() %}<li><strong>{{ t(item[0]) }}:</strong> {{ t(item[1]) }}</li>{% endfor %}</ul>
+        <p>{{ t("If you don’t arrive and didn’t cancel in time, there is no refund.") }}</p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("What if the place can’t host me?") }}</summary>
+      <div class="faq__answer"><p>{{ t("If the place cancels or can’t give you the room you booked, we refund you in full and, where we can, help you find a similar stay nearby.") }}</p></div></details>
+  </section>
+
+  <section class="faq" id="payment" data-faq-group aria-labelledby="faq-payment">
+    <h2 id="faq-payment">{{ t("Payment and prices") }}</h2>
+    <details class="faq__item" data-faq-item><summary>{{ t("What does the price include?") }}</summary>
+      <div class="faq__answer"><p>{{ t("The price is the total for your stay, in US dollars, and nothing more is due for the room when you arrive.") }} {{ t("Your host pays Fichua’s fee. It’s never added to your price.") }}</p>
+        <p>{{ t("Extras you buy at the place, such as drinks or meals not included, are paid to the place.") }}</p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("How do I pay?") }}</summary>
+      <div class="faq__answer"><p>{{ t("Pay in full when you book, through Fichua.") }} {{ ui.pay_methods(sentence=true) }}</p>
+        <p>{{ t("Your card is charged in US dollars, and your bank may add a currency conversion fee.") }}</p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("Is my card safe?") }}</summary>
+      <div class="faq__answer"><p>{{ t("Payments are processed by Stripe. Fichua never sees or stores your full card number.") }}</p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("Why do I see francs as well as dollars?") }}</summary>
+      <div class="faq__answer"><p>{{ t("The amount in Rwandan francs or CFA francs is only an estimate at today’s rate. You pay the amount in US dollars.") }}</p></div></details>
+  </section>
+
+  <section class="faq" id="stay" data-faq-group aria-labelledby="faq-stay">
+    <h2 id="faq-stay">{{ t("Your host and your stay") }}</h2>
+    <details class="faq__item" data-faq-item><summary>{{ t("Can I ask the host something before I book?") }}</summary>
+      <div class="faq__answer"><p>{{ t("Yes, where a place’s page shows Ask on WhatsApp: your message goes to the place with your dates and a Fichua reference.") }}</p>
+        <p><strong>{{ t("Closer to your host. Backed by Fichua.") }}</strong></p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("Can I book with the host directly?") }}</summary>
+      <div class="faq__answer"><p>{{ t("Book and pay here to stay covered: a booking made outside Fichua has none of our protection.") }}</p>
+        <p>{{ t("Your host has the same reference, so there’s nothing to arrange on the side.") }}</p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("What happens when I arrive?") }}</summary>
+      <div class="faq__answer"><p>{{ t("Check-in and check-out times and house rules are on the place’s page and on your booking. On your booking page, Show at the door puts your booking on one screen.") }}</p>
+        <p>{{ t("The place may ask for identification at check-in, as the law requires.") }}</p></div></details>
+  </section>
+
+  {# The Fichua Standard stays open: stay pages link here ("What we check, and how"). #}
+  <section class="faq faq--open" id="standard" data-faq-group aria-labelledby="faq-standard">
+    <p class="eyebrow">{{ t("The Fichua Standard") }}</p>
+    <h2 id="faq-standard">{{ t("What we check, and how") }}</h2>
+    <div class="faq__open" data-faq-item>
+      <p>{{ t("Before a place can take bookings, our team checks five things and dates each one:") }}</p>
+      <ol class="help-checks">{% for c in kinds.CHECKS %}<li>{{ pick(c.name) }}</li>{% endfor %}</ol>
+      <p>{{ t("Visiting the place and taking its photos are always done on site. The owner’s identity, the business licence and the WhatsApp number may be checked from a distance. Each place’s page says how each check was done, when, and what our team saw.") }}</p>
+    </div>
+    <div class="faq__open" data-faq-item>
+      <h3>{{ t("What the seals mean") }}</h3>
+      <dl class="seal-key">
+        <div><dt><span class="seal seal--full"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{ t("Inspected in person") }}</span></dt>
+          <dd>{{ t("All five checks are done, and our team has visited the place. The date is our latest check on site.") }}</dd></div>
+        <div><dt><span class="seal seal--partly">{{ t("Partly verified") }}</span></dt>
+          <dd>{{ t("Some of the five checks are done. The place’s page lists which, and which are still to do.") }}</dd></div>
+        <div><dt><span class="seal seal--reviewed">{{ t("Reviewed") }}</span></dt>
+          <dd>{{ t("This place was reviewed before the five checks were introduced: address, contact number, photos and prices were checked by our team.") }}</dd></div>
+        <div><dt><span class="seal seal--demo">{{ t("Demo place") }}</span></dt>
+          <dd>{{ t("Shown to explain how Fichua works. It is not a real listing, and nothing here has been checked.") }}</dd></div>
+      </dl>
+    </div>
+    <details class="faq__item" data-faq-item><summary>{{ t("Can a place pay to be shown first?") }}</summary>
+      <div class="faq__answer"><p>{{ t("Best match first, then the most checked. No one can pay to rank higher.") }}</p></div></details>
+    <details class="faq__item" data-faq-item><summary>{{ t("Something went wrong with my stay. What now?") }}</summary>
+      <div class="faq__answer"><p>{{ t("If the place cancels or can’t give you the room you booked, we refund you in full and, where we can, help you find a similar stay nearby.") }}</p>
+        {% if reachable %}<p>{{ t("For anything else, talk to our team and give your Fichua reference.") }} <a href="#contact">{{ t("Talk to our team") }} <span aria-hidden="true">→</span></a></p>{% endif %}</div></details>
+  </section>
+
+  {# Only the ways to reach the team that are set in Admin → Settings; until one is, the booking's own page. #}
+  <section class="help-contact" id="contact" aria-labelledby="contact-title">
+    {% if reachable %}
+    <h2 id="contact-title">{{ t("Talk to our team") }}</h2>
+    <p>{{ t("Give your Fichua reference if you have one: it starts with FCH.") }}</p>
+    <div class="help-contact__ways">
+      {% if help %}<a class="btn btn-whatsapp" href="{{ help }}" target="_blank" rel="noopener">{{ i.icon('chat', 18) }}<span>{{ t("Message us on WhatsApp") }}</span></a>{% endif %}
+      {% if legal.email %}<a class="btn btn-secondary" href="mailto:{{ legal.email }}">{{ i.icon('send', 18) }}<span>{{ t("Write to {email}", email=legal.email) }}</span></a>{% endif %}
+    </div>
+    {% else %}
+    <h2 id="contact-title">{{ t("Questions about a booking?") }}</h2>
+    <p>{{ t("Open it from Manage booking: you can message your host and cancel from there.") }}</p>
+    <div class="help-contact__ways"><a class="btn btn-secondary" href="/manage">{{ t("Find your booking") }}</a></div>
+    {% endif %}
+  </section>
+
+  <p class="help__terms small muted">{{ t("The full rules are in our terms.") }} <a href="/terms">{{ t("Terms") }}</a> · <a href="/privacy">{{ t("Privacy") }}</a></p>
+</div>
+{% endblock %}

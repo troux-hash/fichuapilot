@@ -25,7 +25,7 @@ def _live(country: str | None = None) -> list[dict]:
 
 
 def c_demo(card: str) -> bool:
-    return "place-card--demo" in card and "Demo place" in card and "Fichua Verified" not in card
+    return "place-card--demo" in card and "Demo place" in card and "Inspected in person" not in card
 
 
 def test_demo_place_is_labelled_and_never_called_verified():
@@ -132,12 +132,15 @@ def test_local_money_first_for_local_visitors():
     assert "Cards are charged in US dollars" in local
 
 
-def test_place_page_has_sticky_box_for_laptops_and_inline_box_for_phones():
+def test_place_page_has_sticky_box_for_laptops_and_the_total_in_reach_on_phones():
     hotel = _live()[0]
     page = guest.get(f"/hotels/{hotel['id']}", params=STAY).text
     assert 'class="place-aside only-laptop"' in page and 'class="only-phone"' in page
-    assert page.count("booking-box-v2") >= 2 and "money-panel--receipt" in page
-    assert len(re.findall(r'id="price-title-[pl]"', page)) == 2  # no duplicate ids between the two boxes
+    # Step 2: laptops keep the booking box beside the page; phones see the rooms with their totals in the page and the
+    # total in the bottom bar, so the box isn't repeated.
+    assert page.count('class="box price-box booking-box-v2"') == 1 and 'id="price-title-l"' in page
+    bar = page.split('class="sticky-cta sticky-cta--price"', 1)[1].split("</div>", 1)[0]
+    assert re.search(r"\$[\d,]+ total", bar) and 'href="#rooms"' in bar and "btn-book" in bar
 
 
 def test_owner_front_door_price_and_no_code_route():
@@ -209,8 +212,8 @@ def test_vetting_promise_and_dated_seal_need_five_dated_checks():
         page = guest.get(place, params=STAY).text
         assert "We vet the host, handle the booking" in page
         seal = page.split('class="seal seal--full"', 1)[1].split("</a>", 1)[0]
-        assert "Fichua Verified · 5/5 · " in seal and str(seen.year) in seal
-        assert re.search(r'<a class="seal seal--full" href="#checks"', page)
+        assert "Inspected in person · " in seal and str(seen.year) in seal  # the visit and photos are on site
+        assert re.search(r'<a class="seal seal--full" href="#standard"', page)
     finally:
         with db.connect() as conn:
             conn.run("DELETE FROM hotel_checks WHERE hotel_id = :h", {"h": hotel["id"]})

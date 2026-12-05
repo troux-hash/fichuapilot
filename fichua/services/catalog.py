@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
 from ..db import Connection, utcnow
@@ -97,10 +97,30 @@ def host_profile(row: dict, photo: str | None = None) -> dict | None:
             "welcome": (row.get("host_welcome") or "").strip(), "photo": photo}
 
 
+def why_chosen(row: dict) -> dict | None:
+    """"Here is why we chose this place" (step 2 of the December brief): up to three reasons from our team, signed
+    and dated after the visit. Never on a demo place, where nothing was seen."""
+    reasons = [line.strip() for line in (row.get("why_chosen") or "").splitlines() if line.strip()][:3]
+    if not reasons or row.get("is_demo"):
+        return None
+    on = row.get("why_on")
+    if isinstance(on, str):
+        on = date.fromisoformat(on[:10]) if on else None
+    elif isinstance(on, datetime):
+        on = on.date()
+    return {"reasons": reasons, "by": (row.get("why_by") or "").strip(), "on": on}
+
+
+def place_tips(conn: Connection, hotel_id: str) -> list[dict]:
+    """The host's places nearby, in the host's order (step 2 of the December brief)."""
+    return conn.all("SELECT name, why, distance FROM place_tips WHERE hotel_id = :h ORDER BY slot", {"h": hotel_id})
+
+
 def hydrate_hotel(row: dict, photos: list[str] | None = None) -> dict:
     row = dict(row)
     row["path"] = hotel_path(row)
     row["host"] = host_profile(row)
+    row["why"] = why_chosen(row)
     row["amenities"] = split_list(row.get("amenities"))
     row["images"] = (photos or []) + split_list(row.get("image_urls")) or [PLACEHOLDER_IMAGE]
     row["full_address"] = full_address(row)

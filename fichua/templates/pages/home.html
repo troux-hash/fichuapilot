@@ -159,10 +159,11 @@
     <div class="why-grid">
       <div class="standard">
         <h3 class="standard__title">{{ t("The Fichua Standard") }}</h3>
-        <p>{{ t("Our team reviews every place before it can take bookings. The Fichua Verified seal means all five checks are done, each with its date:") }}</p>
+        <p>{{ t("Our team reviews every place before it can take bookings: five checks, each with its date and how it was done, in person or from a distance.") }}</p>
         <ol class="standard__list">
           {% for c in kinds.CHECKS %}<li>{{ pick(c.name) }}</li>{% endfor %}
         </ol>
+        <a class="standard__more" href="/help#standard">{{ t("What we check, and how") }} <span aria-hidden="true">→</span></a>
       </div>
       {{ ui.trust_band(proven=proven) }}
     </div>

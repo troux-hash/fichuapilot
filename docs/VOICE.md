@@ -54,7 +54,8 @@ cost, what do I keep control of, how much work is it.
 | total price, all-in | rate, from-price | prix total, tout compris | 总价、全包价格 | preço total, com tudo incluído |
 | Fichua’s fee | commission, service charge | commission de Fichua | Fichua 佣金 | comissão da Fichua |
 | Test mode | pilot, sandbox, demo | Mode test | 测试模式 | Modo de teste |
-| Fichua Verified, the five checks | vetted, certified | Vérifié par Fichua, les cinq contrôles | Fichua 认证、五项核查 | Verificado pela Fichua, as cinco verificações |
+| Inspected in person, Verified remotely (the seals, since 5 Dec 2026), the five checks | vetted, certified, Fichua Verified | Inspecté sur place, Vérifié à distance, les cinq contrôles | 实地检查、远程核验、五项核查 | Inspecionado pessoalmente, Verificado a distância, as cinco verificações |
+| Help & contact; "We are here to help." (the brief's line, word for word) | support centre, FAQ | Aide et contact ; « Nous sommes là pour vous aider. » | 帮助与联系；“我们在这里为您提供帮助。” | Ajuda e contato; "Estamos aqui para ajudar." |
 | invitation code (owners) | access code | — (owner pages are English) | — | — |
 
 ## Search and sharing

@@ -36,17 +36,11 @@ def test_prices_show_the_total_and_no_stray_cents():  # R2-B2
     assert "for 3 nights" in page and "From</div>" not in page
 
 
-def test_sticky_bar_on_phones_puts_two_actions_under_the_price():  # R2-B1
+def test_sticky_bar_on_phones_shows_the_total_and_one_button():  # R2-B1; one action since step 2 (5 Dec 2026)
     offer = guest.get("/api/search", params={"destination": "Kigali"}).json()["results"][0]
-    with db.connect() as conn:
-        before = conn.scalar("SELECT phone FROM hotels WHERE id = :id", {"id": offer["hotel"]["id"]})
-        conn.run("UPDATE hotels SET phone = '0788 123 456' WHERE id = :id", {"id": offer["hotel"]["id"]})
-    try:
-        page = guest.get(offer["hotel"]["path"]).text
-        assert 'class="sticky-cta sticky-cta--two"' in page and "See rooms and book" in page
-    finally:
-        with db.connect() as conn:
-            conn.run("UPDATE hotels SET phone = :p WHERE id = :id", {"p": before, "id": offer["hotel"]["id"]})
+    page = guest.get(offer["hotel"]["path"]).text
+    bar = page.split('class="sticky-cta sticky-cta--price"', 1)[1].split("</div>", 1)[0]
+    assert "See rooms and book" in bar and " total</strong>" in bar and "WhatsApp" not in bar
 
 
 def _partner(admin, code: str, email: str) -> tuple[TestClient, str]:

@@ -45,9 +45,17 @@
     <h2 class="host__name">{{ host.name }}{% if host.role %}<span>, {{ t(host.role)|lower }}</span>{% endif %}</h2>
     {% if host.welcome %}<blockquote class="host__welcome">“{{ host.welcome }}”</blockquote>{% endif %}
     {% if host.languages %}{% set spoken = [] %}{% for l in host.languages %}{% set _ = spoken.append(t(l)) %}{% endfor %}<p class="host__speaks">{{ t("Speaks {langs}", langs=join_words(spoken)) }}</p>{% endif %}
-    {% if can_ask and hotel and stay %}{{ ask_link(hotel, stay, t("Ask {name} on WhatsApp", name=host.name), query=query) }}{% endif %}
+    {% if can_ask and hotel and stay %}{{ ask_link(hotel, stay, t("Ask {name} on WhatsApp", name=host.name), query=query) }}
+    {{ backed_note(host.name) }}{% endif %}
   </div>
 </section>
+{% endmacro %}
+
+{# "Closer to your host. Backed by Fichua." (the brief's line): what asking does, and why booking stays on Fichua. #}
+{% macro backed_note(name=none) %}
+<p class="backed-note"><strong>{{ t("Closer to your host. Backed by Fichua.") }}</strong>
+  {% if name %}{{ t("Your message goes to {name} on WhatsApp, with a Fichua reference.", name=name) }}{% else %}{{ t("Your message goes to the place on WhatsApp, with a Fichua reference.") }}{% endif %}
+  {{ t("Book and pay here to stay covered: a booking made outside Fichua has none of our protection.") }}</p>
 {% endmacro %}
 
 {# "Ask your host": a page first, which shows the message and says booking happens on Fichua (Brief 3 v3). #}
@@ -80,10 +88,13 @@
 {{ [h.area, h.city]|select|join(', ') }}{% if h.country %}, {{ t(h.country) }}{% endif %}
 {%- endmacro %}
 
-{# What Fichua checked, in one line. A demo place says so and claims nothing (design review F01). #}
+{# What Fichua checked, in one line. A demo place says so and claims nothing (design review F01). Since step 2
+   (5 Dec 2026) the seal says how: "Inspected in person" once all five checks are done with a visit, dated by it;
+   "Verified remotely" if they were all done from a distance. #}
 {% macro verified_line(v, h=none) -%}
 {%- if h and h.demo %}{{ t("Demo place: shown to explain Fichua, not a real listing") }}
-{%- elif v.full %}{{ t("Fichua Verified on {date} · 5 of 5 checks", date=fdate(v.latest, 'long')) }}
+{%- elif v.seal == 'inspected' %}{{ t("Inspected in person on {date} · 5 of 5 checks", date=fdate(v.inspected_on, 'long')) }}
+{%- elif v.seal == 'remote' %}{{ t("Verified remotely on {date} · 5 of 5 checks", date=fdate(v.remote_on, 'long')) }}
 {%- elif v.count %}{{ t("Partly verified · {n} of 5 checks", n=v.count) }}
 {%- elif v.reviewed_on %}{{ t("Reviewed by our team on {date}", date=fdate(v.reviewed_on, 'long')) }}
 {%- else %}{{ t("Reviewed by our team") }}{% endif -%}
@@ -94,9 +105,40 @@
 {% macro verified_badge(v, h=none, href=none) %}
 {%- set tag = 'a' if href else 'span' %}{% set link %}{% if href %} href="{{ href }}"{% endif %}{% endset -%}
 {%- if h and h.demo %}<{{ tag }} class="seal seal--demo"{{ link }}>{{ t("Demo place") }}</{{ tag }}>
-{%- elif v.full %}<{{ tag }} class="seal seal--full"{{ link }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{ t("Fichua Verified · 5/5 · {date}", date=fdate(v.latest, 'long')) }}</{{ tag }}>
+{%- elif v.seal == 'inspected' %}<{{ tag }} class="seal seal--full"{{ link }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{ t("Inspected in person · {date}", date=fdate(v.inspected_on, 'long')) }}</{{ tag }}>
+{%- elif v.seal == 'remote' %}<{{ tag }} class="seal seal--full seal--remote"{{ link }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{ t("Verified remotely · {date}", date=fdate(v.remote_on, 'long')) }}</{{ tag }}>
 {%- elif v.count %}<{{ tag }} class="seal seal--partly"{{ link }}>{{ t("Partly verified · {n}/5", n=v.count) }}</{{ tag }}>
 {%- else %}<{{ tag }} class="seal seal--reviewed"{{ link }}>{{ t("Reviewed") }}</{{ tag }}>{% endif -%}
+{% endmacro %}
+
+{# The Fichua Standard on a place's page (step 2): what was checked, when, how (on site or from a distance) and the
+   evidence the team wrote for travellers. A demo place claims nothing; places approved before the checks say so. #}
+{% macro standard(v, h) %}
+<section class="place-section standard-box" id="standard" aria-labelledby="standard-title">
+  <p class="eyebrow">{{ t("The Fichua Standard") }}</p>
+  <h2 id="standard-title">{{ t("What we checked, and how") }}</h2>
+  {% if h.demo %}
+  <p class="standard-box__line">{{ t("Demo place: shown to explain Fichua, not a real listing") }}. {{ t("Nothing here has been checked.") }}</p>
+  {% elif not v.count %}
+  <p class="standard-box__line">{{ verified_line(v, h) }}.</p>
+  <p class="muted small">{{ t("This place was reviewed before the five checks were introduced: address, contact number, photos and prices were checked by our team.") }}</p>
+  {% else %}
+  {% for m in ('in_person', 'remote') %}{% set g = v.groups[m] %}{% if g %}
+  <div class="seal-row seal-row--{{ m }}">
+    {# A block takes the seal's name only when it earned the seal; otherwise it just says how, and when. #}
+    <p class="seal-row__title">{% if m == 'in_person' %}{% if v.seal == 'inspected' %}{{ t("Inspected in person · {date}", date=fdate(v.inspected_on, 'long')) }}{% else %}{{ t("In person · {date}", date=fdate(v.inspected_on, 'long')) }}{% endif %}
+      {%- else %}{% if v.seal == 'remote' %}{{ t("Verified remotely · {date}", date=fdate(v.remote_on, 'long')) }}{% else %}{{ t("Remotely · {date}", date=fdate(v.remote_on, 'long')) }}{% endif %}{% endif %}</p>
+    <p class="seal-row__line">{% if m == 'in_person' %}{{ t("Seen by our team on site.") }}{% else %}{{ t("Checked from a distance.") }}{% endif %}</p>
+    <ul class="seal-row__checks">
+      {% for c in g %}<li><span class="seal-row__check">{{ pick(c.name) }}</span> <span class="muted">· {{ fdate(c.done_on, 'long') }}</span>{% if c.evidence %}<span class="seal-row__evidence">{{ c.evidence }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}{% endfor %}
+  {% if v.pending %}{% set names = [] %}{% for c in v.pending %}{% set _ = names.append(pick(c.name)) %}{% endfor %}
+  <p class="muted small">{{ t("Not done yet: {checks}.", checks=join_words(names)) }}</p>{% endif %}
+  {% endif %}
+  <a class="standard-box__more" href="/help#standard">{{ t("What we check, and how") }} <span aria-hidden="true">→</span></a>
+</section>
 {% endmacro %}
 
 {# How travellers pay. Visa works today; mobile money is shown as coming, never as available (decision of 25 Nov 2026). #}

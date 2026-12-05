@@ -45,10 +45,23 @@
         <div class="checks-form__row">
           <label for="check_{{ c.id }}"><strong>{{ c.name.en }}</strong></label>
           <input class="input" id="check_{{ c.id }}" name="check_{{ c.id }}" type="date" max="{{ today }}" value="{{ c.done_on or '' }}" aria-label="{{ c.name.en }}: date done">
-          <input class="input" name="note_{{ c.id }}" value="{{ c.note }}" maxlength="200" placeholder="What was seen, e.g. ID seen by Amani" aria-label="{{ c.name.en }}: what was seen">
+          {% if c.id in kinds.ON_SITE %}<span class="muted small">In person (always on site)</span>
+          {% else %}<select name="method_{{ c.id }}" aria-label="{{ c.name.en }}: how it was done">
+            <option value="remote" {% if c.method != 'in_person' %}selected{% endif %}>Remotely</option>
+            <option value="in_person" {% if c.method == 'in_person' %}selected{% endif %}>In person</option></select>{% endif %}
+          <input class="input" name="evidence_{{ c.id }}" value="{{ c.evidence }}" maxlength="200" placeholder="Public: what travellers read, e.g. licence no. seen on site" aria-label="{{ c.name.en }}: evidence travellers see">
+          <input class="input" name="note_{{ c.id }}" value="{{ c.note }}" maxlength="200" placeholder="Team only, e.g. ID seen by Amani" aria-label="{{ c.name.en }}: note for the team">
         </div>
         {% endfor %}
       </div>
+      {# "Here is why we chose this place" (step 2): up to three reasons the team saw, signed and dated by the visit. #}
+      {% set reasons = (hotel.why_chosen or '').split('
+') %}
+      <div class="field"><span class="label">Here is why we chose this place <span class="muted" style="font-weight:400">(public, up to three reasons you saw; leave empty to hide)</span></span>
+        {% for n in (1, 2, 3) %}<input class="input" name="why_{{ n }}" value="{{ reasons[n - 1] if reasons|length >= n else '' }}" maxlength="160" aria-label="Reason {{ n }}">{% endfor %}
+        <div class="form-grid-2">
+          <input class="input" name="why_by" value="{{ hotel.why_by or '' }}" maxlength="40" placeholder="Signed by, e.g. Amani" aria-label="Signed by">
+          <input class="input" name="why_on" type="date" max="{{ today }}" value="{{ (hotel.why_on|string)[:10] if hotel.why_on else '' }}" aria-label="Date of the visit"></div></div>
       <div class="field"><span class="label">How this place runs <span class="muted" style="font-weight:400">(evidence you saw, with the date; all three earn the Responsible practice badge)</span></span>
         {% for p in kinds.PRACTICE %}
         <label class="sr-only" for="{{ p.field }}">{{ p.name.en }}</label>

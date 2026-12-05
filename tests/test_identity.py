@@ -51,8 +51,10 @@ def test_the_header_shows_only_pillars_that_lead_somewhere():
     stays = guest.get("/stays")
     assert stays.status_code == 200 and 'href="/stays" aria-current="page"' in stays.text
     assert "List your place" in home.split('<details class="menu">', 1)[1].split("</details>", 1)[0]
-    # Explore, offers, hosts, True Connections, help and accounts arrive with steps 2 to 4: nothing points at them yet.
-    for later in ("/destinations", "/offers", "/hosts", "/connections", "/help", "/account"):
+    # Help & contact has its own page since step 2; Explore, offers, hosts, True Connections and accounts arrive with
+    # the rest of steps 2 to 4: nothing points at them yet.
+    assert home.count('href="/help"') >= 3  # header, menu, footer
+    for later in ("/destinations", "/offers", "/hosts", "/connections", "/account"):
         assert f'href="{later}' not in home, later
 
 
