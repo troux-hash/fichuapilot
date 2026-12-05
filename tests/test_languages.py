@@ -43,10 +43,10 @@ def test_types_of_stay_tags_and_checks_in_four_languages():
 def test_home_in_chinese_and_portuguese():
     zh = client("zh").get("/").text
     assert '<html lang="zh-Hans"' in zh and "您想找哪种住宿？" in zh and "都市绿洲与精品酒店" in zh
-    assert "下一步：地点和时间" in zh and "测试模式" in zh
+    assert "找到您出发的理由。" in zh and "查找住处" in zh and "测试模式" in zh
     pt = client("pt").get("/").text
     assert '<html lang="pt-BR"' in pt and "Que tipo de estadia você procura?" in pt and "Praias, lagos e lagoas" in pt
-    assert "Próximo: onde e quando" in pt and "Gerenciar reserva" in pt
+    assert "Encontre seu motivo para ir." in pt and "Encontrar sua estadia" in pt and "Gerenciar reserva" in pt
 
 
 def test_the_switcher_offers_four_languages_in_their_own_words():
@@ -110,4 +110,4 @@ def test_review_of_29_nov_legal_line_and_fonts():
     page = client("zh").get("/").text
     assert 'media="print" onload="this.media=\'all\'"' in page
     tokens = Path("public/static/css/tokens.css").read_text(encoding="utf-8")
-    assert '--font-display: "Newsreader", var(--font-cjk-sans), sans-serif;' in tokens and "--tracking-display: 0;" in tokens
+    assert '--font-display: "Fraunces", var(--font-cjk-sans), sans-serif;' in tokens and "--tracking-display: 0;" in tokens

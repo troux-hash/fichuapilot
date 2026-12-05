@@ -22,7 +22,7 @@
     </div>
     <p class="muted small" style="margin:0">{{ t("Fichua uses this test checkout until Stripe is connected. Paying here confirms the booking, records the commission, pays the host (test) and sends the WhatsApp messages, exactly like a real payment.") }}</p>
     {% if not booking.is_expired %}
-    <button class="btn btn-primary btn-lg btn-block" type="submit" data-submit>{{ t("Pay {amount} (test)", amount=price(booking.total_price)) }}</button>
+    <button class="btn btn-book btn-lg btn-block" type="submit" data-submit>{{ t("Pay {amount} (test)", amount=price(booking.total_price)) }}</button>
     {% else %}
     <a class="btn btn-secondary btn-block" href="/">{{ t("Start a new search") }}</a>
     {% endif %}

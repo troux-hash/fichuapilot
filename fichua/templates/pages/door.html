@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "components/brand.html" as brand with context %}
 {% block title %}{{ booking.reference }} · {{ booking.hotel_name }}{% endblock %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block header %}{% endblock %}
@@ -7,7 +8,7 @@
 {% block content %}
 {# Show at the door: one screen with the booking, readable across a reception desk. A screenshot keeps it offline. #}
 <div class="door{% if booking.status != 'confirmed' %} door--void{% endif %}">
-  <p class="door__brand"><span class="logo-mark" aria-hidden="true">F</span>{{ t("Fichua booking") }}</p>
+  <p class="door__brand">{{ brand.icon(28) }}{{ t("Fichua booking") }}</p>
   {% if booking.status == 'confirmed' %}
   <p class="door__status">{{ t("Paid in full · confirmed") }}</p>
   {% else %}

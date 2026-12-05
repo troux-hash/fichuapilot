@@ -201,7 +201,7 @@
   <p class="small">{{ pay_methods(sentence=true) }}</p>
   {% if rules %}<p class="rules__title">{{ t("If you cancel") }} <span class="muted">({{ cheapest.name }})</span></p>{{ rules_bar(rules) }}{% endif %}
   <div class="booking-box-v2__actions">
-    <a class="btn btn-primary btn-block" href="#rooms">{{ t("See rooms and book") }}</a>
+    <a class="btn btn-book btn-block" href="#rooms">{{ t("See rooms and book") }}</a>
     {% if can_ask %}{{ ask_link(hotel, stay, t("Ask on WhatsApp"), cls='btn-whatsapp-outline btn-block', query=ask_query) }}{% endif %}
   </div>
   {{ money_panel(cheapest.total_price if cheapest else none, commission, compact=true, suffix=suffix) }}

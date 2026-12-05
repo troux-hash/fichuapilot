@@ -1,4 +1,6 @@
 <!doctype html>
+{% import "components/brand.html" as brand with context %}
+{% import "components/icons.html" as icons %}
 <html lang="{{ html_langs.get(lang, 'en') }}"{% if request.query_params.get('theme') %} data-theme="{{ request.query_params.get('theme') }}"{% endif %}>
 <head>
   <meta charset="utf-8">
@@ -11,17 +13,25 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ app_name }}: {{ t('Independent hotels & lodges in Rwanda, Benin and Côte d’Ivoire') }}">
   <meta property="og:description" content="{{ t('Talk to your host directly. We take care of the rest.') }}">
+  <meta property="og:image" content="{{ base_url(request) }}/static/img/brand/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   {% endblock %}
-  <meta name="theme-color" content="{% block theme_color %}#FFFFFF{% endblock %}">
+  <meta name="theme-color" content="{% block theme_color %}#F5F0E7{% endblock %}">
   <script>document.documentElement.classList.add("js")</script>
-  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  {# The new icon (5 Dec 2026): the sand "f" and its dot on forest, full bleed; phones round the corners themselves. #}
+  <link rel="icon" href="{{ asset('/static/img/brand/favicon.ico') }}" sizes="any">
+  <link rel="icon" href="{{ asset('/static/img/brand/icon-192.png') }}" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="{{ asset('/static/img/brand/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ asset('/static/manifest.json') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  {# Two families: Newsreader (serif) for names, headings and stories; Manrope for interface and prices. #}
-  {# Loaded without holding the page back (media=print, then all): where Google is blocked, as in mainland China,
-     the page still shows at once in the fallback fonts set in tokens.css. #}
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap"></noscript>
+  {# Two families: Fraunces, set soft (SOFT 100, WONK 0, pinned in the request) for names, headings and stories;
+     Plus Jakarta Sans for interface, prices and terms. Loaded without holding the page back (media=print, then all):
+     where Google is blocked, as in mainland China, the page still shows at once in the fallback fonts of tokens.css. #}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..600,100,0;1,9..144,400..600,100,0&family=Plus+Jakarta+Sans:wght@400..800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..600,100,0;1,9..144,400..600,100,0&family=Plus+Jakarta+Sans:wght@400..800&display=swap"></noscript>
   <link rel="stylesheet" href="{{ asset('/static/css/tokens.css') }}">
   <link rel="stylesheet" href="{{ asset('/static/css/base.css') }}">
   <link rel="stylesheet" href="{{ asset('/static/css/components.css') }}">
@@ -30,43 +40,88 @@
 <body class="{% block body_class %}{% endblock %}">
   <a class="sr-only" href="#main">{{ t("Skip to content") }}</a>
   {% block header %}
+  {% set help = help_link() %}
   <header class="site-header">
-    <div class="container">
-      <a class="logo" href="/" aria-label="{{ app_name }}"><span class="logo-mark" aria-hidden="true">F</span>{{ app_name }}</a>
-      <nav class="nav" aria-label="{{ t('Main') }}">{% block nav %}<a href="/manage">{{ t("Manage booking") }}</a><a href="/partners">{{ t("List your place") }}</a>{% endblock %}</nav>
-      {# Four languages since 29 Nov 2026, each named in its own words; a list rather than a row, to fit a phone. #}
-      <details class="lang-menu">
-        <summary aria-label="{{ t('Language') }}: {{ lang_names.get(lang, 'English') }}"><span lang="{{ html_langs.get(lang, 'en') }}">{{ lang_short.get(lang, 'EN') }}</span></summary>
-        <div class="lang-menu__panel">
-          {% for code in langs %}<a href="/lang/{{ code }}?{{ qs({'next': here(request)}) }}" hreflang="{{ html_langs[code] }}" lang="{{ html_langs[code] }}"{% if code == lang %} aria-current="true"{% endif %}>{{ lang_names[code] }}</a>{% endfor %}
-        </div>
-      </details>
-      {# Phones: the same links behind one button, so owners always find "List your place" (design review F08). #}
-      <details class="menu">
-        <summary>{{ t("Menu") }}</summary>
-        <div class="menu__panel">
-          <a href="/manage">{{ t("Manage booking") }}<small>{{ t("Find, change or cancel it") }}</small></a>
-          <a href="/partners">{{ t("List your place") }}<small>{{ t("For independent hotels and lodges") }}</small></a>
-        </div>
-      </details>
+    <div class="container container--wide site-header__row">
+      {{ brand.logo() }}
+      {# The brief's five pillars (December 2026): Book, Explore, Special offers, Connect, Belong. Each one appears
+         once its page exists, so no link leads nowhere: Explore (/destinations), Special offers (/offers), Connect
+         (/hosts) and Belong (/connections) arrive with steps 2 to 4 of the upgrade. #}
+      <nav class="pillars" aria-label="{{ t('Main') }}">{% block nav %}
+        <a class="pillar" href="/stays"{% if request.url.path in ('/stays', '/search') %} aria-current="page"{% endif %}><span class="pillar__name">{{ t("Book") }}</span><span class="pillar__line">{{ t("Hotels & stays") }}</span></a>
+      {% endblock %}</nav>
+      {# Service on the right: help, the booking and, from step 4, the traveller's own account. "Manage booking" keeps
+         its name: Meta-approved WhatsApp messages send travellers to it by that name (docs/VOICE.md). #}
+      <div class="utils">
+        {% if help %}<a class="util util--help" href="{{ help }}" target="_blank" rel="noopener">{{ icons.icon('chat', 18) }}<span>{{ t("Help & contact") }}</span></a>{% endif %}
+        <a class="util util--manage" href="/manage">{{ t("Manage booking") }}</a>
+        {# Four languages since 29 Nov 2026, each named in its own words; a list rather than a row, to fit a phone. #}
+        <details class="lang-menu">
+          <summary aria-label="{{ t('Language') }}: {{ lang_names.get(lang, 'English') }}"><span lang="{{ html_langs.get(lang, 'en') }}">{{ lang_short.get(lang, 'EN') }}</span></summary>
+          <div class="lang-menu__panel">
+            {% for code in langs %}<a href="/lang/{{ code }}?{{ qs({'next': here(request)}) }}" hreflang="{{ html_langs[code] }}" lang="{{ html_langs[code] }}"{% if code == lang %} aria-current="true"{% endif %}>{{ lang_names[code] }}</a>{% endfor %}
+          </div>
+        </details>
+        {# Phones and tablets: the pillars first, then the service links; owners still find "List your place" (F08). #}
+        <details class="menu">
+          <summary>{{ t("Menu") }}</summary>
+          <div class="menu__panel">
+            <a href="/stays"><span class="menu__pillar">{{ t("Book") }}</span>{{ t("Hotels & stays") }}</a>
+            <span class="menu__rule" aria-hidden="true"></span>
+            {% if help %}<a href="{{ help }}" target="_blank" rel="noopener">{{ t("Help & contact") }}<small>{{ t("Our team, on WhatsApp") }}</small></a>{% endif %}
+            <a href="/manage">{{ t("Manage booking") }}<small>{{ t("Find, change or cancel it") }}</small></a>
+            <a href="/partners">{{ t("List your place") }}<small>{{ t("For independent hotels and lodges") }}</small></a>
+          </div>
+        </details>
+      </div>
     </div>
   </header>
   {% endblock %}
   {# While payments are tests, every traveller page says so (design review F03). Pages with their own notice override this. #}
-  {% block pilot %}{% if is_pilot() %}<div class="pilot-strip" role="note"><div class="container"><strong>{{ t("Test mode") }}</strong><span>{{ t("Bookings aren’t real yet, and no money is taken.") }}</span></div></div>{% endif %}{% endblock %}
+  {% block pilot %}{% if is_pilot() %}<div class="pilot-strip" role="note"><div class="container container--wide"><strong>{{ t("Test mode") }}</strong><span>{{ t("Bookings aren’t real yet, and no money is taken.") }}</span></div></div>{% endif %}{% endblock %}
   <main id="main">{% block content %}{% endblock %}</main>
   {% block footer %}
   {% import "components/trust.html" as trust with context %}
+  {% set help = help_link() %}
+  {# The footer on ink (new identity): the reversed logo, where Fichua starts, the links, then "Built at MIT". #}
   <footer class="site-footer">
-    <div class="container site-footer__inner">
-      <div class="where-from">
-        <p class="where-from__line">{{ t("Starting in Rwanda, Benin and Côte d’Ivoire") }}</p>
-        <p class="where-from__mit">{{ t("Built at MIT, for Africa first and the World") }}</p>
+    <div class="container container--wide site-footer__inner">
+      <div class="site-footer__top">
+        <div class="site-footer__brand">
+          {{ brand.logo(tone='reverse', h=40) }}
+          <p class="where-from"><span class="where-from__line">{{ t("Starting in Rwanda, Benin and Côte d’Ivoire") }}</span>
+            <span class="where-from__mit">{{ t("Built at MIT, for Africa first and the World") }}</span></p>
+        </div>
+        <nav class="site-footer__cols" aria-label="{{ t('More about Fichua') }}">
+          <div>
+            <h2 class="site-footer__title">{{ t("Travellers") }}</h2>
+            <ul>
+              <li><a href="/stays">{{ t("Hotels & stays") }}</a></li>
+              <li><a href="/manage">{{ t("Manage booking") }}</a></li>
+              {% if help %}<li><a href="{{ help }}" target="_blank" rel="noopener">{{ t("Help & contact") }}</a></li>{% endif %}
+            </ul>
+          </div>
+          <div>
+            <h2 class="site-footer__title">{{ t("Hosts") }}</h2>
+            <ul>
+              <li><a href="/partners">{{ t("List your place") }}</a></li>
+              <li><a href="/partners/terms">{{ t("Partner terms") }}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 class="site-footer__title">{{ app_name }}</h2>
+            <ul>
+              <li><a href="/#our-story">{{ t("Our story") }}</a></li>
+              <li><a href="/#why-fichua">{{ t("Why Fichua?") }}</a></li>
+              <li><a href="/terms">{{ t("Terms") }}</a></li>
+              <li><a href="/privacy">{{ t("Privacy") }}</a></li>
+            </ul>
+          </div>
+        </nav>
       </div>
       {{ trust.band('guest') }}
-      <div class="row-between site-footer__bar">
+      <div class="site-footer__bar">
         <span>© {{ app_name }} · {{ t("All-in prices, in US dollars.") }}</span>
-        <span class="row" style="flex-wrap:wrap"><a href="/manage">{{ t("Manage booking") }}</a><a href="/partners">{{ t("List your place") }}</a><a href="/terms">{{ t("Terms") }}</a><a href="/privacy">{{ t("Privacy") }}</a></span>
       </div>
     </div>
   </footer>

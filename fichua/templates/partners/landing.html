@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% import "components/brand.html" as brand with context %}
 {% block title %}Fichua Partners · List your hotel{% endblock %}
-{% block theme_color %}#2B1D19{% endblock %}
+{% block theme_color %}#262D29{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ asset('/static/css/app.css') }}">{% endblock %}
 {% block body_class %}theme-pro{% endblock %}
 {% block header %}{% endblock %}
@@ -12,7 +13,7 @@
   {# Written for owners of independent places (Brief 1): their story and control first, their channels kept. #}
   {% set tick %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>{% endset %}
   <section class="partner-landing__pitch">
-    <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">F</span>Fichua <span class="sidebar__tag" style="margin-left:6px">Partners</span></a>
+    <p class="partner-landing__brand">{{ brand.logo(tone='reverse', h=34) }} <span class="sidebar__tag">Partners</span></p>
     <h1>Be seen as a place, not a bed in a grid.</h1>
     <p>Get a page that tells your story, in your words and with your photos. Guests book at one honest price, and you keep your agents, tour operators and other channels.</p>
     {# Owner pricing, decided 29 Nov 2026 (replaces "the commission only" of 25 Nov): a monthly subscription worth one

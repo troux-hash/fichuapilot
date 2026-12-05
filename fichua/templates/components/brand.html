@@ -1,0 +1,13 @@
+{# The Fichua logo (new identity, 5 Dec 2026): "fic" in forest and "hua" in sand on light grounds; linen and sand
+   on dark ones. These are PNGs traced from the logo pictures until the vector masters arrive (docs/BRAND_ASSETS.md).
+   The two-colour wordmark is never narrower than 96 px; the files are 410 × 144, so 3x screens stay sharp. #}
+
+{% macro logo(href='/', tone='colour', h=34, label=none) -%}
+{%- set w = (h * 410 / 144)|round|int -%}
+<a class="logo" href="{{ href }}"><img src="{{ asset('/static/img/brand/wordmark' ~ ('-reverse' if tone == 'reverse' else '') ~ '.png') }}" width="{{ w }}" height="{{ h }}" alt="{{ label or app_name }}"></a>
+{%- endmacro %}
+
+{# The square icon: the sand "f" and its dot on forest. For small places where the wordmark would be under 96 px. #}
+{% macro icon(size=24) -%}
+<img class="brand-icon" src="{{ asset('/static/img/brand/icon-192.png') }}" width="{{ size }}" height="{{ size }}" alt="">
+{%- endmacro %}

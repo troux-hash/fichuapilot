@@ -47,13 +47,26 @@ def _dated(request: Request) -> bool:
     return bool(q.get("check_in") and q.get("check_out")) and q.get("dates") != "any"
 
 
+# The three countries on the home page, with the December 2026 brief's line for each, in the founder's order.
+COUNTRIES = [
+    {"name": "Rwanda", "line": "Reconnect with what matters."},
+    {"name": "Benin", "line": "Come closer to your roots."},
+    {"name": "Côte d'Ivoire", "line": "Life is better together."},
+]
+
+
 @router.get("/")
 def home(request: Request):
+    """The home page in the brief's order (December 2026), search first: the search, the trust strip, the five types of
+    stay, the three countries, Our Story, Why Fichua. Sections without real content (hosts, collections, stories,
+    press) wait for it. Counts come from live places that are not demo places, or don't show (no dummy counts)."""
     i18n.use(i18n.lang_of(request))
+    q = request.query_params
     with db.connect() as conn:
         fichua_wa = enquiries.fichua_link(conn, i18n.t("Hello Fichua, I’m not sure which type of stay suits my trip. Can you help?"))
         hotels = catalog.live_hotels(conn)
         checks = kinds.checks_by_hotel(conn, [h["id"] for h in hotels])
+        options = where_options(conn, [])
     # Each kind's tile shows a real photo from a fully checked real place of that kind (design review F05, F06; the
     # five checks include the photos). Until one exists, the kind's own free photo from the region (kinds.py), credited
     # under the tiles. Demo places never stand in.
@@ -67,10 +80,23 @@ def home(request: Request):
         if k["id"] not in kind_photos and k.get("photo"):
             kind_photos[k["id"]] = k["photo"]
             credits.append(k["photo_credit"])
+    # The hero: the water's free photo, credited on it; never a place's photo passed off as another.
+    hero = kinds.kind("water")
+    real = [h for h in hotels if not h["demo"]]
+    kind_counts = {k: sum(1 for h in real if kinds.matches(h, [k])) for k in kinds.KIND_IDS}
+    countries = [{**c, "where": f"country:{c['name']}",
+                  "count": sum(1 for h in real if h.get("country") == c["name"])} for c in COUNTRIES]
     # "We check each place" only once a real place shows five dated checks; until then "Reviewed by our team" (F04).
     proven = any(not h["demo"] and len(checks.get(h["id"], {})) >= len(kinds.CHECKS) for h in hotels)
+    # The search keeps what the traveller chose (from the results page's "Edit" chips): where, dates, party, types.
+    stay = _stay_from(request)
+    chosen = q.get("where") or "all"
+    if chosen not in {o["value"] for o in options}:
+        chosen = "all"
     return render(request, "pages/home.html", picked=_picked(request), fichua_wa=fichua_wa, kind_photos=kind_photos,
-                  photo_credits=credits, proven=proven)
+                  photo_credits=credits, proven=proven, options=options, chosen=chosen, stay=stay,
+                  dated=_dated(request), today=dates.presets()[0]["check_in"], hero=hero, kind_counts=kind_counts,
+                  countries=countries)
 
 
 @router.get("/lang/{code}")
@@ -100,6 +126,7 @@ def where(request: Request):
 
 
 @router.get("/search")
+@router.get("/stays")  # "Book · Hotels & stays" in the header: every place, until step 2 gives it its own page
 def results(request: Request):
     q = request.query_params
     i18n.use(i18n.lang_of(request))
@@ -461,7 +488,7 @@ def booking_cancel(request: Request, reference: str, t: str = Form("")):
 
 @router.get("/favicon.ico")
 def favicon():
-    return RedirectResponse("/static/img/favicon.svg", status_code=301)
+    return RedirectResponse("/static/img/brand/favicon.ico", status_code=301)
 
 
 @router.get("/manage")

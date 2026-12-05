@@ -14,7 +14,7 @@
     <div class="confirm-check is-pending" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
     <h1>{{ t("Waiting for your payment") }}</h1>
     <p class="muted">{{ t("We’re holding your room for a few minutes. Pay now to confirm it.") }}</p>
-    {% if pay_url %}<a class="btn btn-primary btn-lg" href="{{ pay_url }}">{{ t("Pay {amount}", amount=price(booking.total_price)) }}</a>
+    {% if pay_url %}<a class="btn btn-book btn-lg" href="{{ pay_url }}">{{ t("Pay {amount}", amount=price(booking.total_price)) }}</a>
     {% else %}<p class="muted small">{{ t("Just paid? This page updates in a moment.") }} <a href="">{{ t("Refresh") }}</a></p>{% endif %}
   </div>
   {% elif booking.is_expired %}

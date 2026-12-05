@@ -1,7 +1,8 @@
 /* ==========================================================================
    Fichua design tokens — THE file to edit to re-skin the product.
-     :root                 → "Editorial": the guest site. Light, warm and photo-led, like a well-edited
-                             travel magazine (Brief 2 §9): Ink, Clay, Verified green, Surface, serif headings.
+     :root                 → the guest site, from the December 2026 brief and the new logo (5 Dec 2026):
+                             "Soft welcome. Clear terms." Linen pages, white cards, forest green, Fraunces for
+                             names and stories, Plus Jakarta Sans for the interface, prices and terms.
      .theme-pro            → Partners portal + admin: the same palette, quieter (Brief 1 §7).
      [data-theme="aurora"] → the earlier dark glass look, kept for comparison: open a guest page with ?theme=aurora.
    Components never use raw colours; see design/DESIGN_PRINCIPLES.md.
@@ -10,49 +11,62 @@
 :root {
   color-scheme: light;
 
-  /* Brand palette (Briefs 1 and 2) */
-  --ink: #2B1D19;
-  --clay: #B5462F;
-  --verified: #2F5D46;
-  --surface: #F1F3F1;
+  /* Brand palette (December 2026 brief), matched to the new logo: "fic" in forest, "hua" in sand */
+  --forest: #305749;                           /* the brand colour: links, buttons, seals. 7.2:1 on linen */
+  --sand: #B29A75;                             /* the logo's "hua"; decoration only on light grounds (2.4:1) */
+  --sand-light: #D9C7A7;                       /* sand for small text on forest: 4.9:1 (sand itself is 3.0:1) */
+  --linen: #F5F0E7;                            /* the page */
+  --ink: #262D29;                              /* text: 12.4:1 on linen */
+  --accent: #C86D3E;                           /* burnt orange, restrained: the dot and small marks, never small text */
+  --accent-deep: #A9552B;                      /* the one booking button per screen: white on it is 5.2:1 */
+  /* Working shades, so every text and edge passes WCAG AA */
+  --ink-soft: #4E5751;                         /* 6.6:1 on linen */
+  --sand-ink: #7C6848;                         /* sand-toned words, 4.7:1 on linen */
+  --field-line: #8F8573;                       /* the edge of a field, 3.2:1 on linen */
+  --linen-deep: #EDE4D3;                       /* bands between sections */
+  --forest-soft: #E3EBE5;                      /* quiet forest fills: notes, checked rows (forest on it 6.7:1) */
   --whatsapp: #1F7A4D;
 
   /* Older names a few components still read, mapped onto the palette */
-  --violet: var(--clay);
-  --cyan: var(--clay);
-  --pink: var(--clay);
-  --peach: #D9A066;
-  --mint: var(--verified);
-  --gradient-brand: linear-gradient(120deg, var(--clay), var(--clay));
-  --gradient-cool: linear-gradient(120deg, var(--surface), var(--surface));
-  --gradient-mint: linear-gradient(120deg, var(--verified), var(--verified));
+  --clay: var(--accent-deep);
+  --verified: var(--forest);
+  --surface: var(--linen);
+  --violet: var(--forest);
+  --cyan: var(--forest);
+  --pink: var(--forest);
+  --peach: var(--sand);
+  --mint: var(--forest);
+  --gradient-brand: linear-gradient(120deg, var(--forest), var(--forest));
+  --gradient-cool: linear-gradient(120deg, var(--linen), var(--linen));
+  --gradient-mint: linear-gradient(120deg, var(--forest), var(--forest));
 
-  /* Page + surfaces */
-  --color-bg: #FFFFFF;
-  --page-bg: #FFFFFF;
-  --band-bg: var(--surface);                 /* alternating section bands */
+  /* Page + surfaces: linen pages, white cards */
+  --color-bg: var(--linen);
+  --page-bg: var(--linen);
+  --band-bg: var(--linen-deep);                /* alternating section bands */
   --color-surface: #FFFFFF;
-  --color-surface-2: var(--surface);
+  --color-surface-2: var(--linen-deep);        /* hover fills and placeholders */
   --color-surface-solid: #FFFFFF;
   --glass-blur: none;
   --glass-highlight: 0 0 0 transparent;
-  --header-bg: rgba(255, 255, 255, 0.94);
+  --header-bg: rgba(245, 240, 231, 0.94);
   --input-bg: #FFFFFF;
-  --color-border: #E4E0DA;
-  --color-border-strong: #CDC6BE;
+  --input-border: var(--field-line);
+  --color-border: #E3DACA;
+  --color-border-strong: #CFC3AE;
 
   /* Text */
   --color-ink: var(--ink);
-  --color-ink-soft: #5A4A44;
-  --color-muted: #6E625C;
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: #5C655F;                      /* 5.3:1 on linen, 4.8:1 on the bands */
 
   /* Semantic */
-  --color-primary: var(--clay);
-  --color-primary-soft: #F7ECE8;
-  --color-accent: var(--clay);
-  --color-accent-soft: #F7ECE8;
-  --color-success: var(--verified);
-  --color-success-soft: #E6F0EA;
+  --color-primary: var(--forest);
+  --color-primary-soft: var(--forest-soft);
+  --color-accent: var(--accent-deep);
+  --color-accent-soft: #F6E6DB;
+  --color-success: var(--forest);
+  --color-success-soft: var(--forest-soft);
   --color-warning: #8A5A00;
   --color-warning-soft: #FBF1DC;
   --color-danger: #A4262C;
@@ -61,40 +75,42 @@
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-fg: #FFFFFF;
 
-  /* Buttons + chips */
-  --btn-primary-bg: var(--clay);
-  --btn-primary-fg: #FFFFFF;
+  /* Buttons + chips: forest for actions, burnt orange only for the step that books */
+  --btn-primary-bg: var(--forest);
+  --btn-primary-fg: var(--linen);
+  --btn-book-bg: var(--accent-deep);
+  --btn-book-fg: #FFFFFF;
   --btn-primary-shadow: none;
-  --btn-hover-filter: brightness(0.92);
-  --chip-active-bg: var(--ink);
-  --chip-active-fg: #FFFFFF;
+  --btn-hover-filter: brightness(0.9);
+  --chip-active-bg: var(--forest);
+  --chip-active-fg: var(--linen);
   --price-fill: linear-gradient(var(--ink), var(--ink));
 
   /* Marks, photo overlays and states */
-  --logo-mark-bg: var(--clay);
-  --logo-mark-fg: #FFFFFF;
+  --logo-mark-bg: var(--forest);
+  --logo-mark-fg: var(--sand);
   --logo-mark-shadow: none;
-  --overlay-bg: rgba(43, 29, 25, 0.62);       /* a small label on a photo */
+  --overlay-bg: rgba(38, 45, 41, 0.62);       /* a small label on a photo */
   --overlay-fg: #FFFFFF;
   --overlay-glass: rgba(255, 255, 255, 0.10);
   --overlay-glass-border: rgba(255, 255, 255, 0.18);
-  --photo-fade: linear-gradient(180deg, transparent 40%, rgba(43, 29, 25, 0.82));
-  --scrim: rgba(43, 29, 25, 0.45);
+  --photo-fade: linear-gradient(180deg, transparent 40%, rgba(38, 45, 41, 0.82));
+  --scrim: rgba(38, 45, 41, 0.45);
   --card-hover-border: var(--color-border-strong);
-  --icon-tile-bg: var(--color-primary-soft);
-  --icon-tile-fg: var(--color-primary);
+  --icon-tile-bg: var(--forest-soft);
+  --icon-tile-fg: var(--forest);
   --icon-tile-shadow: none;
-  --confirm-bg: var(--verified);
-  --confirm-fg: #FFFFFF;
-  --confirm-glow: 0 0 0 10px var(--color-success-soft);
-  --pending-bg: var(--surface);
+  --confirm-bg: var(--forest);
+  --confirm-fg: var(--linen);
+  --confirm-glow: 0 0 0 10px var(--forest-soft);
+  --pending-bg: var(--linen-deep);
   --pending-fg: var(--ink);
   --pending-glow: 0 0 0 10px var(--color-surface-2);
   --paycard-bg: var(--ink);
-  --paycard-fg: #FFFFFF;
+  --paycard-fg: var(--linen);
   --hero-decor: none;
   --hero-em-style: italic;
-  --hero-em-fill: linear-gradient(var(--clay), var(--clay));
+  --hero-em-fill: linear-gradient(var(--forest), var(--forest));
 
   /* "Built at MIT" logos sit on plain tiles in every theme (white; dark for reversed files), so official files are never recoloured. */
   --logo-plate-bg: #FFFFFF;
@@ -103,24 +119,26 @@
   --logo-plate-dark-bg: #113A69;               /* for reversed (white) logos: the Kuo Sharper Center navy */
   --logo-plate-dark-border: rgba(255, 255, 255, 0.16);
 
-  /* Typography: a serif for names, headings and stories; a quiet sans for interface and prices.
-     Both carry French accents; test Fon and Baoulé letters (ɛ ɔ ɖ) with real names before launch. */
-  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
-  /* Chinese pages (29 Nov 2026): Newsreader and Manrope have no Chinese characters, so the device's own modern
-     Chinese typeface follows them (see html:lang(zh) at the end); Latin letters and numbers keep the brand fonts. */
-  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Typography: Fraunces, set soft (its SOFT axis at 100) and kept at regular weight so the logo stays the only bold
+     letterform, for names, headings and stories; Plus Jakarta Sans for interface, prices and terms. Both carry French
+     and Portuguese accents; test Fon and Baoulé letters (ɛ ɔ ɖ) with real names before launch. */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --display-axes: "SOFT" 100, "WONK" 0;
+  /* Chinese pages (29 Nov 2026): the brand fonts have no Chinese characters, so the device's own modern Chinese
+     typeface follows them (see html:lang(zh) at the end); Latin letters and numbers keep the brand fonts. */
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-cjk-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Noto Sans SC";
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --weight-display: 500;
-  --tracking-display: -0.012em;
+  --weight-display: 400;
+  --tracking-display: -0.01em;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1.0625rem;                        /* 17 px body (Brief 2 §9) */
   --text-lg: 1.1875rem;
   --text-xl: 1.375rem;
-  --text-2xl: clamp(1.5rem, 3vw, 1.875rem);    /* H2: 24 → 30 px */
-  --text-3xl: clamp(1.875rem, 4vw, 2.75rem);   /* H1: 30 → 44 px */
-  --text-hero: clamp(2.5rem, 6vw, 4.25rem);
+  --text-2xl: clamp(1.5rem, 3vw, 2rem);        /* H2: 24 → 32 px */
+  --text-3xl: clamp(1.875rem, 4vw, 2.875rem);  /* H1: 30 → 46 px */
+  --text-hero: clamp(2.375rem, 6vw, 4.5rem);
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-bold: 700;
@@ -132,75 +150,56 @@
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px; --space-5: 20px;
   --space-6: 24px; --space-7: 32px; --space-8: 48px; --space-9: 80px;
 
-  /* Shape & depth: 8 px cards and inputs, 12 px photos, pills; one soft elevation level */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 12px;
+  /* Shape & depth: pill buttons and chips, 24 px cards, 16 px photos, 12 px fields; one soft elevation level */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
   --radius-pill: 999px;
-  --radius-btn: 8px;
-  --shadow-sm: 0 1px 2px rgba(43, 29, 25, 0.06);
-  --shadow-md: 0 1px 3px rgba(43, 29, 25, 0.06);
-  --shadow-lg: 0 18px 44px -20px rgba(43, 29, 25, 0.38);
-  --shadow-glow: 0 12px 30px -16px rgba(43, 29, 25, 0.30);
-  --focus-ring: 0 0 0 3px rgba(181, 70, 47, 0.35);
+  --radius-btn: 999px;
+  --shadow-sm: 0 1px 2px rgba(38, 45, 41, 0.06);
+  --shadow-md: 0 1px 3px rgba(38, 45, 41, 0.06);
+  --shadow-lg: 0 18px 44px -20px rgba(38, 45, 41, 0.38);
+  --shadow-glow: 0 12px 30px -16px rgba(38, 45, 41, 0.30);
+  /* Focus: a double ring, linen inside and forest outside, so it shows on light, dark and photo backgrounds */
+  --focus-ring: 0 0 0 3px var(--linen), 0 0 0 5px var(--forest);
 
   /* Layout & motion: calm, 150–250 ms */
   --container: 1200px;
-  --header-h: 64px;
+  --container-wide: 1320px;
+  --header-h: 72px;
+  --logo-h: 34px;                              /* the two-colour wordmark is 97 px wide here (its minimum is 96) */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --speed: 180ms;
+
+  /* Dark grounds: the footer on ink, Our Story on forest */
+  --footer-bg: var(--ink);
+  --footer-fg: var(--linen);
+  --footer-muted: #B9B1A3;                     /* 6.6:1 on ink */
+  --footer-line: rgba(245, 240, 231, 0.16);
+  --story-bg: var(--forest);
+  --story-fg: var(--linen);
+  --story-accent: var(--sand-light);           /* the eyebrow and the Swahili line: 4.9:1 on forest */
 }
 
 /* --------------------------------------------------------------------------
-   Pro theme: partner portal + admin. The same palette, quieter: Surface page, white cards,
-   an Ink sidebar, Clay for the one main action.
+   Pro theme: partner portal + admin. The same palette, quieter: linen page, white cards,
+   an ink sidebar, forest for the one main action.
    -------------------------------------------------------------------------- */
 .theme-pro {
   color-scheme: light;
-  --color-bg: var(--surface);
-  --page-bg: var(--surface);
-  --band-bg: #E9ECE9;
-  --color-surface: #FFFFFF;
-  --color-surface-2: #EEF0EE;
-  --color-surface-solid: #FFFFFF;
-  --glass-blur: none;
-  --glass-highlight: 0 0 0 transparent;
+  --band-bg: #E8DFCD;
   --header-bg: rgba(255, 255, 255, 0.9);
-  --input-bg: #FFFFFF;
-  --color-border: #E1DDD7;
-  --color-border-strong: #CBC4BC;
-  --color-ink: var(--ink);
-  --color-ink-soft: #5A4A44;
-  --color-muted: #6E625C;
-  --color-primary: var(--clay);
-  --color-primary-soft: #F7ECE8;
-  --color-accent: var(--clay);
-  --color-accent-soft: #F7ECE8;
-  --color-success: var(--verified);
-  --color-success-soft: #E3EFE7;
-  --color-warning: #8A5A00;
-  --color-warning-soft: #FBF1DC;
-  --color-danger: #A4262C;
-  --color-danger-soft: #FBEBEB;
-  --color-star: var(--ink);
-  --btn-primary-bg: var(--clay);
-  --btn-primary-fg: #FFFFFF;
-  --btn-primary-shadow: none;
-  --btn-hover-filter: brightness(0.92);
-  --chip-active-bg: var(--ink);
-  --chip-active-fg: #FFFFFF;
-  --price-fill: linear-gradient(var(--ink), var(--ink));
   --text-md: 1rem;                             /* dense tables in the portal and admin */
-  --radius-lg: 12px;
-  --shadow-sm: 0 1px 2px rgba(43, 29, 25, 0.06);
-  --shadow-md: 0 8px 24px -16px rgba(43, 29, 25, 0.28);
-  --shadow-lg: 0 24px 60px -24px rgba(43, 29, 25, 0.3);
-  --focus-ring: 0 0 0 3px rgba(181, 70, 47, 0.3);
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+  --shadow-md: 0 8px 24px -16px rgba(38, 45, 41, 0.28);
+  --shadow-lg: 0 24px 60px -24px rgba(38, 45, 41, 0.3);
   --sidebar-bg: var(--ink);
-  --sidebar-fg: #F3EEEA;
-  --sidebar-muted: #BFB2AA;
-  --sidebar-accent: #9FD3B4;                   /* ticks and checks on the Ink sidebar and pitch panel */
-  --pitch-bg: radial-gradient(60% 50% at 10% 10%, rgba(181, 70, 47, 0.38), transparent 60%), var(--ink);
+  --sidebar-fg: #F3EEE6;
+  --sidebar-muted: #B9B1A3;
+  --sidebar-accent: #A8C9B5;                   /* ticks and checks on the ink sidebar and pitch panel */
+  --pitch-bg: radial-gradient(60% 50% at 10% 10%, rgba(48, 87, 73, 0.7), transparent 60%), var(--ink);
 }
 
 /* --------------------------------------------------------------------------
@@ -300,14 +299,14 @@
   --kind-wild: #A9BFA8;
   --kind-water: #B7CCD3;
   --bubble-bg: var(--color-success-soft);
-  --bubble-fg: #1F3A2C;
+  --bubble-fg: var(--ink);
   --container-narrow: 760px;
 }
 
 /* Design review of 25 Nov 2026: the dated seal, the pilot notice, the money bar and the receipt; touch targets. */
 :root {
-  --seal-bg: var(--verified);
-  --seal-fg: #FFFFFF;
+  --seal-bg: var(--forest);
+  --seal-fg: var(--linen);
   --seal-partly-bg: #FBF1DC;
   --seal-partly-fg: #6B4600;
   --seal-demo-bg: rgba(255, 255, 255, 0.94);
@@ -316,9 +315,9 @@
   --pilot-bg: #FBF1DC;
   --pilot-fg: #6B4600;
   --money-host: var(--verified);
-  --money-fee: #CDC6BE;
-  --receipt-bg: #FBF8F3;
-  --receipt-rule: #CDC6BE;
+  --money-fee: #CFC3AE;
+  --receipt-bg: #FFFFFF;
+  --receipt-rule: #CFC3AE;
   --tile-help-bg: #E6F0EA;
   --tap-min: 44px;                             /* every link and button in the header */
   --row-min: 48px;                             /* footer links and menu rows */
@@ -334,11 +333,11 @@
 
 /* Chinese pages (review of 29 Nov 2026). Headings and text use the same modern Chinese typeface, the one each
    device does well (PingFang on Apple, Microsoft YaHei on Windows, Noto Sans CJK on Android), so Fichua looks the
-   same everywhere; a serif only some devices have would split the look. Latin keeps Newsreader and Manrope.
+   same everywhere; a serif only some devices have would split the look. Latin keeps Fraunces and Plus Jakarta Sans.
    Chinese needs more line spacing than Latin, no negative tracking, and no slanted characters. */
 html:lang(zh) {
-  --font-display: "Newsreader", var(--font-cjk-sans), sans-serif;
-  --font-body: "Manrope", var(--font-cjk-sans), system-ui, sans-serif;
+  --font-display: "Fraunces", var(--font-cjk-sans), sans-serif;
+  --font-body: "Plus Jakarta Sans", var(--font-cjk-sans), system-ui, sans-serif;
   --leading-tight: 1.3;
   --leading-normal: 1.7;
   --tracking-display: 0;

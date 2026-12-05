@@ -31,7 +31,7 @@
 .navlink svg { flex: none; opacity: 0.85; }
 .navlink.is-active { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
 .navlink.is-active::before {
-  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--color-primary);
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--sidebar-accent);
 }
 .navlink .count { margin-left: auto; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--btn-primary-fg); font-size: 12px; font-weight: 800; }
 .navlink .tick { margin-left: auto; color: var(--sidebar-accent); }
@@ -202,7 +202,7 @@
 .cal__day.is-past { opacity: 0.4; cursor: not-allowed; }
 .cal__day.is-few { background: var(--color-warning-soft); }
 .cal__day.is-sold { background: var(--color-danger-soft); }
-.cal__day.is-closed { background: repeating-linear-gradient(135deg, var(--color-surface-2) 0 8px, #E6E9F2 8px 16px); }
+.cal__day.is-closed { background: repeating-linear-gradient(135deg, var(--color-surface-2) 0 8px, var(--color-border) 8px 16px); }
 .cal__day.is-unset { background: var(--color-surface-2); }
 .cal__day.is-selected { box-shadow: inset 0 0 0 2px var(--color-primary); background: var(--color-primary-soft); }
 .cal__top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-weight: 800; font-size: 14px; }
@@ -275,3 +275,7 @@ details.panel[open] > summary { margin-bottom: var(--space-3); }
 .partner-landing__pitch .price-line__pilot { font-size: var(--text-sm); color: var(--sidebar-muted); }
 .price-line strong { color: var(--sidebar-accent); font-weight: var(--weight-bold); }
 .no-code { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin: 0; font-size: var(--text-sm); }
+
+/* The new logo (5 Dec 2026) on the owners' page and the admin sign-in: the wordmark with the area's name beside it. */
+.partner-landing__brand { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-5); }
+.partner-landing__brand .sidebar__tag, .partner-landing__brand .pill { margin: 0; }

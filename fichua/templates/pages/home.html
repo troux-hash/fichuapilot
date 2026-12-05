@@ -1,60 +1,183 @@
 {% extends "base.html" %}
 {% import "components/ui.html" as ui with context %}
 {% import "components/icons.html" as i %}
-{# The home page, top to bottom (26 Nov 2026): who Fichua is, the one question, the five kinds of place, then how
-   Fichua takes care of the rest. Brief 3 v3: no ranking by price, fees or reply speed. #}
-{% block body_class %}has-sticky-cta{% endblock %}
+{# The home page in the December 2026 brief's order, search first (step 1 of the upgrade, 5 Dec 2026):
+     01 hero and search · 02 trust strip · 04 the five types of stay (until the brief's collections have real stays)
+     05 the three countries · 08 Our Story · 09 Why Fichua? · 10 footer.
+   Waiting for real content, so not shown yet: 03 and 06 the hosts (portraits and stories with consent), 07 True
+   Connections (stories with consent). Counts come from live places that are not demo places, or don't show.
+   The founder's lines stay word for word (docs/VOICE.md). Brief 3 v3: no ranking by price, fees or reply speed. #}
+{% block body_class %}page-home has-sticky-cta{% endblock %}
 
 {% block content %}
-<form class="kind-page" action="/where" method="get" data-kind-form>
-  <div class="container container--narrow">
-    <header class="kind-intro">
-      <div class="mission">
-        <p class="mission__meaning">{{ t("Fichua is Swahili for “to reveal, to uncover”.") }}</p>
-        <p class="mission__text">{{ t("We put small, independent hotels and lodges on the map, connect them with conscious travellers, bring them more bookings and champion sustainable, responsible tourism.") }}</p>
+{# 01 · Hero and search: book from the first screen. #}
+<section class="hero2" aria-labelledby="hero-title">
+  <div class="hero2__media">
+    {{ ui.photo(hero.photo, '', sizes='100vw', eager=true, card=false) }}
+    {% set c = hero.photo_credit %}<p class="hero2__credit">{{ t("Photo:") }} <a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.by }}</a> ({{ c.source }})</p>
+  </div>
+  <div class="container container--wide hero2__inner">
+    <h1 class="hero2__title" id="hero-title">{{ t("Find your reason to go.") }}</h1>
+    <p class="hero2__sub">{{ t("Remarkable places. Meaningful connections.") }}</p>
+  </div>
+</section>
+
+<div class="container container--wide">
+  <form class="find" id="find" action="/search" method="get" role="search" aria-label="{{ t('Find your stay') }}" data-find data-kind-form>
+    <div class="find__bar">
+      <div class="find__field find__field--where">
+        <label for="find-where">{{ t("Where") }}</label>
+        <select id="find-where" name="where">
+          {% for o in options %}<option value="{{ o.value }}"{% if o.value == chosen %} selected{% endif %}>{% if o.level == 0 %}{{ t("Anywhere") }}{% elif o.level == 1 %}{{ t(o.country)|replace("'", "’") }}{% else %}&#8195;{{ o.city }}{% endif %}</option>{% endfor %}
+        </select>
       </div>
-      <h1 class="kind-intro__title">{{ t("What kind of stay are you looking for?") }}</h1>
+      <div class="find__field find__field--date">
+        <label for="find-in">{{ t("Check-in") }}</label>
+        <input id="find-in" type="date" name="check_in" min="{{ today }}" value="{{ stay.check_in if dated else '' }}" data-check-in>
+      </div>
+      <div class="find__field find__field--date">
+        <label for="find-out">{{ t("Check-out") }}</label>
+        <input id="find-out" type="date" name="check_out" value="{{ stay.check_out if dated else '' }}" data-check-out>
+      </div>
+      <div class="find__field find__field--guests">
+        <span class="find__label" id="find-guests">{{ t("Guests") }}</span>
+        <div class="stepper" data-stepper>
+          <button type="button" class="stepper__btn" data-step="-1" aria-label="{{ t('Remove one') }}">−</button>
+          <input type="number" name="guests" value="{{ stay.guests }}" min="1" max="12" inputmode="numeric" aria-labelledby="find-guests">
+          <button type="button" class="stepper__btn" data-step="1" aria-label="{{ t('Add one') }}">+</button>
+        </div>
+      </div>
+      {% if stay.rooms > 1 %}<input type="hidden" name="rooms" value="{{ stay.rooms }}">{% endif %}
+      <button class="btn btn-book find__submit" type="submit">{{ i.icon('search', 18) }}<span>{{ t("Find your stay") }}</span></button>
+    </div>
+    <div class="find__foot">
+      {# The five types of stay are filters now: one or two, or none for every place. #}
+      <details class="find__types"{% if picked %} open{% endif %}>
+        <summary>{{ t("Type of stay") }} <span class="find__optional">({{ t("optional") }})</span></summary>
+        <fieldset class="find__type-set">
+          <legend class="sr-only">{{ t("Type of stay") }}</legend>
+          <p class="find__hint">{{ t("Pick one or two") }}</p>
+          <div class="chips">
+            {% for k in KINDS %}<label class="chip"><input type="checkbox" name="kind" value="{{ k.id }}"{% if k.id in picked %} checked{% endif %} data-kind>{{ pick(k.name) }}</label>{% endfor %}
+          </div>
+        </fieldset>
+      </details>
+      <p class="find__hint">{{ t("Dates are optional. Without them, you’ll see starting prices.") }}</p>
+    </div>
+  </form>
+</div>
+
+{# 02 · Trust strip: four promises, each one live today. #}
+<section class="promise-strip" aria-label="{{ t('Why book with Fichua') }}">
+  <ul class="container container--wide promise-strip__list">
+    {% for icon, title, line in [
+      ('shield', t("Personally selected"), t("Our team reviews every place before it can take bookings.")),
+      ('chat', t("Real people"), t("Ask your host on WhatsApp before you book.")),
+      ('calendar-check', t("Clear terms"), t("The refund rules for your dates, beside the price.")),
+      ('eye', t("Transparent booking"), t("One total price. See what your host gets, and our fee."))] %}
+    <li class="promise-strip__item"><span class="promise-strip__icon">{{ i.icon(icon, 20) }}</span>
+      <span class="promise-strip__text"><strong>{{ title }}</strong><span>{{ line }}</span></span></li>
+    {% endfor %}
+  </ul>
+</section>
+
+{# 04 · The five types of stay, each opening its places (the brief's collections take this row once they hold real stays). #}
+<section class="home-section" id="types" aria-labelledby="types-title">
+  <div class="container container--wide">
+    <header class="home-section__head">
+      <h2 id="types-title">{{ t("What kind of stay are you looking for?") }}</h2>
+      <p>{{ t("Five types of stay, each with its own reason to go.") }}</p>
     </header>
-
-    <fieldset class="kinds kinds--grid">
-      <legend class="kinds__head"><span class="label-caps">{{ t("Type of stay") }}</span><span class="muted small">{{ t("Pick one or two") }}</span></legend>
-      <div class="kind-grid">
-        {% for k in KINDS %}
-        <label class="kind-tile kind-tile--{{ k.id }}">
-          <input class="kind-tile__input" type="checkbox" name="kind" value="{{ k.id }}" {% if k.id in picked %}checked{% endif %} data-kind>
-          <span class="kind-tile__media" aria-hidden="true">
-            {% if kind_photos.get(k.id) %}{{ ui.photo(kind_photos[k.id], '', sizes='(min-width: 720px) 240px, 45vw') }}
-            {% else %}<span class="kind-tile__mark">{{ pick(k.name)[:1] }}</span>{% endif %}
-            <span class="kind-tile__tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-          </span>
-          <span class="kind-tile__text"><span class="kind-tile__name">{{ pick(k.name) }}</span><span class="kind-tile__line">{{ pick(k.short) }}</span></span>
-        </label>
-        {% endfor %}
-        {% if fichua_wa %}
-        <a class="kind-tile kind-tile--help" href="{{ fichua_wa }}" target="_blank" rel="noopener">
-          <span class="kind-tile__media" aria-hidden="true">{{ i.icon('chat', 28) }}</span>
-          <span class="kind-tile__text"><span class="kind-tile__name">{{ t("Not sure? Ask us on WhatsApp") }}</span></span>
-        </a>
-        {% else %}
-        <button class="kind-tile kind-tile--help" type="submit">
-          <span class="kind-tile__media" aria-hidden="true"><span class="kind-tile__mark">5</span></span>
-          <span class="kind-tile__text"><span class="kind-tile__name">{{ t("Not sure? See them all") }}</span></span>
-        </button>
-        {% endif %}
-      </div>
-    </fieldset>
-
-    {{ ui.trust_band(proven=proven) }}
-
-    <p class="where-from where-from--intro"><span class="where-from__line">{{ t("Starting in Rwanda, Benin and Côte d’Ivoire") }}</span>
-      <span class="where-from__mit">{{ t("Built at MIT, for Africa first and the World") }}</span></p>
+    <div class="type-grid">
+      {% for k in KINDS %}
+      <a class="type-card type-card--{{ k.id }}" href="/search?{{ qs({'kind': k.id}) }}">
+        <span class="type-card__media" aria-hidden="true">{% if kind_photos.get(k.id) %}{{ ui.photo(kind_photos[k.id], '', sizes='(min-width: 1080px) 400px, (min-width: 720px) 30vw, 46vw') }}{% endif %}</span>
+        <span class="type-card__text">
+          <span class="type-card__name">{{ pick(k.name) }}</span>
+          <span class="type-card__line">{{ pick(k.short) }}</span>
+          {% if kind_counts[k.id] %}<span class="type-card__count">{{ tn(kind_counts[k.id], "Explore 1 place", "Explore {n} places") }}</span>{% endif %}
+        </span>
+      </a>
+      {% endfor %}
+      {% if fichua_wa %}
+      <a class="type-card type-card--help" href="{{ fichua_wa }}" target="_blank" rel="noopener">
+        <span class="type-card__media" aria-hidden="true">{{ i.icon('chat', 30) }}</span>
+        <span class="type-card__text"><span class="type-card__name">{{ t("Not sure? Ask us on WhatsApp") }}</span></span>
+      </a>
+      {% endif %}
+    </div>
     {% if photo_credits %}
     <p class="photo-credits">{{ t("Photos:") }} {% for c in photo_credits %}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.by }}</a> ({{ c.source }}{% if c.license %}, {{ t(c.license) }}{% endif %}){{ ", " if not loop.last }}{% endfor %}</p>
     {% endif %}
   </div>
+</section>
 
-  <div class="sticky-cta sticky-cta--stack">
-    <button class="btn btn-primary btn-block" type="submit">{{ t("Next: where and when") }}</button>
+{# 05 · Three countries, with the brief's line for each. #}
+<section class="home-section home-section--band" id="destinations" aria-labelledby="destinations-title">
+  <div class="container container--wide">
+    <header class="home-section__head">
+      <h2 id="destinations-title">{{ t("Three countries. Endless reasons to go.") }}</h2>
+    </header>
+    <div class="country-grid">
+      {% for c in countries %}
+      <a class="country-card country-card--{{ loop.index }}" href="/search?{{ qs({'where': c.where}) }}">
+        <span class="country-card__name">{{ t(c.name)|replace("'", "’") }}</span>
+        <span class="country-card__line">{{ t(c.line) }}</span>
+        <span class="country-card__go">{% if c.count %}{{ tn(c.count, "Explore 1 place", "Explore {n} places") }}{% else %}{{ t("See the places") }}{% endif %}<span aria-hidden="true"> →</span></span>
+      </a>
+      {% endfor %}
+    </div>
   </div>
-</form>
+</section>
+
+{# 08 · Our Story: the brief's manifesto, then the founder's words. #}
+<section class="story" id="our-story" aria-labelledby="story-title">
+  <div class="container container--wide story__inner">
+    <img class="story__mark" src="{{ asset('/static/img/brand/mark-sand.png') }}" width="78" height="96" alt="" loading="lazy">
+    <div class="story__text">
+      <p class="story__eyebrow">{{ t("Our story") }}</p>
+      <h2 class="story__title" id="story-title">{{ t("Good should travel.") }}</h2>
+      <p class="story__lede">{{ t("Trust in the good. We believe in people, their kindness, curiosity and ability to make meaningful things happen.") }}</p>
+      <p>{{ t("We connect travellers with the people who make places special. We trust our hosts to welcome them, work to earn travellers’ trust, and invite them to participate in something meaningful. When people thrive, places thrive.") }}</p>
+      <p>{{ t("We do not just want people to trust us. We want to give people more reasons to trust one another.") }}</p>
+      <div class="mission">
+        <p class="mission__meaning">{{ t("Fichua is Swahili for “to reveal, to uncover”.") }}</p>
+        <p class="mission__text">{{ t("We put small, independent hotels and lodges on the map, connect them with conscious travellers, bring them more bookings and champion sustainable, responsible tourism.") }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# 09 · Why Fichua? The standard as it stands today, the promises, and the way in for hosts. Partners and press appear
+   only with permission: the "Built at MIT" band closes the page, in the footer. #}
+<section class="home-section" id="why-fichua" aria-labelledby="why-title">
+  <div class="container container--wide">
+    <header class="home-section__head">
+      <p class="home-section__eyebrow">{{ t("Why Fichua?") }}</p>
+      <h2 id="why-title">{{ t("Not every place. The right places.") }}</h2>
+    </header>
+    <div class="why-grid">
+      <div class="standard">
+        <h3 class="standard__title">{{ t("The Fichua Standard") }}</h3>
+        <p>{{ t("Our team reviews every place before it can take bookings. The Fichua Verified seal means all five checks are done, each with its date:") }}</p>
+        <ol class="standard__list">
+          {% for c in kinds.CHECKS %}<li>{{ pick(c.name) }}</li>{% endfor %}
+        </ol>
+      </div>
+      {{ ui.trust_band(proven=proven) }}
+    </div>
+    <div class="host-strip">
+      <div class="host-strip__text">
+        <h3>{{ t("Do you run a small, independent hotel or lodge?") }}</h3>
+        <p>{{ t("Tell your story on Fichua and welcome guests who book and pay in full.") }}</p>
+      </div>
+      <a class="btn btn-secondary" href="/partners">{{ t("List your place") }}</a>
+    </div>
+  </div>
+</section>
+
+{# Phones: the search stays one tap away once it scrolls out of sight (app.js hides this while the form shows). #}
+<div class="sticky-cta find-sticky" data-find-sticky>
+  <a class="btn btn-book btn-block" href="#find">{{ i.icon('search', 18) }}<span>{{ t("Find your stay") }}</span></a>
+</div>
 {% endblock %}

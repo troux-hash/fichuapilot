@@ -739,12 +739,11 @@ input[type="range"] { width: 100%; accent-color: var(--color-primary); }
 .menu__panel a { display: flex; flex-direction: column; justify-content: center; min-height: var(--row-min); padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); color: var(--color-ink); font-weight: var(--weight-bold); }
 .menu__panel a small { font-weight: var(--weight-regular); color: var(--color-muted); }
 .menu__panel a:hover { background: var(--color-surface-2); text-decoration: none; }
-@media (min-width: 720px) { .menu { display: none; } }
-@media (max-width: 719px) {
-  .site-header .nav { display: none; }
-  .site-header .lang-menu { margin-left: auto; }
-}
-.logo { min-height: var(--tap-min); }
+.menu__panel { min-width: 260px; }
+.menu__pillar { font-size: var(--text-xs); font-weight: var(--weight-heavy); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+.menu__panel a .menu__pillar + * { font-weight: var(--weight-bold); }
+.menu__rule { height: 1px; margin: var(--space-2) var(--space-3); background: var(--color-border); }
+@media (min-width: 900px) { .menu { display: none; } }
 .site-footer__bar .row a { display: inline-flex; align-items: center; min-height: var(--row-min); }
 @media (max-width: 719px) {
   .site-footer__bar { flex-direction: column; align-items: stretch; }
@@ -897,3 +896,185 @@ a.seal:hover { text-decoration: none; filter: var(--btn-hover-filter); }
 html:lang(zh) :where(.label-caps, .trust__eyebrow, .hero__eyebrow, .search__field > label, .search__field > .label,
   .recent .label, .hotel-head__eyebrow, .facts dt, .host__eyebrow, .detail-grid dt, .door__facts dt, .receipt__eyebrow,
   .receipt__grid dt, .legal__eyebrow, .pilot-strip strong, .pilot-banner strong, .money-panel__title) { letter-spacing: 0.02em; }
+
+/* ==========================================================================
+   Home, in the December 2026 brief's order (step 1 of the upgrade, 5 Dec 2026): the hero and its search, the trust
+   strip, the five types of stay, the three countries, Our Story on forest, Why Fichua.
+   ========================================================================== */
+.page-home main { overflow-x: clip; }
+
+/* 01 · Hero: one photo, the brief's line on it, the search card overlapping its lower edge */
+.hero2 { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 340px; color: var(--overlay-fg); }
+@media (min-width: 720px) { .hero2 { min-height: 480px; } }
+@media (min-width: 1080px) { .hero2 { min-height: 540px; } }
+.hero2__media { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--forest); }
+.hero2__media img { width: 100%; height: 100%; object-fit: cover; }
+.hero2__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(38, 45, 41, 0.05) 30%, rgba(38, 45, 41, 0.72)); }
+.hero2__credit { position: absolute; right: var(--space-3); top: var(--space-3); z-index: 1; margin: 0; padding: 2px var(--space-2);
+  border-radius: var(--radius-pill); background: var(--overlay-bg); color: var(--overlay-fg); font-size: var(--text-xs); }
+.hero2__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.hero2__inner { padding-top: var(--space-8); padding-bottom: calc(var(--space-9) + var(--space-5)); }
+.hero2__title { max-width: 14ch; margin: 0; font-size: var(--text-hero); line-height: 1.02; color: var(--linen); text-wrap: balance; }
+.hero2__sub { margin: var(--space-3) 0 0; max-width: 40ch; font-size: var(--text-lg); font-weight: var(--weight-medium); color: var(--linen); }
+
+/* The search card: stacked on phones, two rows on tablets, one pill on laptops */
+.find { position: relative; z-index: 2; margin-top: calc(-1 * var(--space-9)); display: grid; gap: var(--space-3);
+  padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-lg); }
+.find__bar { display: grid; gap: var(--space-3); }
+.find__field { display: grid; gap: var(--space-1); min-width: 0; }
+.find__field > label, .find__label { font-size: var(--text-xs); font-weight: var(--weight-heavy); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); }
+.find__field select, .find__field input[type="date"] {
+  width: 100%; min-height: 48px; padding: 0 var(--space-4); font: inherit; font-weight: var(--weight-bold); color: var(--color-ink);
+  background: var(--input-bg); border: 1px solid var(--input-border); border-radius: var(--radius-sm);
+}
+.find__field select:focus, .find__field input[type="date"]:focus { outline: none; border-color: var(--color-primary); box-shadow: var(--focus-ring); }
+.find__field--guests .stepper { min-height: 48px; justify-content: space-between; padding: 0 var(--space-2);
+  border: 1px solid var(--input-border); border-radius: var(--radius-sm); background: var(--input-bg); }
+.find__field--guests .stepper input { border: 0; background: transparent; font: inherit; font-weight: var(--weight-heavy); color: var(--color-ink); }
+.find .stepper__btn { width: 36px; height: 36px; }
+.find__submit { min-height: 52px; }
+.find__foot { display: grid; gap: var(--space-2); }
+.find__types > summary { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap-min); font-size: var(--text-sm);
+  font-weight: var(--weight-bold); color: var(--color-ink); cursor: pointer; list-style: none; }
+.find__types > summary::-webkit-details-marker { display: none; }
+.find__types > summary::after { content: ""; width: 7px; height: 7px; margin: -3px 0 0 var(--space-2); border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform var(--speed) var(--ease); }
+.find__types[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.find__optional { font-weight: var(--weight-regular); color: var(--color-muted); }
+.find__type-set { display: grid; gap: var(--space-2); margin: 0; padding: 0 0 var(--space-2); border: 0; min-width: 0; }
+.find__hint { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+@media (min-width: 720px) {
+  .find { padding: var(--space-5); }
+  .find__bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .find__field--where { grid-column: 1 / -1; }
+  .find__submit { grid-column: 1 / -1; }
+}
+@media (min-width: 1080px) {
+  .find { padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); border-radius: var(--radius-lg); }
+  .find__bar { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto auto; align-items: end; gap: var(--space-4); }
+  .find__field--where, .find__submit { grid-column: auto; }
+  .find__submit { min-height: 48px; padding: 0 var(--space-6); }
+  .find__foot { grid-template-columns: auto 1fr; align-items: start; column-gap: var(--space-6); }
+  .find__foot > .find__hint { padding-top: 12px; text-align: right; }
+}
+
+/* 02 · Trust strip: four promises in a row on laptops, two by two on phones */
+.promise-strip { padding: var(--space-7) 0 var(--space-5); }
+.promise-strip__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); margin: 0 auto; list-style: none; }
+@media (min-width: 1080px) { .promise-strip__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); } }
+.promise-strip__item { display: flex; align-items: flex-start; gap: var(--space-3); }
+.promise-strip__icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--forest-soft); color: var(--forest); }
+.promise-strip__text { display: grid; gap: 2px; font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink-soft); }
+.promise-strip__text strong { font-size: var(--text-md); color: var(--color-ink); }
+@media (max-width: 479px) { .promise-strip__list { grid-template-columns: minmax(0, 1fr); } }
+
+/* Home sections: one head (eyebrow, title, one line), generous space */
+.home-section { padding: var(--space-8) 0; }
+@media (min-width: 1080px) { .home-section { padding: var(--space-9) 0; } }
+.home-section--band { background: var(--band-bg); }
+.home-section__head { display: grid; gap: var(--space-2); max-width: 760px; margin-bottom: var(--space-6); }
+.home-section__head h2 { font-size: var(--text-3xl); }
+.home-section__head p { margin: 0; font-size: var(--text-lg); color: var(--color-ink-soft); }
+.home-section__eyebrow, .story__eyebrow { margin: 0; font-size: var(--text-xs); font-weight: var(--weight-heavy); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sand-ink); }
+
+/* 04 · The five types of stay as photo cards, plus "Not sure?" */
+/* Five kinds without a gap: on phones one wide card, then two by two; from tablets two wide cards, then three.
+   The WhatsApp card runs under them as a strip. */
+.type-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.type-grid > .type-card:first-child { grid-column: 1 / -1; }
+.type-grid > .type-card:first-child .type-card__media { aspect-ratio: 16 / 9; }
+@media (min-width: 720px) {
+  .type-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-5); }
+  .type-grid > .type-card { grid-column: span 2; }
+  .type-grid > .type-card:nth-child(-n+2) { grid-column: span 3; }
+  .type-grid > .type-card:nth-child(-n+2) .type-card__media { aspect-ratio: 16 / 9; }
+}
+.type-card { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg); background: var(--color-surface);
+  border: 1px solid var(--color-border); color: var(--color-ink); text-decoration: none; transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
+.type-card:hover { text-decoration: none; transform: translateY(-3px); box-shadow: var(--shadow-glow); }
+.type-card__media { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; background: var(--kind-tone, var(--linen-deep)); }
+.type-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease); }
+.type-card:hover .type-card__media img { transform: scale(1.04); }
+.type-card__text { display: grid; gap: 2px; padding: var(--space-3) var(--space-4) var(--space-4); }
+.type-card__name { font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.2; text-wrap: balance; }
+.type-card__line { font-size: var(--text-sm); color: var(--color-muted); line-height: 1.35; }
+.type-card__count { margin-top: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-primary); }
+.type-card--urban { --kind-tone: var(--kind-urban); }
+.type-card--eco { --kind-tone: var(--kind-eco); }
+.type-card--heritage { --kind-tone: var(--kind-heritage); }
+.type-card--wild { --kind-tone: var(--kind-wild); }
+.type-card--water { --kind-tone: var(--kind-water); }
+.type-card--help { border-style: dashed; border-color: var(--color-whatsapp); background: var(--tile-help-bg); }
+.type-card--help .type-card__media { background: transparent; color: var(--color-whatsapp); }
+.type-card--help .type-card__name { font-family: var(--font-body); font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--color-whatsapp); }
+.type-grid > .type-card--help { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+.type-grid > .type-card--help .type-card__media { aspect-ratio: auto; flex: 0 0 auto; width: 72px; align-self: stretch; }
+.type-card--help .type-card__text { padding: var(--space-4) var(--space-4) var(--space-4) 0; }
+@media (max-width: 479px) { .type-card__text { padding: var(--space-2) var(--space-3) var(--space-3); } .type-card__name { font-size: var(--text-md); } }
+
+/* 05 · Three countries: type-led cards in three tones of the palette */
+.country-grid { display: grid; gap: var(--space-4); }
+@media (min-width: 900px) { .country-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); } }
+.country-card { display: grid; align-content: end; gap: var(--space-2); min-height: 220px; padding: var(--space-6); border-radius: var(--radius-lg);
+  text-decoration: none; transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
+@media (min-width: 900px) { .country-card { min-height: 300px; } }
+.country-card:hover { text-decoration: none; transform: translateY(-3px); box-shadow: var(--shadow-glow); }
+.country-card--1 { background: var(--forest); color: var(--linen); }
+.country-card--2 { background: var(--color-surface); color: var(--ink); }
+.country-card--3 { background: var(--ink); color: var(--linen); }
+.country-card__name { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.05; }
+.country-card__line { font-family: var(--font-display); font-style: italic; font-size: var(--text-lg); line-height: 1.35; }
+html:lang(zh) .country-card__line { font-style: normal; }
+.country-card__go { margin-top: var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.country-card--1 .country-card__go { color: var(--sand-light); }
+.country-card--3 .country-card__go { color: var(--sand); }
+.country-card--2 .country-card__go { color: var(--color-primary); }
+
+/* 08 · Our Story, on forest: the mark, the brief's manifesto, the founder's words */
+.story {
+  --color-ink: var(--story-fg); --color-ink-soft: var(--story-fg); --color-primary: var(--story-accent);
+  --focus-ring: 0 0 0 2px var(--forest), 0 0 0 4px var(--linen);
+  padding: var(--space-9) 0; background: var(--story-bg); color: var(--story-fg);
+}
+.story__inner { display: grid; gap: var(--space-6); }
+@media (min-width: 900px) { .story__inner { grid-template-columns: 120px minmax(0, 760px); gap: var(--space-8); } }
+.story__mark { width: 78px; height: auto; }
+.story__eyebrow { color: var(--story-accent); }
+.story__title { margin: var(--space-2) 0 var(--space-5); font-size: var(--text-hero); line-height: 1.02; color: var(--story-fg); }
+.story__text > p:not(.story__eyebrow) { max-width: 62ch; margin: 0 0 var(--space-4); font-size: var(--text-lg); line-height: 1.6; }
+.story__text > p.story__lede { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.45; }
+.story .mission { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid rgba(245, 240, 231, 0.2); }
+.story .mission__meaning { color: var(--story-accent); }
+.story .mission__text { color: var(--story-fg); }
+
+/* 09 · Why Fichua? The standard beside the promises, then a way in for hosts */
+.why-grid { display: grid; gap: var(--space-5); }
+@media (min-width: 900px) { .why-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; } }
+.standard { display: grid; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-border); }
+.standard__title { margin: 0; font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--text-xl); }
+.standard p { margin: 0; color: var(--color-ink-soft); }
+.standard__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: check; }
+.standard__list li { counter-increment: check; display: flex; align-items: center; gap: var(--space-3); min-height: 40px; font-weight: var(--weight-bold); }
+.standard__list li::before { content: counter(check); display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--forest); color: var(--linen); font-size: var(--text-sm); font-weight: var(--weight-heavy); }
+.why-grid .trust-band { margin-top: 0; }
+.host-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-7);
+  padding: var(--space-5) var(--space-6); border-radius: var(--radius-lg); background: var(--band-bg); }
+.host-strip__text h3 { margin: 0 0 var(--space-1); font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--text-xl); }
+.host-strip__text p { margin: 0; color: var(--color-ink-soft); }
+
+/* Phones: "Find your stay" stays one tap away once the search scrolls away */
+.find-sticky { justify-content: center; }
+.js .find-sticky:not(.is-shown) { transform: translateY(110%); opacity: 0; pointer-events: none; }
+@media (min-width: 1080px) { .find-sticky { display: none; } }
+.page-home .site-footer { margin-top: 0; }
+
+/* A bottom bar sits over the dark footer's own padding, so no linen strip shows under the footer. */
+.has-sticky-cta { padding-bottom: 0; }
+.has-sticky-cta .site-footer { padding-bottom: calc(var(--space-7) + 88px); }
+@media (min-width: 1080px) {
+  .has-sticky-cta .site-footer { padding-bottom: var(--space-7); }
+  .has-sticky-cta:has(.sticky-cta--stack) { padding-bottom: 0; }
+  .has-sticky-cta:has(.sticky-cta--stack) .site-footer { padding-bottom: calc(var(--space-7) + 96px); }
+  .page-home.has-sticky-cta .site-footer { padding-bottom: var(--space-7); }
+}

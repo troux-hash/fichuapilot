@@ -11,7 +11,8 @@
     <h1 class="results-title">{{ tn(count, "1 place", "{n} places") }} · {{ ui.kinds_summary(picked)|lower if picked else t("all types of stay") }} · {{ ui.where_label(where) }}{% if dated %} · {{ frange(stay.check_in, stay.check_out) }}{% endif %}</h1>
     {% if date_note %}<div class="alert alert-info date-note" role="status">{{ date_note }}</div>{% endif %}
     <div class="chips" role="group" aria-label="{{ t('Your search') }}">
-      <a class="chip" href="/?{{ qs({'kind': picked}) }}">{{ ui.kinds_summary(picked) }}{{ pencil }}</a>
+      {# The home search opens with this search filled in and its types of stay showing (December 2026 brief). #}
+      <a class="chip" href="/?{{ qs(base) }}#find">{{ ui.kinds_summary(picked) }}{{ pencil }}</a>
       <a class="chip" href="{{ edit_where }}">{{ ui.where_label(where) }}{{ pencil }}</a>
       <a class="chip" href="{{ edit_where }}">{% if dated %}{{ frange(stay.check_in, stay.check_out) }}{% else %}{{ t("Any dates") }}{% endif %}{{ pencil }}</a>
       <a class="chip" href="{{ edit_where }}">{{ tn(stay.guests, "1 guest", "{n} guests") }}{% if stay.rooms > 1 %}, {{ tn(stay.rooms, "1 room", "{n} rooms") }}{% endif %}{{ pencil }}</a>

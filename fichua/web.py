@@ -6,7 +6,7 @@ import re
 import time
 from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
@@ -191,6 +191,15 @@ def money_split(total, commission_pct) -> dict:
             "host": round(float(total) - fee, 2) if total else None}
 
 
+def help_link() -> str | None:
+    """"Help & contact" in the header and footer, until the brief's /help page exists (step 2): Fichua's own team on
+    WhatsApp, from Settings (cached like the rates), or None while no number is set."""
+    number = currency.international_phone(rates().get("admin_whatsapp"), None)
+    if not number:
+        return None
+    return f"https://wa.me/{number}?" + urlencode({"text": i18n.t("Hello Fichua, I have a question.")}, quote_via=quote)
+
+
 def here(request: Request) -> str:
     """This page's path and query without ?lang=, for the language switch to come back to."""
     items = [(k, v) for k, v in request.query_params.multi_items() if k != "lang"]
@@ -198,6 +207,8 @@ def here(request: Request) -> str:
 
 
 templates.env.globals["here"] = here
+templates.env.globals["help_link"] = help_link
+templates.env.globals["base_url"] = base_url
 templates.env.globals["asset"] = asset
 templates.env.globals["trust_partners"] = trust_partners
 templates.env.globals.update(

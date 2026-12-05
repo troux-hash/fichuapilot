@@ -64,14 +64,15 @@ def test_header_menu_keeps_list_your_place_in_reach():
 
 def test_home_shows_five_kinds_and_a_way_to_ask():
     home = guest.get("/").text
-    assert home.count('class="kind-tile__input"') == 5
-    # Top to bottom (26 Nov 2026): the mission, the question, the five kinds with a short line each, then the five
-    # promises under "We take care of the rest", in English and French.
+    assert home.count('name="kind"') == 5  # the five kinds, optional filters in the search (5 Dec 2026)
+    # Top to bottom, in the December brief's order: the search first, the question and the five kinds with a short
+    # line each, the story with the founder's mission, then the promises under "We take care of the rest", in English
+    # and French.
     main = home.split("<main", 1)[1]  # the head repeats some lines for link previews
-    order = [main.index(text) for text in ("Fichua is Swahili for", "What kind of stay are you looking for?",
-                                           'class="kind-tile__input"', "We take care of the rest.")]
+    order = [main.index(text) for text in ('id="find"', "What kind of stay are you looking for?", 'class="type-card__line"',
+                                           "Good should travel.", "Fichua is Swahili for", "We take care of the rest.")]
     assert order == sorted(order)
-    assert home.count('class="kind-tile__line"') == 5 and "Small, calm hotels in the city" in home
+    assert home.count('class="type-card__line"') == 5 and "Small, calm hotels in the city" in home
     assert home.count('class="promise-list__item"') == 5
     for promise in ("Book in minutes", "Confirmed instantly", "Ask before you book", "Secure payment", "Nothing hidden"):
         assert promise in home, promise
@@ -245,8 +246,9 @@ def test_demo_places_never_take_real_money(monkeypatch):
 def test_each_kind_has_a_picture_and_a_checked_place_replaces_it():
     from fichua.services import catalog, kinds
     home = guest.get("/").text
-    tiles = home.split('<div class="kind-grid">', 1)[1].split("</fieldset>", 1)[0]
-    assert tiles.count("<img ") >= 5 and 'class="kind-tile__mark"' not in tiles.split("kind-tile--help")[0]
+    tiles = home.split('<div class="type-grid">', 1)[1].split("</section>", 1)[0]
+    cards = tiles.split('class="type-card type-card--')[1:6]
+    assert len(cards) == 5 and all("<img " in card for card in cards)  # a picture on every kind, never a blank
     for k in kinds.KINDS:
         assert k["photo"].split("?")[0] in tiles, k["id"]  # no place in the test data has five dated checks
     assert "Photos:" in home and "Serrah Galos" in home and "Ji-Elle" in home and "CC BY-SA 4.0" in home
@@ -259,10 +261,13 @@ def test_each_kind_has_a_picture_and_a_checked_place_replaces_it():
                      {"h": hotel["id"], "c": check, "d": date.today() - timedelta(days=1)})
     try:
         home = guest.get("/").text
-        tiles = home.split('<div class="kind-grid">', 1)[1].split("</fieldset>", 1)[0]
+        tiles = home.split('<div class="type-grid">', 1)[1].split("</section>", 1)[0]
         water = kinds.kind("water")
         assert water["photo"].split("?")[0] not in tiles and hotel["images"][0].split("?")[0] in tiles
-        assert "Serrah Galos" not in home and "Eddi Aguirre" in home
+        assert "Serrah Galos" not in tiles and "Eddi Aguirre" in tiles
+        # The hero keeps the free photo, credited on it: a place's own photo never stands in for somewhere else.
+        hero = home.split('class="hero2"', 1)[1].split("</section>", 1)[0]
+        assert water["photo"].split("?")[0] in hero and "Serrah Galos" in hero
     finally:
         with db.connect() as conn:
             conn.run("DELETE FROM hotel_checks WHERE hotel_id = :h", {"h": hotel["id"]})

@@ -115,7 +115,7 @@ def test_english_and_french_with_a_remembered_choice():
     browser.cookies.set("lang", "fr")
     assert "Où et quand" in browser.get("/where", params={"kind": "water"}).text
     home_fr = browser.get("/").text
-    assert "Suivant" in home_fr and "où et quand" in home_fr
+    assert "Trouvez votre raison de partir" in home_fr and "Trouver votre séjour" in home_fr
     assert browser.get("/lang/fr", params={"next": "https://evil.example"}, follow_redirects=False).headers["location"] == "/"
     # Accept-Language decides for a first visit; the partner portal stays in English for now.
     assert "Quel type de séjour" in TestClient(app, headers={"Accept-Language": "fr-FR,fr;q=0.9"}).get("/").text

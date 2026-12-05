@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {# App shell for the partner portal and the admin: dark sidebar + light work area (pro theme). #}
-{% block theme_color %}#0F1229{% endblock %}
+{% block theme_color %}#262D29{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ asset('/static/css/app.css') }}">{% block app_head %}{% endblock %}{% endblock %}
 {% block body_class %}theme-pro{% endblock %}
 {% block header %}{% endblock %}
@@ -9,7 +9,7 @@
 <div class="app-shell">
   <aside class="sidebar">
     <div class="sidebar__brand">
-      <a class="logo" href="{% block home_href %}/{% endblock %}"><span class="logo-mark" aria-hidden="true">F</span>{{ app_name }}</a>
+      <a class="logo" href="{% block home_href %}/{% endblock %}"><img src="{{ asset('/static/img/brand/wordmark-reverse.png') }}" width="97" height="34" alt="{{ app_name }}"></a>
       <span class="sidebar__tag">{% block tag %}{% endblock %}</span>
     </div>
     <nav class="sidebar__nav" aria-label="Main">{% block sidebar %}{% endblock %}</nav>

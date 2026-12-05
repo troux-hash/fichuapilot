@@ -83,7 +83,7 @@
           {% else %}{{ t("This rate is non-refundable.") }}{% endif %}</div>
       </div>
 
-      <button class="btn btn-primary btn-lg btn-block" type="submit" {% if not offer %}disabled{% endif %} data-submit data-busy="{{ t('Opening secure payment…') }}">
+      <button class="btn btn-book btn-lg btn-block" type="submit" {% if not offer %}disabled{% endif %} data-submit data-busy="{{ t('Opening secure payment…') }}">
         {% if offer %}{{ t("Pay {amount} and confirm", amount=price(offer.total_price)) }}{% else %}{{ t("Not available") }}{% endif %}
       </button>
       {% if offer %}{% set loc = local_price(offer.total_price, hotel.country) %}{% if loc %}<p class="muted small" style="text-align:center;margin:0">{{ t("{amount} at today’s rate. Your card is charged in US dollars.", amount=loc) }}</p>{% endif %}{% endif %}

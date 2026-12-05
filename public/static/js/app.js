@@ -245,4 +245,22 @@
   if (cta && roomList && "IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => cta.classList.toggle("is-hidden", entry.isIntersecting)).observe(roomList);
   }
+
+  // Home search (December 2026 brief): leave out what wasn't chosen, so the results link stays short ("Anywhere",
+  // no dates). The fields come back on when the page is shown again from the browser's back button.
+  const findForm = $("[data-find]");
+  if (findForm) {
+    findForm.addEventListener("submit", () => {
+      $$("input[type=date]", findForm).forEach((d) => { if (!d.value) d.disabled = true; });
+      const where = $("select[name=where]", findForm);
+      if (where && where.value === "all") where.disabled = true;
+    });
+    window.addEventListener("pageshow", () => $$("[disabled]", findForm).forEach((el) => { el.disabled = false; }));
+    // Phones: the "Find your stay" bar shows only once the search card has scrolled up out of sight.
+    const findBar = $("[data-find-sticky]");
+    if (findBar && "IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => findBar.classList.toggle("is-shown", !entry.isIntersecting && entry.boundingClientRect.top < 0))
+        .observe(findForm);
+    } else if (findBar) findBar.classList.add("is-shown");
+  }
 })();
