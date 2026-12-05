@@ -30,7 +30,7 @@
     {# Brief 3 v3: what travellers search by and what they are shown as checked. Only what Fichua saw, with dates. #}
     <form id="trust" class="panel panel-pad" method="post" action="/admin/approvals/{{ hotel.id }}/trust" style="display:grid;gap:var(--space-4)">
       <div><h2>Type of stay and the five checks</h2>
-        <p class="muted small" style="margin:4px 0 0">Travellers pick a type of stay first, and see each check with its date on the page. {{ verification.count }} of 5 checks recorded.</p></div>
+        <p class="muted small" style="margin:4px 0 0">Travellers pick a type of stay first, and see each check with its date on the page. {{ verification.count }} of 5 checks recorded. For each check: its date and how it was done, then the evidence travellers read, then a note for the team only.</p></div>
       <div class="form-grid-2">
         <div class="field"><label for="category">Type of stay</label>
           <select id="category" name="category">{% for k in KINDS %}<option value="{{ k.id }}" {% if hotel.kind == k.id %}selected{% endif %}>{{ k.name.en }}</option>{% endfor %}</select>
@@ -46,11 +46,11 @@
           <label for="check_{{ c.id }}"><strong>{{ c.name.en }}</strong></label>
           <input class="input" id="check_{{ c.id }}" name="check_{{ c.id }}" type="date" max="{{ today }}" value="{{ c.done_on or '' }}" aria-label="{{ c.name.en }}: date done">
           {% if c.id in kinds.ON_SITE %}<span class="muted small">In person (always on site)</span>
-          {% else %}<select name="method_{{ c.id }}" aria-label="{{ c.name.en }}: how it was done">
+          {% else %}<select class="input" name="method_{{ c.id }}" aria-label="{{ c.name.en }}: how it was done">
             <option value="remote" {% if c.method != 'in_person' %}selected{% endif %}>Remotely</option>
             <option value="in_person" {% if c.method == 'in_person' %}selected{% endif %}>In person</option></select>{% endif %}
-          <input class="input" name="evidence_{{ c.id }}" value="{{ c.evidence }}" maxlength="200" placeholder="Public: what travellers read, e.g. licence no. seen on site" aria-label="{{ c.name.en }}: evidence travellers see">
-          <input class="input" name="note_{{ c.id }}" value="{{ c.note }}" maxlength="200" placeholder="Team only, e.g. ID seen by Amani" aria-label="{{ c.name.en }}: note for the team">
+          <input class="input checks-form__wide" name="evidence_{{ c.id }}" value="{{ c.evidence }}" maxlength="200" placeholder="Public: what travellers read, e.g. licence no. seen on site" aria-label="{{ c.name.en }}: evidence travellers see">
+          <input class="input checks-form__wide" name="note_{{ c.id }}" value="{{ c.note }}" maxlength="200" placeholder="Team only, e.g. ID seen by Amani" aria-label="{{ c.name.en }}: note for the team">
         </div>
         {% endfor %}
       </div>

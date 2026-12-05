@@ -204,6 +204,26 @@ QA tooling: e2e.py still posts photos directly (headless Edge can freeze resizin
 click-to-upload path is now checked by `photo_check.py` and `room_host_check.py`, and chips without `:has()` by
 `has_check.py` (in `qa/2026-11-26-round7/tools/`).
 
+## 🧪 QA findings — round 8, after step 2 of the December brief (5 Dec 2026)
+
+Every feature after "book with confidence" (parts A to C) and destinations by country.
+
+- **The run:** 72 steps in headless Edge on the local copy, with 39 content checks. It covered:
+  - owner sign-up, with the host profile and three places nearby
+  - approval, with each check's method and evidence and "why we chose it"
+  - the search by country in four languages, and the stay page host first
+  - asking on WhatsApp, booking and the test payment, the door card and the receipt
+  - finding the booking again, My Bookings by email link, and cancelling
+  - compare, Explore, Connect and Help
+  - the owner's calendar and a walk-in, and admin money and messages
+- **Result:** no failed checks, JavaScript errors, failed requests or sideways scrolling.
+- **Crawls:** nothing found by the local crawl (146 page views at phone and laptop width, partner portal and admin
+  signed in) or by a read-only crawl of fichua.co (45 pages at two widths, plus 96 more links).
+- **One fix:** on the admin approval page, the "how it was done" menu had no styling and the evidence and team-note
+  boxes were squeezed. Each now has its own full-width line, and a sentence says which one travellers read.
+
+The run, screenshots and tools are in `qa/2026-12-05-step2/` (kept out of git).
+
 ## 🧭 Brief 3 v3 build and decisions (25 Nov 2026)
 
 The traveller, operator and admin prototypes were built into the sites, with three decisions taken the same day:

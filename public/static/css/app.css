@@ -257,7 +257,10 @@
 /* Admin: the five checks, each with its date and what was seen */
 .checks-form { display: grid; gap: var(--space-2); }
 .checks-form__row { display: grid; gap: var(--space-2); align-items: center; grid-template-columns: 1fr; }
-@media (min-width: 720px) { .checks-form__row { grid-template-columns: 180px 160px 1fr; } }
+@media (min-width: 720px) {
+  .checks-form__row { grid-template-columns: 180px 160px 1fr; }
+  .checks-form__wide { grid-column: 1 / -1; } /* the public evidence and the team note, each on its own line */
+}
 
 /* Design review of 25 Nov 2026: step 1 in three short parts (F29); the owner's price in one line (F28). */
 .part-steps { display: flex; gap: var(--space-2); margin-bottom: var(--space-5); overflow-x: auto; scrollbar-width: none; }
