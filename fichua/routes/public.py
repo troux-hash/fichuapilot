@@ -2,14 +2,15 @@
 from __future__ import annotations
 
 import secrets
+from datetime import date
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import RedirectResponse, Response
 
 from .. import i18n
 from ..db import db
-from ..services import (app_settings, bookings, catalog, currency, dates, destinations, enquiries, kinds, legal, notify,
-                        partners, payments, policies, ratelimit, seo, stay_calendar)
+from ..services import (app_settings, bookings, catalog, currency, dates, destinations, enquiries, kinds, legal, mailer,
+                        notify, partners, payments, policies, ratelimit, seo, stay_calendar)
 from ..services.search import discover, largest_room, where_options
 from ..web import base_url, qs, render
 
@@ -564,7 +565,7 @@ def help_page(request: Request):
 
 @router.get("/manage")
 def manage_form(request: Request):
-    return render(request, "pages/manage.html", error=None, form={})
+    return render(request, "pages/manage.html", error=None, form={}, can_email=mailer.configured())
 
 
 @router.post("/manage")
@@ -574,8 +575,56 @@ def manage_lookup(request: Request, reference: str = Form(""), email: str = Form
     if not b:
         return render(request, "pages/manage.html", status_code=404,
                       error="We couldn't find a booking with that reference and email.",
-                      form={"reference": reference, "email": email})
+                      form={"reference": reference, "email": email}, can_email=mailer.configured())
     return RedirectResponse(f"/bookings/{b['reference']}?t={b['access_token']}", status_code=303)
+
+
+def _trips_text(email: str, link: str) -> str:
+    t = i18n.t
+    parts = [t("Hello,"), t("Here is your link to every booking made on Fichua with {email}:", email=email), link,
+             t("It works for 24 hours. From it you can open each booking, its receipt and its cancellation options."),
+             t("If you didn’t ask for this link, you can ignore this email: no one can open your bookings without it."),
+             t("The Fichua team")]
+    return "\n\n".join(parts) + "\n"
+
+
+@router.post("/manage/link")
+def manage_link(request: Request, email: str = Form("")):
+    """My Bookings by email link (step 2 of the December brief, part C). The answer is the same whether or not the
+    address has bookings, so the page never says who booked; the link only ever goes to the address itself."""
+    if not mailer.configured():
+        return RedirectResponse("/manage", status_code=303)
+    i18n.use(i18n.lang_of(request))
+    email = email.strip().lower()
+    page = {"error": None, "form": {}, "can_email": True, "link_email": email}
+    if not bookings.EMAIL_RE.match(email):
+        return render(request, "pages/manage.html", status_code=422, link_error="Enter the email you booked with.", **page)
+    ip = ratelimit.client_ip(request)
+    with db.connect() as conn:
+        if ratelimit.blocked(conn, "mylink_ip", ip) or ratelimit.blocked(conn, "mylink_email", email):
+            return render(request, "pages/manage.html", status_code=429, link_error=ratelimit.MESSAGES["mylink"], **page)
+        ratelimit.record(conn, "mylink_ip", ip)
+        ratelimit.record(conn, "mylink_email", email)
+        token = bookings.new_trip_link(conn, email) if bookings.for_email(conn, email) else None
+    if token:
+        link = f"{base_url(request)}/my-bookings?{qs({'t': token})}"
+        mailer.send(email, i18n.t("Your bookings on Fichua"), _trips_text(email, link))
+    return render(request, "pages/manage.html", sent=email, **page)
+
+
+@router.get("/my-bookings")
+def my_bookings(request: Request, t: str = ""):
+    """My bookings: every booking made with the address the link was emailed to, for 24 hours. No account needed."""
+    with db.connect() as conn:
+        email = bookings.trip_link_email(conn, t)
+        trips = bookings.for_email(conn, email) if email else []
+    if not email:
+        return render(request, "pages/my_bookings.html", status_code=410, email=None, upcoming=[], past=[])
+    today = date.today().isoformat()
+    upcoming = sorted((b for b in trips if b["status"] != "cancelled" and str(b["check_out"])[:10] >= today),
+                      key=lambda b: str(b["check_in"]))
+    past = [b for b in trips if b not in upcoming]
+    return render(request, "pages/my_bookings.html", email=email, upcoming=upcoming, past=past)
 
 
 @router.get("/terms")

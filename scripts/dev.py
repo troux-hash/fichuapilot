@@ -23,6 +23,9 @@ if "--prod" not in sys.argv:
     # Local runs never charge real cards or message real phones.
     os.environ["STRIPE_SECRET_KEY"] = os.getenv("LOCAL_STRIPE_SECRET_KEY", "")
     os.environ["WHATSAPP_TOKEN"] = os.getenv("LOCAL_WHATSAPP_TOKEN", "")
+    # … or email real people: messages are printed in this console instead (the mailer's memory mode).
+    os.environ["SMTP_URL"] = os.getenv("LOCAL_SMTP_URL", "memory://")
+    os.environ.setdefault("MAIL_FROM", "Fichua <bookings@fichua.co>")
 
 if __name__ == "__main__":
     os.chdir(ROOT)

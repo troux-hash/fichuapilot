@@ -586,6 +586,27 @@ _PT: dict[str, str] = {
     '{name} welcomes you at {place}, {city}.': '{name} recebe você em {place}, {city}.',
     'Stay with {name}': 'Hospede-se com {name}',
     'More places {in_country}': 'Mais acomodações {in_country}',
+    # Added 5 Dec 2026, step 2 of the upgrade, part C: My Bookings by email link.
+    'Lost your reference?': 'Perdeu o seu código?',
+    'We’ll email you a link to every booking made with your email address.': 'Enviamos por e-mail um link para todas as reservas feitas com o seu endereço.',
+    'Email me the link': 'Receber o link por e-mail',
+    'If there are bookings made with {email}, a link to all of them is on its way. It works for 24 hours.': 'Se houver reservas feitas com {email}, um link para todas elas está a caminho. Ele vale por 24 horas.',
+    'Enter the email you booked with.': 'Informe o e-mail usado na reserva.',
+    'Too many links asked for. Please wait an hour and try again.': 'Muitos links pedidos. Aguarde uma hora e tente de novo.',
+    'My bookings': 'Minhas reservas',
+    'Every booking made on Fichua with {email}. This page works for 24 hours from the email.': 'Todas as reservas feitas na Fichua com {email}. Esta página vale por 24 horas a partir do e-mail.',
+    'Coming up': 'Próximas',
+    'Past and cancelled': 'Anteriores e canceladas',
+    'No bookings to show.': 'Nenhuma reserva para mostrar.',
+    'Find your next stay': 'Encontre sua próxima estadia',
+    'This link has expired': 'Este link expirou',
+    'Links to your bookings work for 24 hours. Ask for a new one, or find a booking with its reference.': 'Os links para suas reservas valem por 24 horas. Peça um novo ou encontre uma reserva pelo código.',
+    'Your bookings on Fichua': 'Suas reservas na Fichua',
+    'Hello,': 'Olá,',
+    'Here is your link to every booking made on Fichua with {email}:': 'Aqui está o seu link para todas as reservas feitas na Fichua com {email}:',
+    'It works for 24 hours. From it you can open each booking, its receipt and its cancellation options.': 'Ele vale por 24 horas. Por ele você abre cada reserva, o recibo e as opções de cancelamento.',
+    'If you didn’t ask for this link, you can ignore this email: no one can open your bookings without it.': 'Se você não pediu este link, pode ignorar este e-mail: ninguém consegue abrir suas reservas sem ele.',
+    'The Fichua team': 'Equipe Fichua',
 }
 
 PT: dict[str, str] = dict(_PT)

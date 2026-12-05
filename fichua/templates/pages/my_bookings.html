@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ t("My bookings") }} · {{ app_name }}{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex">
+<meta name="referrer" content="same-origin">
+{% endblock %}
+
+{# My Bookings by email link (step 2 of the December brief, part C, 5 Dec 2026): every booking made with the address
+   the link was emailed to, for 24 hours, each opening its own booking page. Booking never needs an account. #}
+{% block content %}
+<div class="container narrow trips">
+  {% if email %}
+  <header class="trips__head">
+    <p class="eyebrow">{{ t("Manage booking") }}</p>
+    <h1 class="page-title">{{ t("My bookings") }}</h1>
+    <p class="muted">{{ t("Every booking made on Fichua with {email}. This page works for 24 hours from the email.", email=email) }}</p>
+  </header>
+  {% for title, group in ((t("Coming up"), upcoming), (t("Past and cancelled"), past)) %}{% if group %}
+  <section class="trips__group" aria-label="{{ title }}">
+    <h2>{{ title }}</h2>
+    <ul class="trips__list">
+      {% for b in group %}
+      <li><a class="trip" href="/bookings/{{ b.reference }}?{{ qs({'t': b.access_token}) }}">
+        <img class="trip__img" src="{{ b.image|card_img }}" alt="" width="112" height="84" loading="lazy" decoding="async">
+        <span class="trip__body">
+          <strong class="trip__name">{{ b.hotel_name }}</strong>
+          <span class="trip__when">{{ frange(b.check_in, b.check_out) }} · {{ tn(b.nights, "1 night", "{n} nights") }} · {{ b.city }}, {{ t(b.country) }}</span>
+          <span class="trip__status">{% if b.status == 'confirmed' %}<span class="badge badge--success">{{ t("Paid · confirmed") }}</span>
+            {%- elif b.status == 'pending' %}<span class="badge badge--warning">{{ t("Awaiting payment") }}</span>
+            {%- else %}<span class="badge badge--danger">{{ t("Cancelled") }}</span>{% endif %}
+            <span class="muted small">{{ b.reference }}</span></span>
+        </span>
+        <span class="trip__go" aria-hidden="true">→</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}{% endfor %}
+  {% if not upcoming and not past %}<p class="muted">{{ t("No bookings to show.") }}</p>{% endif %}
+  <p class="trips__more"><a href="/stays">{{ t("Find your next stay") }} <span aria-hidden="true">→</span></a></p>
+  {% else %}
+  <h1 class="page-title">{{ t("This link has expired") }}</h1>
+  <p class="muted">{{ t("Links to your bookings work for 24 hours. Ask for a new one, or find a booking with its reference.") }}</p>
+  <p><a class="btn btn-primary" href="/manage">{{ t("Manage booking") }}</a></p>
+  {% endif %}
+</div>
+{% endblock %}

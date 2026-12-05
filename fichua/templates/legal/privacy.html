@@ -30,6 +30,7 @@
     <li><strong>The hotel you book:</strong> your name, WhatsApp number, dates, number of guests and requests.</li>
     <li><strong>Stripe:</strong> to take payments and make refunds.</li>
     <li><strong>Meta (WhatsApp Business):</strong> to deliver messages.</li>
+    {% if email_ready() %}<li><strong>Our email service:</strong> to send the link to your bookings when you ask for it.</li>{% endif %}
     <li><strong>Vercel and Supabase:</strong> the hosting and database services that run Fichua.</li>
     <li><strong>OpenStreetMap:</strong> hotel pages show a map from OpenStreetMap, so your browser asks it for the map, as with any website you visit. Directions open in Google Maps only if you tap them.</li>
   </ul>
@@ -54,7 +55,7 @@
 </section>
 <section id="security" class="legal__section">
   <h2>7. Security</h2>
-  <p>Connections to Fichua are encrypted. Passwords are stored only as one-way hashes. Card details never reach our servers. A booking page opens only with its private link, or with the booking reference and the email it was made with.</p>
+  <p>Connections to Fichua are encrypted. Passwords are stored only as one-way hashes. Card details never reach our servers. A booking page opens only with its private link, or with the booking reference and the email it was made with{% if email_ready() %}, or from a link we email to that address when you ask, which works for 24 hours{% endif %}.</p>
 </section>
 <section id="age" class="legal__section">
   <h2>8. Age</h2>

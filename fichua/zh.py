@@ -586,6 +586,27 @@ _ZH: dict[str, str] = {
     '{name} welcomes you at {place}, {city}.': '{name} 在 {city} 的 {place} 欢迎您。',
     'Stay with {name}': '入住 {name} 的住处',
     'More places {in_country}': '{in_country}的更多住处',
+    # Added 5 Dec 2026, step 2 of the upgrade, part C: My Bookings by email link.
+    'Lost your reference?': '忘记预订号了？',
+    'We’ll email you a link to every booking made with your email address.': '我们会把一个链接发到您的电子邮箱，通过它可以查看用该邮箱做的所有预订。',
+    'Email me the link': '通过电子邮件发送链接',
+    'If there are bookings made with {email}, a link to all of them is on its way. It works for 24 hours.': '如果有用 {email} 做的预订，包含全部预订的链接已发往该邮箱。链接 24 小时内有效。',
+    'Enter the email you booked with.': '请输入您预订时使用的电子邮箱。',
+    'Too many links asked for. Please wait an hour and try again.': '申请链接的次数过多，请一小时后再试。',
+    'My bookings': '我的预订',
+    'Every booking made on Fichua with {email}. This page works for 24 hours from the email.': '用 {email} 在 Fichua 上做的所有预订。此页面自邮件发出起 24 小时内有效。',
+    'Coming up': '即将入住',
+    'Past and cancelled': '已结束和已取消',
+    'No bookings to show.': '暂无可显示的预订。',
+    'Find your next stay': '寻找您的下一次住宿',
+    'This link has expired': '此链接已过期',
+    'Links to your bookings work for 24 hours. Ask for a new one, or find a booking with its reference.': '预订链接 24 小时内有效。您可以重新获取链接，或用预订号查找预订。',
+    'Your bookings on Fichua': '您在 Fichua 的预订',
+    'Hello,': '您好：',
+    'Here is your link to every booking made on Fichua with {email}:': '这是查看您用 {email} 在 Fichua 上所有预订的链接：',
+    'It works for 24 hours. From it you can open each booking, its receipt and its cancellation options.': '链接 24 小时内有效。通过它，您可以打开每一笔预订，查看收据和取消选项。',
+    'If you didn’t ask for this link, you can ignore this email: no one can open your bookings without it.': '如果您没有申请此链接，可以忽略这封邮件：没有它，任何人都无法打开您的预订。',
+    'The Fichua team': 'Fichua 团队',
 }
 
 ZH: dict[str, str] = dict(_ZH)

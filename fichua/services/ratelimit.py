@@ -15,12 +15,15 @@ LIMITS = {
     "join": (10, 60),     # failed partner sign-ups (wrong access codes) per IP
     "booking": (30, 10),  # checkouts started per IP: each one holds a room
     "ask": (20, 10),      # 'Ask the hotel' enquiries recorded per IP (past it, WhatsApp still opens, unrecorded)
+    "mylink_ip": (10, 60),    # My Bookings links asked for per IP
+    "mylink_email": (3, 60),  # … and per email address, so no inbox gets flooded
 }
 MESSAGES = {
     "admin": "Too many failed sign-ins. Try again in 15 minutes.",
     "partner": "Too many failed sign-ins. Try again in 15 minutes, or ask the Fichua team to reset your password.",
     "join": "Too many attempts with a wrong code. Try again in an hour, or ask the Fichua team for your code.",
     "booking": "Too many bookings from this connection. Please wait a few minutes and try again.",
+    "mylink": "Too many links asked for. Please wait an hour and try again.",
 }
 
 

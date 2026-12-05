@@ -611,6 +611,27 @@ _FR: dict[str, str] = {
     '{name} welcomes you at {place}, {city}.': '{place}, {city} : {name} vous accueille.',
     'Stay with {name}': 'Séjourner chez {name}',
     'More places {in_country}': 'D’autres lieux {in_country}',
+    # Added 5 Dec 2026, step 2 of the upgrade, part C: My Bookings by email link.
+    'Lost your reference?': 'Vous avez perdu votre référence ?',
+    'We’ll email you a link to every booking made with your email address.': 'Nous vous envoyons par e-mail un lien vers toutes les réservations faites avec votre adresse.',
+    'Email me the link': 'Recevoir le lien par e-mail',
+    'If there are bookings made with {email}, a link to all of them is on its way. It works for 24 hours.': 'Si des réservations ont été faites avec {email}, un lien vers chacune d’elles vous a été envoyé. Il fonctionne 24 heures.',
+    'Enter the email you booked with.': 'Indiquez l’e-mail utilisé pour réserver.',
+    'Too many links asked for. Please wait an hour and try again.': 'Trop de liens demandés. Merci de patienter une heure avant de réessayer.',
+    'My bookings': 'Mes réservations',
+    'Every booking made on Fichua with {email}. This page works for 24 hours from the email.': 'Toutes les réservations faites sur Fichua avec {email}. Cette page fonctionne 24 heures après l’e-mail.',
+    'Coming up': 'À venir',
+    'Past and cancelled': 'Passées et annulées',
+    'No bookings to show.': 'Aucune réservation à afficher.',
+    'Find your next stay': 'Trouvez votre prochain séjour',
+    'This link has expired': 'Ce lien a expiré',
+    'Links to your bookings work for 24 hours. Ask for a new one, or find a booking with its reference.': 'Les liens vers vos réservations fonctionnent 24 heures. Demandez-en un nouveau, ou retrouvez une réservation avec sa référence.',
+    'Your bookings on Fichua': 'Vos réservations sur Fichua',
+    'Hello,': 'Bonjour,',
+    'Here is your link to every booking made on Fichua with {email}:': 'Voici votre lien vers toutes les réservations faites sur Fichua avec {email} :',
+    'It works for 24 hours. From it you can open each booking, its receipt and its cancellation options.': 'Il fonctionne 24 heures. Il vous permet d’ouvrir chaque réservation, son reçu et ses options d’annulation.',
+    'If you didn’t ask for this link, you can ignore this email: no one can open your bookings without it.': 'Si vous n’avez pas demandé ce lien, vous pouvez ignorer cet e-mail : personne ne peut ouvrir vos réservations sans lui.',
+    'The Fichua team': 'L’équipe Fichua',
 }
 
 

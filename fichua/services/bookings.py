@@ -6,6 +6,7 @@ block inventory: no payment, no commission, no payout.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import secrets
 import uuid
@@ -176,6 +177,37 @@ def find_booking(conn: Connection, reference: str, email: str) -> dict | None:
     row = conn.one(BOOKING_DETAIL_SQL + " WHERE b.reference = :ref AND b.guest_email = :email",
                    {"ref": reference.strip().upper(), "email": email.strip().lower()})
     return _decorate(conn, row) if row else None
+
+
+TRIP_LINK_HOURS = 24
+
+
+def _token_hash(token: str) -> str:
+    return hashlib.sha256((token or "").encode()).hexdigest()
+
+
+def for_email(conn: Connection, email: str) -> list[dict]:
+    """Every booking made with this email (My Bookings), newest stay first; holds that ran out are left out."""
+    rows = conn.all(BOOKING_DETAIL_SQL + " WHERE b.guest_email = :email ORDER BY b.check_in DESC, b.created_at DESC",
+                    {"email": (email or "").strip().lower()})
+    return [b for b in (_decorate(conn, r) for r in rows) if not b["is_expired"]]
+
+
+def new_trip_link(conn: Connection, email: str) -> str:
+    """A token for a link to every booking made with this email, good for 24 hours. Only its hash is stored."""
+    token, now = secrets.token_urlsafe(24), utcnow()
+    conn.run("DELETE FROM trip_links WHERE expires_at < :now", {"now": now})
+    conn.run("INSERT INTO trip_links (token_hash, email, expires_at) VALUES (:h, :e, :x)",
+             {"h": _token_hash(token), "e": email.strip().lower(), "x": now + timedelta(hours=TRIP_LINK_HOURS)})
+    return token
+
+
+def trip_link_email(conn: Connection, token: str) -> str | None:
+    """The email a My Bookings link was sent to, while the link still works."""
+    if not token:
+        return None
+    return conn.scalar("SELECT email FROM trip_links WHERE token_hash = :h AND expires_at > :now",
+                       {"h": _token_hash(token), "now": utcnow()})
 
 
 def _decorate(conn: Connection, row: dict) -> dict:

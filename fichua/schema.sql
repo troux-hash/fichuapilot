@@ -233,6 +233,15 @@ CREATE TABLE IF NOT EXISTS hotel_checks (
 -- Since 5 Dec 2026 each check also says how it was done (method: in_person | remote) and what travellers may read as
 -- its evidence; `note` stays for the team. Both columns are added in db.COLUMN_MIGRATIONS.
 
+-- My Bookings by email link (step 2 of the December brief, part C, 5 Dec 2026): a link to every booking made with
+-- an email address, for 24 hours. Only a hash of the link's token is kept, and the address never goes in a URL.
+CREATE TABLE IF NOT EXISTS trip_links (
+    token_hash      TEXT PRIMARY KEY,                     -- sha256 of the token in the emailed link
+    email           TEXT NOT NULL,
+    expires_at      TIMESTAMP NOT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- The host's places nearby (step 2 of the December brief, 5 Dec 2026): up to three tips, in the host's own words.
 CREATE TABLE IF NOT EXISTS place_tips (
     hotel_id        TEXT NOT NULL REFERENCES hotels(id) ON DELETE CASCADE,

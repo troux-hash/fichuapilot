@@ -53,6 +53,8 @@ class Settings:
     whatsapp_api_version: str
     whatsapp_send_mode: str
     cron_secret: str
+    smtp_url: str
+    mail_from: str
 
 
 def _default_database_url(is_production: bool) -> str:
@@ -90,6 +92,10 @@ def load_settings() -> Settings:
         # only delivers within 24 h of the person's last message (useful for a first test).
         whatsapp_send_mode=os.getenv("WHATSAPP_SEND_MODE", "template").strip().lower(),
         cron_secret=os.getenv("CRON_SECRET", "").strip(),
+        # Email through any SMTP service (My Bookings by email link): smtps://user:password@host:465, or
+        # smtp://user:password@host:587 for STARTTLS. Without both, nothing is emailed and the form stays hidden.
+        smtp_url=os.getenv("SMTP_URL", "").strip(),
+        mail_from=os.getenv("MAIL_FROM", "").strip(),
     )
 
 

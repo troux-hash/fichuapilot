@@ -13,7 +13,7 @@ from . import catalog, currency, destinations
 LODGING_TYPES = {"Hotel": "Hotel", "Boutique": "Hotel", "Resort": "Resort"}  # everything else: LodgingBusiness
 PUBLIC_PAGES = ["/", "/stays", "/destinations", *(destinations.path(c) for c in destinations.COUNTRIES), "/help",
                 "/partners", "/terms", "/privacy", "/partners/terms"]
-PRIVATE_PATHS = ["/admin", "/partners/", "/book", "/pay/", "/bookings/", "/manage", "/api/"]
+PRIVATE_PATHS = ["/admin", "/partners/", "/book", "/pay/", "/bookings/", "/manage", "/my-bookings", "/api/"]
 
 
 def absolute(url: str | None, base: str) -> str | None:

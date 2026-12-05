@@ -1249,3 +1249,25 @@ html:lang(zh) .host-tile__welcome, html:lang(zh) .host-hero__welcome { font-styl
 .host-place__name { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-display); }
 .host-place__seal { margin-top: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-primary); }
 .host-page__more { margin-top: var(--space-7); font-weight: var(--weight-bold); }
+
+/* My Bookings by email link (step 2, part C): the form on Manage booking, then every booking made with the address */
+.manage-link { margin-top: var(--space-5); scroll-margin-top: calc(var(--header-h) + var(--space-4)); }
+.manage-link__title { margin: 0; font-size: var(--text-xl); }
+.trips { padding-block: var(--space-8) var(--space-9); }
+.trips__head { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
+.trips__head > * { margin: 0; }
+.trips__group + .trips__group { margin-top: var(--space-7); }
+.trips__group > h2 { margin: 0 0 var(--space-3); font-size: var(--text-xl); }
+.trips__list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.trip { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding: var(--space-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-ink);
+  text-decoration: none; transition: box-shadow var(--speed) var(--ease); }
+@media (min-width: 640px) { .trip { grid-template-columns: 112px minmax(0, 1fr) auto; } }
+.trip:hover { text-decoration: none; box-shadow: var(--shadow-glow); }
+.trip__img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); background: var(--color-surface-2); }
+.trip__body { display: grid; gap: var(--space-1); min-width: 0; }
+.trip__name { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--text-lg); line-height: 1.25; }
+.trip__when { font-size: var(--text-sm); color: var(--color-ink-soft); }
+.trip__status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.trip__go { color: var(--color-primary); font-weight: var(--weight-bold); }
+.trips__more { margin-top: var(--space-7); font-weight: var(--weight-bold); }

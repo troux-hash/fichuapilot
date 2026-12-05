@@ -12,5 +12,24 @@
       <input id="email" name="email" type="email" autocomplete="email" value="{{ form.get('email', '') }}" required></div>
     <button class="btn btn-primary btn-block" type="submit">{{ t("Find my booking") }}</button>
   </form>
+
+  {# My Bookings by email link (step 2 of the December brief, part C): no account, just the address the bookings were
+     made with. Shown once an email service is set up (SMTP_URL and MAIL_FROM); the answer never says who booked. #}
+  {% if can_email %}
+  <section class="card card-pad stack manage-link" id="link" aria-labelledby="link-title">
+    <h2 class="manage-link__title" id="link-title">{{ t("Lost your reference?") }}</h2>
+    {% if sent %}
+    <div class="alert alert-success" role="status">{{ t("If there are bookings made with {email}, a link to all of them is on its way. It works for 24 hours.", email=sent) }}</div>
+    {% else %}
+    <p class="muted">{{ t("We’ll email you a link to every booking made with your email address.") }}</p>
+    <form class="stack" method="post" action="/manage/link#link">
+      {% if link_error %}<div class="alert alert-error" role="alert">{{ t(link_error) }}</div>{% endif %}
+      <div class="field"><label for="link-email">{{ t("Email") }}</label>
+        <input id="link-email" name="email" type="email" autocomplete="email" value="{{ link_email or '' }}" required></div>
+      <button class="btn btn-secondary btn-block" type="submit">{{ t("Email me the link") }}</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
 </div>
 {% endblock %}
