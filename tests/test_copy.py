@@ -17,9 +17,10 @@ def test_the_menu_says_what_the_whatsapp_message_says():
     message = whatsapp_templates.TEMPLATES["fichua_booking_cancelled"]
     assert "Manage booking" in message["en"] and "Gérer ma réservation" in message["fr"]
     home = guest.get("/").text
-    assert ">Manage booking<" in home and "Kind of place" not in home and "Type of stay" in home
+    # Since 5 Dec 2026 the home search asks about the type of stay in a question; "Kind of place" is gone for good.
+    assert ">Manage booking<" in home and "Kind of place" not in home and "What kind of stay are you looking for?" in home
     home_fr = visiteur.get("/").text
-    assert ">Gérer ma réservation<" in home_fr and "Type de séjour" in home_fr
+    assert ">Gérer ma réservation<" in home_fr and "Quel type de séjour cherchez-vous" in home_fr
 
 
 def test_search_engines_read_what_travellers_type():

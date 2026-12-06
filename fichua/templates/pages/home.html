@@ -2,8 +2,8 @@
 {% import "components/ui.html" as ui with context %}
 {% import "components/icons.html" as i %}
 {# The home page in the December 2026 brief's order, search first (step 1 of the upgrade, 5 Dec 2026):
-     01 hero and search · 02 trust strip · 04 the five types of stay (until the brief's collections have real stays)
-     05 the three countries · 08 Our Story · 09 Why Fichua? · 10 footer.
+     01 hero and search, which opens with the five types of stay (they stand in for 04 until the brief's collections
+     have real stays) · 02 trust strip · 05 the three countries · 08 Our Story · 09 Why Fichua? · 10 footer.
    Waiting for real content, so not shown yet: 03 and 06 the hosts (portraits and stories with consent), 07 True
    Connections (stories with consent). Counts come from live places that are not demo places, or don't show.
    The founder's lines stay word for word (docs/VOICE.md). Brief 3 v3: no ranking by price, fees or reply speed. #}
@@ -23,21 +23,30 @@
 </section>
 
 <div class="container container--wide">
-  {# The search leads with the type of stay, then the dates (the owner's call, 5 Dec 2026): five photo tiles, one or two
-     of them, or none for every place; then when, how many, and where. app.js keeps two ticked at most. #}
+  {# The search leads with the kind of stay, then the dates (the owner's calls, 5 Dec 2026): the question, then the five
+     types with a large photo and their short line each (one or two of them, or none for every place); then when, how
+     many, and where. The types appear only here: the separate section further down went the same evening. app.js keeps
+     two ticked at most. #}
   <form class="find" id="find" action="/stays" method="get" role="search" aria-label="{{ t('Find your stay') }}" data-find data-kind-form>
-    <div class="find__types" role="group" aria-labelledby="find-types" aria-describedby="find-types-hint">
-      <p class="find__types-head"><span class="find__label" id="find-types">{{ t("Type of stay") }}</span>
-        <span class="find__hint" id="find-types-hint">{{ t("Pick one or two") }}</span></p>
+    <div class="find__types" id="types" role="group" aria-labelledby="types-title" aria-describedby="types-hint">
+      <div class="find__types-head">
+        <h2 class="find__question" id="types-title">{{ t("What kind of stay are you looking for?") }}</h2>
+        <p class="find__hint" id="types-hint">{{ t("Pick one or two") }}</p>
+      </div>
       <div class="type-picks">
         {% for k in KINDS %}
         <label class="type-pick type-pick--{{ k.id }}">
           <input type="checkbox" name="kind" value="{{ k.id }}"{% if k.id in picked %} checked{% endif %} data-kind>
-          <span class="type-pick__media" aria-hidden="true">{% if kind_photos.get(k.id) %}{{ ui.photo(kind_photos[k.id], '', sizes='(min-width: 1080px) 240px, 140px') }}{% endif %}<span class="type-pick__tick">{{ i.icon('check', 14) }}</span></span>
-          <span class="type-pick__name">{{ pick(k.name) }}</span>
+          <span class="type-pick__media" aria-hidden="true">{% if kind_photos.get(k.id) %}{{ ui.photo(kind_photos[k.id], '', sizes='(min-width: 1080px) 260px, 240px') }}{% endif %}<span class="type-pick__tick">{{ i.icon('check', 16) }}</span></span>
+          <span class="type-pick__text">
+            <span class="type-pick__name">{{ pick(k.name) }}</span>
+            <span class="type-pick__line">{{ pick(k.short) }}</span>
+            {% if kind_counts[k.id] %}<span class="type-pick__count">{{ tn(kind_counts[k.id], "1 place", "{n} places") }}</span>{% endif %}
+          </span>
         </label>
         {% endfor %}
       </div>
+      {% if fichua_wa %}<a class="find__ask" href="{{ fichua_wa }}" target="_blank" rel="noopener">{{ i.icon('chat', 18) }}<span>{{ t("Not sure? Ask us on WhatsApp") }}</span></a>{% endif %}
     </div>
     <div class="find__bar">
       <div class="find__field find__field--date">
@@ -66,6 +75,9 @@
       <button class="btn btn-book find__submit" type="submit">{{ i.icon('search', 18) }}<span>{{ t("Find your stay") }}</span></button>
     </div>
     <p class="find__hint">{{ t("Dates are optional. Without them, you’ll see starting prices.") }}</p>
+    {% if photo_credits %}
+    <p class="photo-credits">{{ t("Photos:") }} {% for c in photo_credits %}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.by }}</a> ({{ c.source }}{% if c.license %}, {{ t(c.license) }}{% endif %}){{ ", " if not loop.last }}{% endfor %}</p>
+    {% endif %}
   </form>
 </div>
 
@@ -81,37 +93,6 @@
       <span class="promise-strip__text"><strong>{{ title }}</strong><span>{{ line }}</span></span></li>
     {% endfor %}
   </ul>
-</section>
-
-{# 04 · The five types of stay, each opening its places (the brief's collections take this row once they hold real stays). #}
-<section class="home-section" id="types" aria-labelledby="types-title">
-  <div class="container container--wide">
-    <header class="home-section__head">
-      <h2 id="types-title">{{ t("What kind of stay are you looking for?") }}</h2>
-      <p>{{ t("Five types of stay, each with its own reason to go.") }}</p>
-    </header>
-    <div class="type-grid">
-      {% for k in KINDS %}
-      <a class="type-card type-card--{{ k.id }}" href="/stays?{{ qs({'kind': k.id}) }}">
-        <span class="type-card__media" aria-hidden="true">{% if kind_photos.get(k.id) %}{{ ui.photo(kind_photos[k.id], '', sizes='(min-width: 1080px) 400px, (min-width: 720px) 30vw, 46vw') }}{% endif %}</span>
-        <span class="type-card__text">
-          <span class="type-card__name">{{ pick(k.name) }}</span>
-          <span class="type-card__line">{{ pick(k.short) }}</span>
-          {% if kind_counts[k.id] %}<span class="type-card__count">{{ tn(kind_counts[k.id], "Explore 1 place", "Explore {n} places") }}</span>{% endif %}
-        </span>
-      </a>
-      {% endfor %}
-      {% if fichua_wa %}
-      <a class="type-card type-card--help" href="{{ fichua_wa }}" target="_blank" rel="noopener">
-        <span class="type-card__media" aria-hidden="true">{{ i.icon('chat', 30) }}</span>
-        <span class="type-card__text"><span class="type-card__name">{{ t("Not sure? Ask us on WhatsApp") }}</span></span>
-      </a>
-      {% endif %}
-    </div>
-    {% if photo_credits %}
-    <p class="photo-credits">{{ t("Photos:") }} {% for c in photo_credits %}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.by }}</a> ({{ c.source }}{% if c.license %}, {{ t(c.license) }}{% endif %}){{ ", " if not loop.last }}{% endfor %}</p>
-    {% endif %}
-  </div>
 </section>
 
 {# 05 · Three countries, with the brief's line for each. #}

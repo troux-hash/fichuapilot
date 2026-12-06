@@ -119,9 +119,13 @@ def test_destinations_are_offered_by_country_never_by_city():
 
 
 def test_the_search_leads_with_the_type_of_stay_then_the_dates():
-    """The owner's call (5 Dec 2026): the five types of stay come first, as photo tiles, then the dates, the guests and
-    where. The phone's search page and the results header read in the same order."""
-    form = guest.get("/", params={"kind": "water"}).text.split('id="find"', 1)[1].split("</form>", 1)[0]
+    """The owner's calls (5 Dec 2026): the search opens with the question and the five types of stay, each with a large
+    photo and its short line, then the dates, the guests and where. The types appear nowhere else on the page. The
+    phone's search page and the results header read in the same order."""
+    home = guest.get("/", params={"kind": "water"}).text
+    form = home.split('id="find"', 1)[1].split("</form>", 1)[0]
+    assert form.index("What kind of stay are you looking for?") < form.index('name="kind"')
+    assert form.count('class="type-pick__line"') == 5 and home.split("</form>", 1)[1].count("type-pick") == 0
     assert len(re.findall(r'name="kind" value="[^"]+"', form)) == 5 and re.search(r'value="water"\s+checked', form)
     assert form.count('class="type-pick__media"') == 5 and "<details" not in form
     spots = [form.index(m) for m in ('name="kind"', 'id="find-in"', 'id="find-out"', 'name="guests"',

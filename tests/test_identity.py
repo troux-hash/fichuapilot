@@ -92,14 +92,14 @@ def test_icons_and_the_link_preview_picture():
 
 def test_counts_leave_out_demo_places():
     guest = _client()
-    assert 'class="type-card__count"' in guest.get("/").text  # the test data has real places
+    assert 'class="type-pick__count"' in guest.get("/").text  # the test data has real places
     with db.connect() as conn:
         live = conn.all("SELECT id, is_demo FROM hotels WHERE is_active = TRUE AND status = 'live'")
         conn.run("UPDATE hotels SET is_demo = TRUE WHERE is_active = TRUE AND status = 'live'")
     try:
         home = guest.get("/").text
         # Every place a demo, as in production today: no number at all, and each country still opens its places.
-        assert 'class="type-card__count"' not in home and "Explore 1 place" not in home
+        assert 'class="type-pick__count"' not in home and "Explore 1 place" not in home
         assert home.count("See the places") == 3
     finally:
         with db.connect() as conn:

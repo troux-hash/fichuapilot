@@ -65,14 +65,15 @@ def test_header_menu_keeps_list_your_place_in_reach():
 def test_home_shows_five_kinds_and_a_way_to_ask():
     home = guest.get("/").text
     assert home.count('name="kind"') == 5  # the five kinds, optional filters in the search (5 Dec 2026)
-    # Top to bottom, in the December brief's order: the search first, the question and the five kinds with a short
-    # line each, the story with the founder's mission, then the promises under "We take care of the rest", in English
-    # and French.
+    # Top to bottom, in the December brief's order: the search, which opens with the question and the five kinds with a
+    # short line each (the only place they appear since 5 Dec 2026), the story with the founder's mission, then the
+    # promises under "We take care of the rest", in English and French.
     main = home.split("<main", 1)[1]  # the head repeats some lines for link previews
-    order = [main.index(text) for text in ('id="find"', "What kind of stay are you looking for?", 'class="type-card__line"',
+    order = [main.index(text) for text in ('id="find"', "What kind of stay are you looking for?", 'class="type-pick__line"',
                                            "Good should travel.", "Fichua is Swahili for", "We take care of the rest.")]
     assert order == sorted(order)
-    assert home.count('class="type-card__line"') == 5 and "Small, calm hotels in the city" in home
+    assert home.count('class="type-pick__line"') == 5 and main.count("Small, calm hotels in the city") == 1
+    assert main.count("What kind of stay are you looking for?") == 1 and 'class="type-card' not in main
     assert home.count('class="promise-list__item"') == 5
     for promise in ("Book in minutes", "Confirmed instantly", "Ask before you book", "Secure payment", "Nothing hidden"):
         assert promise in home, promise
@@ -249,8 +250,8 @@ def test_demo_places_never_take_real_money(monkeypatch):
 def test_each_kind_has_a_picture_and_a_checked_place_replaces_it():
     from fichua.services import catalog, kinds
     home = guest.get("/").text
-    tiles = home.split('<div class="type-grid">', 1)[1].split("</section>", 1)[0]
-    cards = tiles.split('class="type-card type-card--')[1:6]
+    tiles = home.split('<div class="type-picks">', 1)[1].split("</form>", 1)[0]  # the tiles, then the credits
+    cards = tiles.split('class="type-pick type-pick--')[1:6]
     assert len(cards) == 5 and all("<img " in card for card in cards)  # a picture on every kind, never a blank
     for k in kinds.KINDS:
         assert k["photo"].split("?")[0] in tiles, k["id"]  # no place in the test data has five dated checks
@@ -264,7 +265,7 @@ def test_each_kind_has_a_picture_and_a_checked_place_replaces_it():
                      {"h": hotel["id"], "c": check, "d": date.today() - timedelta(days=1)})
     try:
         home = guest.get("/").text
-        tiles = home.split('<div class="type-grid">', 1)[1].split("</section>", 1)[0]
+        tiles = home.split('<div class="type-picks">', 1)[1].split("</form>", 1)[0]
         water = kinds.kind("water")
         assert water["photo"].split("?")[0] not in tiles and hotel["images"][0].split("?")[0] in tiles
         assert "Serrah Galos" not in tiles and "Eddi Aguirre" in tiles
