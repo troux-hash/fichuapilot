@@ -159,6 +159,23 @@
     if (btn) setTimeout(() => { btn.disabled = true; btn.textContent = btn.dataset.busy || "Opening secure payment…"; }, 0);
   }));
 
+  // Checkout: card or mobile money. The button names the amount in the currency that will be paid, and the note under
+  // it says how (the page renders the choice that was ticked, so this only follows a change).
+  $$("[data-pay-methods]").forEach((group) => {
+    const form = group.closest("form"), btn = form && $("[data-submit]", form);
+    group.addEventListener("change", (e) => {
+      const method = e.target.name === "pay_method" ? e.target.value : "";
+      if (!method) return;
+      const label = btn && btn.getAttribute("data-label-" + method);
+      if (label && !btn.disabled) btn.textContent = label;
+      $$("[data-pay-note]", form).forEach((note) => { note.hidden = note.dataset.payNote !== method; });
+    });
+  });
+
+  // A page waiting on a mobile money payment asks the server again every few seconds (data-refresh, in seconds).
+  const waiting = $("[data-refresh]");
+  if (waiting) setTimeout(() => window.location.reload(), (parseFloat(waiting.dataset.refresh) || 6) * 1000);
+
   // Filter dropdowns (admin finance) apply as soon as they change.
   $$("select[data-autosubmit]").forEach((s) => s.addEventListener("change", () => s.form.requestSubmit()));
 

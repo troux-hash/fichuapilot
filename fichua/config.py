@@ -48,6 +48,8 @@ class Settings:
     public_url: str
     stripe_secret_key: str
     stripe_webhook_secret: str
+    pawapay_api_token: str
+    pawapay_environment: str
     whatsapp_token: str
     whatsapp_phone_id: str
     whatsapp_api_version: str
@@ -84,6 +86,10 @@ def load_settings() -> Settings:
         # Payments: without a Stripe key the site uses Fichua's built-in test checkout.
         stripe_secret_key=os.getenv("STRIPE_SECRET_KEY", "").strip(),
         stripe_webhook_secret=os.getenv("STRIPE_WEBHOOK_SECRET", "").strip(),
+        # Mobile money through PawaPay. Without a token, mobile money shows as "coming soon". PawaPay's sandbox
+        # unless PAWAPAY_ENVIRONMENT=live, which moves real money (only after Gate 0, docs/DEPLOYMENT.md).
+        pawapay_api_token=os.getenv("PAWAPAY_API_TOKEN", "").strip(),
+        pawapay_environment="live" if os.getenv("PAWAPAY_ENVIRONMENT", "").strip().lower() == "live" else "sandbox",
         # WhatsApp Cloud API (Meta). Without these, messages are logged in admin, not sent.
         whatsapp_token=os.getenv("WHATSAPP_TOKEN", "").strip(),
         whatsapp_phone_id=os.getenv("WHATSAPP_PHONE_NUMBER_ID", "").strip(),

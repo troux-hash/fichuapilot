@@ -65,28 +65,39 @@
         </details>
       </div>
 
-      {# Mobile money and Visa (decision of 25 Nov 2026): Visa works today; mobile money waits for a provider and says so. #}
-      <fieldset class="pay-methods">
+      {# Visa and mobile money. Mobile money showed as "coming soon" (25 Nov 2026) until PawaPay (8 Dec 2026): where it
+         works, the exact amount in the place's currency, paid on PawaPay's page; elsewhere it still says "coming soon". #}
+      {% set by_mobile = mobile and form.get('pay_method') == 'mobile_money' %}
+      {% set mobile_text = local_money(mobile.amount, mobile.currency) if mobile else '' %}
+      <fieldset class="pay-methods" data-pay-methods>
         <legend class="label-caps">{{ t("Payment method") }}</legend>
-        <label class="option pay-method"><input type="radio" name="pay_method" value="card" checked>
+        <label class="option pay-method"><input type="radio" name="pay_method" value="card"{% if not by_mobile %} checked{% endif %}>
           <span class="option__stack"><span>{{ t("Visa card") }}</span><span class="muted small">{{ t("Secure checkout, charged in US dollars") }}</span></span></label>
+        {% if mobile %}
+        <label class="option pay-method"><input type="radio" name="pay_method" value="mobile_money"{% if by_mobile %} checked{% endif %}>
+          <span class="option__stack"><span>{{ t("Mobile money") }}</span><span class="muted small">{{ join_words(mobile.networks) }} · {{ t("{amount} from your phone", amount=mobile_text) }}</span></span></label>
+        {% else %}
         <div class="option pay-method is-soon" aria-disabled="true">
           <span class="option__stack"><span>{{ t("Mobile money") }}</span><span class="muted small">{{ t("From your phone, in your own currency") }}</span></span>
           <span class="badge badge--muted">{{ t("Coming soon") }}</span></div>
+        {% endif %}
       </fieldset>
 
       <div class="pay-box">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-        <div><strong>{{ t("Your payment goes through Fichua’s secure checkout.") }}</strong> {{ t("Pay in full now by card, with nothing to pay on arrival. You get your Fichua reference straight away.") }}
+        <div><strong>{{ t("Your payment goes through Fichua’s secure checkout.") }}</strong> {% if mobile %}{{ t("Pay in full now, by card or mobile money, with nothing to pay on arrival. You get your Fichua reference straight away.") }}{% else %}{{ t("Pay in full now by card, with nothing to pay on arrival. You get your Fichua reference straight away.") }}{% endif %}
           {% if free_until %}{{ t("Free cancellation until {date}: cancel by then from your booking page and you’re refunded in full.", date=fdate(free_until)) }}
           {% elif room.free_cancellation %}{{ t("Check-in is too close for free cancellation, so this booking can’t be refunded.") }}
           {% else %}{{ t("This rate is non-refundable.") }}{% endif %}</div>
       </div>
 
-      <button class="btn btn-book btn-lg btn-block" type="submit" {% if not offer %}disabled{% endif %} data-submit data-busy="{{ t('Opening secure payment…') }}">
-        {% if offer %}{{ t("Pay {amount} and confirm", amount=price(offer.total_price)) }}{% else %}{{ t("Not available") }}{% endif %}
+      {% set card_label = t("Pay {amount} and confirm", amount=price(offer.total_price)) if offer else '' %}
+      {% set mobile_label = t("Pay {amount} and confirm", amount=mobile_text) if mobile else '' %}
+      <button class="btn btn-book btn-lg btn-block" type="submit" {% if not offer %}disabled{% endif %} data-submit data-busy="{{ t('Opening secure payment…') }}"{% if mobile %} data-label-card="{{ card_label }}" data-label-mobile_money="{{ mobile_label }}"{% endif %}>
+        {% if offer %}{{ mobile_label if by_mobile else card_label }}{% else %}{{ t("Not available") }}{% endif %}
       </button>
-      {% if offer %}{% set loc = local_price(offer.total_price, hotel.country) %}{% if loc %}<p class="muted small" style="text-align:center;margin:0">{{ t("{amount} at today’s rate. Your card is charged in US dollars.", amount=loc) }}</p>{% endif %}{% endif %}
+      {% if offer %}{% set loc = local_price(offer.total_price, hotel.country) %}{% if loc %}<p class="muted small" style="text-align:center;margin:0" data-pay-note="card"{% if by_mobile %} hidden{% endif %}>{{ t("{amount} at today’s rate. Your card is charged in US dollars.", amount=loc) }}</p>{% endif %}
+      {% if mobile %}<p class="muted small" style="text-align:center;margin:0" data-pay-note="mobile_money"{% if not by_mobile %} hidden{% endif %}>{{ t("You approve {amount} on your phone, on PawaPay’s secure page.", amount=mobile_text) }}</p>{% endif %}{% endif %}
       {# One sentence per language with the links inside, so each language keeps its own word order. #}
       {% set terms_link %}<a href="/terms" target="_blank" rel="noopener">{{ t("terms of service") }}</a>{% endset %}
       {% set privacy_link %}<a href="/privacy" target="_blank" rel="noopener">{{ t("privacy policy") }}</a>{% endset %}

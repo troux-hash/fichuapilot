@@ -10,12 +10,26 @@
 <div class="container narrow" style="padding-bottom:var(--space-8)">
   <div style="margin-top:var(--space-4)">{{ ui.pilot_banner() }}</div>
   {% if booking.awaiting_payment %}
-  <div class="confirm-hero">
+  {# Mobile money (PawaPay): while its page is open this page asks PawaPay again every few seconds (app.js reloads it);
+     if the payment failed, the traveller can try again while the room is held. #}
+  <div class="confirm-hero"{% if mobile and mobile.open %} data-refresh="6"{% endif %}>
     <div class="confirm-check is-pending" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
     <h1>{{ t("Waiting for your payment") }}</h1>
+    {% if mobile and mobile.open %}
+    <p class="muted">{{ t("Approve {amount} on your phone to confirm your room. This page updates by itself.", amount=local_money(mobile.amount, mobile.currency)) }}</p>
+    {% if mobile.url %}<a class="btn btn-secondary" href="{{ mobile.url }}">{{ t("Back to the payment page") }}</a>{% endif %}
+    {% elif mobile and mobile.ended %}
+    <p class="muted">{% if mobile.reason %}{{ t(mobile.reason) }} {% endif %}{{ t("Your mobile money payment didn’t go through, and nothing was taken. We’re still holding your room for a few minutes.") }}</p>
+    <form method="post" action="/pay/mobile/{{ booking.reference }}" data-checkout><input type="hidden" name="t" value="{{ token }}">
+      <button class="btn btn-book btn-lg" type="submit" data-submit data-busy="{{ t('Opening secure payment…') }}">{{ t("Try again with mobile money") }}</button></form>
+    {% if pay_url %}<a class="btn btn-secondary" href="{{ pay_url }}">{{ t("Pay {amount} by card", amount=price(booking.total_price)) }}</a>{% endif %}
+    {% elif mobile and mobile.status == 'check' %}
+    <p class="muted">{{ t("We’re checking your mobile money payment with PawaPay. We’ll confirm your booking as soon as it’s done.") }}</p>
+    {% else %}
     <p class="muted">{{ t("We’re holding your room for a few minutes. Pay now to confirm it.") }}</p>
     {% if pay_url %}<a class="btn btn-book btn-lg" href="{{ pay_url }}">{{ t("Pay {amount}", amount=price(booking.total_price)) }}</a>
     {% else %}<p class="muted small">{{ t("Just paid? This page updates in a moment.") }} <a href="">{{ t("Refresh") }}</a></p>{% endif %}
+    {% endif %}
   </div>
   {% elif booking.is_expired %}
   <div class="confirm-hero">
@@ -56,7 +70,7 @@
         <div><dt>{{ t("Check-in") }}</dt><dd>{{ fdate(booking.check_in) }}</dd><span class="muted small">{{ t("from {time}", time=booking.check_in_time or '14:00') }}</span></div>
         <div><dt>{{ t("Check-out") }}</dt><dd>{{ fdate(booking.check_out) }}</dd><span class="muted small">{{ t("until {time}", time=booking.check_out_time or '11:00') }}</span></div>
         <div><dt>{{ t("Guests") }}</dt><dd>{{ booking.guests }}</dd><span class="muted small">{% if (booking.rooms or 1) > 1 %}{{ tn(booking.rooms, "1 room", "{n} rooms") }} · {% endif %}{{ tn(booking.nights, "1 night", "{n} nights") }}</span></div>
-        <div><dt>{{ t("Paid") if booking.payment_status == 'paid' else t("Total") }}</dt><dd>{{ price(booking.total_price) }}</dd>{% set loc = local_price(booking.total_price, booking.country) %}<span class="muted small">{{ loc or t("card payment") }}</span></div>
+        <div><dt>{{ t("Paid") if booking.payment_status == 'paid' else t("Total") }}</dt><dd>{{ price(booking.total_price) }}</dd>{% set loc = local_price(booking.total_price, booking.country) %}<span class="muted small">{% if booking.paid_local %}{{ t("{amount} by mobile money", amount=local_money(booking.paid_local_amount, booking.paid_local_currency)) }}{% else %}{{ loc or t("card payment") }}{% endif %}</span></div>
       </dl>
       <p class="small"><strong>{{ t("Lead guest:") }}</strong> {{ booking.guest_name }} · {{ booking.guest_email }}{% if booking.guest_phone %} · {{ booking.guest_phone }}{% endif %}</p>
       {% if booking.special_requests %}<p class="small"><strong>{{ t("Requests:") }}</strong> {{ booking.special_requests }}</p>{% endif %}

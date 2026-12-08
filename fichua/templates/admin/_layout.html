@@ -21,6 +21,7 @@
   <div style="display:grid;gap:6px">
     {% if me %}<span>Signed in: <strong style="color:#fff">{{ me.name }}</strong></span>{% endif %}
     <span>Payments: <strong style="color:#fff">{{ 'Stripe' if payments_mode == 'stripe' else 'Test checkout' }}</strong></span>
+    <span>Mobile money: <strong style="color:#fff">{{ {'live': 'PawaPay', 'sandbox': 'PawaPay sandbox'}.get(mobile_mode, 'Not connected') }}</strong></span>
     <span>WhatsApp: <strong style="color:#fff">{{ 'Connected' if whatsapp_ready else 'Not connected' }}</strong></span>
   </div>
   <form method="post" action="/admin/logout"><button class="btn btn-secondary btn-sm btn-block" type="submit">Log out</button></form>

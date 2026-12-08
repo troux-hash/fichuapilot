@@ -1,5 +1,6 @@
 """Card payments. Stripe Checkout when STRIPE_SECRET_KEY is set; otherwise Fichua's own
 test checkout, so the whole booking → payment → payout → WhatsApp chain works without keys.
+Mobile money (PawaPay) sits beside cards since 8 Dec 2026: services/mobile_money.py.
 
 Stripe is called over its plain HTTPS API with the standard library (no SDK dependency).
 """
@@ -15,6 +16,7 @@ import urllib.parse
 import urllib.request
 
 from ..config import settings
+from . import pawapay
 
 STRIPE_API = "https://api.stripe.com/v1"
 
@@ -27,9 +29,19 @@ def provider() -> str:
     return "stripe" if settings.stripe_secret_key else "test"
 
 
-def is_live() -> bool:
-    """Real money moves: a live Stripe key. Until then every booking is a test (the pilot notice, F03)."""
+def card_is_live() -> bool:
     return settings.stripe_secret_key.startswith(("sk_live_", "rk_live_"))
+
+
+def is_live() -> bool:
+    """Every way to pay takes real money: a live Stripe key, and PawaPay's live environment if mobile money is on.
+    Until then pages say bookings are tests (the pilot notice, F03), and payouts stay tests too."""
+    return card_is_live() and (not pawapay.configured() or pawapay.is_live())
+
+
+def any_live() -> bool:
+    """Some way to pay takes real money (then a demo place can't be booked at all)."""
+    return card_is_live() or pawapay.is_live()
 
 
 def is_stripe_test_mode() -> bool:

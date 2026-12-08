@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from urllib.parse import quote, urlencode
 
 from ..db import Connection, utcnow
-from . import app_settings, catalog, currency, notify, payments, payouts, policies
+from . import app_settings, catalog, currency, mobile_money, notify, payments, payouts, policies
 from .dates import Stay
 
 _REF_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O/1/I/L confusion
@@ -71,7 +71,7 @@ def create_booking(conn: Connection, stay: Stay, room_type_id: str, *, guest_nam
     if not room:
         raise BookingError("That room type no longer exists.")
     # A demo place explains Fichua; it never takes real money (design review F01). Test bookings stay possible.
-    if source != "offline" and payments.is_live() and conn.scalar(
+    if source != "offline" and payments.any_live() and conn.scalar(
             "SELECT is_demo FROM hotels WHERE id = :h", {"h": room["hotel_id"]}):
         raise BookingError("This is a demo place, shown to explain Fichua. It can’t be booked.")
     live = catalog.availability(conn, stay, room_type_id=room_type_id, include_inactive=(source == "offline"))
@@ -128,8 +128,10 @@ def _load(conn: Connection, booking_id: str, lock: bool = False) -> dict | None:
     return conn.one("SELECT * FROM bookings WHERE id = :id" + (conn.lock_clause() if lock else ""), {"id": booking_id})
 
 
-def confirm_payment(conn: Connection, booking_id: str, *, provider: str, provider_ref: str) -> dict | None:
-    """Idempotent: safe to call from the success page and the Stripe webhook."""
+def confirm_payment(conn: Connection, booking_id: str, *, provider: str, provider_ref: str,
+                    local_amount: float | None = None, local_currency: str | None = None) -> dict | None:
+    """Idempotent: safe to call from the success page, the Stripe webhook and PawaPay's callback. A mobile money
+    payment also records what the traveller paid in the place's currency (`local_amount`, `local_currency`)."""
     b = _load(conn, booking_id, lock=True)
     if not b or b["payment_status"] == "paid":
         return b
@@ -143,15 +145,22 @@ def confirm_payment(conn: Connection, booking_id: str, *, provider: str, provide
              "hold_expires_at = NULL, commission_pct = :pct, commission_amount = :c, payout_amount = :p "
              "WHERE id = :id", {"t": utcnow(), "pct": pct, "c": commission, "p": round(total - commission, 2),
                                 "id": booking_id})
-    conn.run("INSERT INTO payments (id, booking_id, provider, provider_ref, amount, currency, status) "
-             "VALUES (:id, :b, :prov, :ref, :a, 'USD', 'paid')",
-             {"id": str(uuid.uuid4()), "b": booking_id, "prov": provider, "ref": provider_ref, "a": total})
+    conn.run("INSERT INTO payments (id, booking_id, provider, provider_ref, amount, currency, status, local_amount, "
+             "local_currency) VALUES (:id, :b, :prov, :ref, :a, 'USD', 'paid', :la, :lc)",
+             {"id": str(uuid.uuid4()), "b": booking_id, "prov": provider, "ref": provider_ref, "a": total,
+              "la": local_amount, "lc": local_currency})
     b = _load(conn, booking_id)
     payout_id = payouts.schedule(conn, b)
     if app_settings.get(conn, "payout_timing") == "immediate":
         payouts.release(conn, payout_id)
-    notify.booking_paid(conn, b, hotel, room["name"] if room else "Room")
+    notify.booking_paid(conn, b, hotel, room["name"] if room else "Room",
+                        paid_local=_figure(local_amount, local_currency) if local_amount else None)
     return b
+
+
+def _figure(amount, code: str | None) -> str:
+    """'116,000 RWF' / '45 200 FCFA': what was paid by mobile money."""
+    return currency.local_figure(int(float(amount)), "FCFA" if code == "XOF" else (code or ""))
 
 
 BOOKING_DETAIL_SQL = """
@@ -221,6 +230,14 @@ def _decorate(conn: Connection, row: dict) -> dict:
     row["free_until"] = policies.free_until(row.get("cancellation_policy"), row["free_cancellation"], row["check_in"])
     row["can_cancel"] = (row["status"] == "confirmed" and row["free_until"] is not None
                          and date.today() <= row["free_until"])
+    # How it was paid: mobile money also shows the exact amount in the place's currency.
+    pay = conn.one("SELECT provider, local_amount, local_currency FROM payments WHERE booking_id = :b "
+                   "ORDER BY created_at DESC LIMIT 1", {"b": row["id"]}) if row["payment_status"] in ("paid", "refunded") else None
+    row["paid_by"] = pay["provider"] if pay else None
+    row["paid_local"] = _figure(pay["local_amount"], pay["local_currency"]) if pay and pay["local_amount"] else None
+    # The same, for pages to write in their own number style (web.local_money).
+    row["paid_local_amount"] = float(pay["local_amount"]) if pay and pay["local_amount"] else None
+    row["paid_local_currency"] = pay["local_currency"] if pay else None
     row["full_address"] = catalog.full_address(row)
     row["map_url"] = catalog.map_links(row)["map_url"]
     row.update(contact_links(row))
@@ -246,10 +263,13 @@ def cancel_booking(conn: Connection, reference: str, token: str) -> dict:
     if not booking["can_cancel"]:
         raise BookingError("This booking can no longer be cancelled online. Please contact the hotel.")
     refunded = False
+    payment = None
     if booking["payment_status"] == "paid":
         payment = conn.one("SELECT * FROM payments WHERE booking_id = :b AND status = 'paid'", {"b": booking["id"]})
         if payment and payment["provider"] == "stripe":
             payments.refund(payment["provider_ref"])
+        elif payment and payment["provider"] == "pawapay":  # back to the wallet that paid, in its currency
+            mobile_money.refund(conn, payment, booking["reference"])
         if payment:
             conn.run("UPDATE payments SET status = 'refunded' WHERE id = :id", {"id": payment["id"]})
         refunded = True
@@ -257,7 +277,9 @@ def cancel_booking(conn: Connection, reference: str, token: str) -> dict:
              {"ps": "refunded" if refunded else booking["payment_status"], "id": booking["id"]})
     payouts.on_cancel(conn, booking["id"])
     hotel = conn.one("SELECT * FROM hotels WHERE id = :id", {"id": booking["hotel_id"]})
-    notify.booking_cancelled(conn, booking, hotel, refunded)
+    mobile = payment and payment["provider"] == "pawapay" and payment.get("local_amount")
+    notify.booking_cancelled(conn, booking, hotel, refunded,
+                             to_wallet=_figure(payment["local_amount"], payment["local_currency"]) if mobile else None)
     booking.update(status="cancelled", can_cancel=False, payment_status="refunded" if refunded else booking["payment_status"])
     return booking
 

@@ -11,8 +11,8 @@ from fastapi.responses import RedirectResponse, Response
 from .. import auth
 from ..config import settings
 from ..db import db, utcnow
-from ..services import (admins, app_settings, catalog, currency, finance, importer, kinds, notify, partners, payments,
-                        payouts, ratelimit, totp)
+from ..services import (admins, app_settings, catalog, currency, finance, importer, kinds, mobile_money, notify,
+                        partners, pawapay, payments, payouts, ratelimit, totp)
 from ..web import base_url, forget_rates, render
 
 router = APIRouter(prefix="/admin")
@@ -35,7 +35,7 @@ def _pending_count(conn) -> int:
 
 def _page(request: Request, conn, template: str, active: str, status_code: int = 200, **ctx):
     return render(request, template, status_code=status_code, active=active, pending=_pending_count(conn),
-                  payments_mode=payments.provider(), whatsapp_ready=notify.whatsapp_ready(),
+                  payments_mode=payments.provider(), mobile_mode=pawapay.mode(), whatsapp_ready=notify.whatsapp_ready(),
                   me=_me(conn, request), **ctx)
 
 
@@ -168,7 +168,8 @@ def _review_context(conn, hotel_id: str) -> dict | None:
     return {"hotel": hotel, "host": host, "rooms": partners.hotel_room_list(conn, hotel_id),
             "verification": verification, "today": date.today().isoformat(),
             "checks": partners.review_checks(conn, hotel), "status": partners.onboarding_status(conn, hotel),
-            "default_commission": app_settings.get(conn, "commission_pct"), "policies": partners.POLICIES}
+            "default_commission": app_settings.get(conn, "commission_pct"), "policies": partners.POLICIES,
+            "payout_market": pawapay.market(hotel.get("country")), "network_name": pawapay.network_name}
 
 
 @router.get("/approvals/{hotel_id}")
@@ -225,6 +226,43 @@ def _whatsapp_ready(conn, hotel: dict) -> bool:
         return False
     return bool(conn.scalar("SELECT COUNT(*) FROM hotel_checks WHERE hotel_id = :h AND check_id = 'whatsapp'",
                             {"h": hotel["id"]}))
+
+
+def _payout_details(country: str | None, network: str, phone: str) -> tuple[dict | None, str | None]:
+    """The mobile money account a place's payouts go to: a network of its country and a number with its code."""
+    if not network.strip() and not phone.strip():
+        return {"network": None, "phone": None}, None
+    m, info = pawapay.market(country), currency.country_info(country)
+    if not m or not info:
+        return None, "Mobile money payouts work in Rwanda, Benin and Côte d'Ivoire only."
+    if network not in m["networks"]:
+        return None, "Choose the mobile money network."
+    digits = currency.international_phone(phone, country)
+    if not digits.startswith(info["dial"]) or not 11 <= len(digits) <= 13:
+        return None, f"Enter the mobile money number with its country code, e.g. +{info['dial']} …"
+    return {"network": network, "phone": digits}, None
+
+
+@router.post("/approvals/{hotel_id}/payout")
+def approval_payout(request: Request, hotel_id: str, payout_network: str = Form(""), payout_phone: str = Form(""),
+                    payout_name: str = Form("")):
+    """Where this place's payouts go by mobile money. The team records it after checking it with the owner: partners
+    can't change it themselves, so a stolen partner login can't redirect anyone's money."""
+    if (r := _guard(request)):
+        return r
+    back = f"/admin/approvals/{hotel_id}"
+    with db.connect() as conn:
+        hotel = conn.one("SELECT id, country FROM hotels WHERE id = :id", {"id": hotel_id})
+        if not hotel:
+            return RedirectResponse("/admin/approvals", status_code=303)
+        details, error = _payout_details(hotel["country"], payout_network.strip(), payout_phone)
+        if error:
+            return RedirectResponse(f"{back}?{urlencode({'decided': 'payout-error', 'why': error})}#payouts",
+                                    status_code=303)
+        conn.run("UPDATE hotels SET payout_network = :n, payout_phone = :p, payout_name = :name WHERE id = :id",
+                 {"n": details["network"], "p": details["phone"], "id": hotel_id,
+                  "name": (payout_name.strip()[:80] or None) if details["phone"] else None})
+    return RedirectResponse(f"{back}?decided=payout#payouts", status_code=303)
 
 
 DECISIONS = ("approve", "changes", "reject")
@@ -343,7 +381,9 @@ def finance_page(request: Request):
         hotels_list = conn.all("SELECT id, name, country FROM hotels WHERE status = 'live' ORDER BY name")
         return _page(request, conn, "admin/finance.html", "finance", f=f, periods=finance.PERIODS,
                      hotels=hotels_list, countries=currency.MARKETS, due=finance.payouts_due(conn),
-                     stripe_test=payments.is_stripe_test_mode(), **data)
+                     stripe_test=payments.is_stripe_test_mode(), problems=mobile_money.problems(conn),
+                     pawapay_url=pawapay.dashboard_url(), network_name=pawapay.network_name,
+                     checked=request.query_params.get("checked"), **data)
 
 
 @router.post("/payouts/{payout_id}/sent")
@@ -353,6 +393,37 @@ def payout_sent(request: Request, payout_id: str, note: str = Form("")):
     with db.connect() as conn:
         payouts.mark_sent(conn, payout_id, note)
     return RedirectResponse("/admin/finance", status_code=303)
+
+
+@router.post("/payouts/{payout_id}/send")
+def payout_send(request: Request, payout_id: str):
+    """Send a payout that waits for the team by mobile money (after a failure, or once the number is recorded)."""
+    if (r := _guard(request)):
+        return r
+    with db.connect() as conn:
+        payouts.send(conn, payout_id)
+    return RedirectResponse("/admin/finance", status_code=303)
+
+
+@router.post("/refunds/{payment_id}/retry")
+def refund_retry(request: Request, payment_id: str):
+    if (r := _guard(request)):
+        return r
+    with db.connect() as conn:
+        mobile_money.retry_refund(conn, payment_id)
+    return RedirectResponse("/admin/finance", status_code=303)
+
+
+@router.post("/pawapay/check")
+def pawapay_check(request: Request):
+    """Ask PawaPay now about every mobile money payment, refund and payout still waiting (also done daily)."""
+    if (r := _guard(request)):
+        return r
+    with db.connect() as conn:
+        done = mobile_money.sweep(conn)
+    with db.connect() as conn:
+        notify.flush(conn)
+    return RedirectResponse(f"/admin/finance?checked={sum(done.values())}", status_code=303)
 
 
 @router.post("/payouts/run")

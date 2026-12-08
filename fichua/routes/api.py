@@ -1,4 +1,4 @@
-"""JSON API, Stripe webhook and the daily payouts job."""
+"""JSON API, Stripe webhook, PawaPay callbacks and the daily payouts job."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from ..config import settings
 from ..db import db
-from ..services import bookings, catalog, dates, notify, payments, payouts
+from ..services import bookings, catalog, dates, mobile_money, notify, pawapay, payments, payouts
 from ..services.search import Filters, search
 
 router = APIRouter(prefix="/api")
@@ -19,7 +19,7 @@ def health():
     with db.connect() as conn:
         conn.scalar("SELECT 1")
     return {"status": "ok", "database": db.dialect, "payments": payments.provider(),
-            "whatsapp": "connected" if notify.whatsapp_ready() else "not connected"}
+            "mobile_money": pawapay.mode(), "whatsapp": "connected" if notify.whatsapp_ready() else "not connected"}
 
 
 @router.get("/destinations")
@@ -59,12 +59,37 @@ async def stripe_webhook(request: Request):
     return {"received": True}
 
 
+@router.post("/pawapay/callback")
+async def pawapay_callback(request: Request):
+    """PawaPay's callbacks for checkouts, deposits, refunds and payouts: one address for all four in its dashboard.
+    Only the payment's id is read; Fichua then asks PawaPay with its own token what happened, so a made-up callback
+    changes nothing. A 503 makes PawaPay send it again later."""
+    try:
+        payload = json.loads(await request.body() or b"{}")
+    except ValueError:
+        return JSONResponse({"error": "not JSON"}, status_code=400)
+    if not isinstance(payload, dict):
+        return JSONResponse({"error": "not a payment"}, status_code=400)
+    if not pawapay.configured():
+        return {"received": "ignored"}
+    try:
+        with db.connect() as conn:
+            kind = mobile_money.handle_callback(conn, payload)
+    except pawapay.PawaPayError:
+        return JSONResponse({"error": "could not check with PawaPay, try again"}, status_code=503)
+    with db.connect() as conn:
+        notify.flush(conn)
+    return {"received": kind}
+
+
 @router.get("/cron/payouts")
 def cron_payouts(request: Request):
     """Called daily by Vercel Cron (Authorization: Bearer CRON_SECRET)."""
     if settings.cron_secret and request.headers.get("authorization") != f"Bearer {settings.cron_secret}":
         return JSONResponse({"error": "unauthorized"}, status_code=401)
     with db.connect() as conn:
+        checked = mobile_money.sweep(conn)  # mobile money whose callback never came
+    with db.connect() as conn:
         released = payouts.process_due(conn)
         sent = notify.flush(conn)
-    return {"payouts_released": released, "messages_sent": sent}
+    return {"payouts_released": released, "messages_sent": sent, "mobile_money_checked": checked}

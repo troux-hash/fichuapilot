@@ -53,7 +53,7 @@
   <section class="faq" id="changes" data-faq-group aria-labelledby="faq-changes">
     <h2 id="faq-changes">{{ t("Changes and cancelling") }}</h2>
     <details class="faq__item" data-faq-item><summary>{{ t("How do I cancel?") }}</summary>
-      <div class="faq__answer"><p>{{ t("Open your booking and choose Cancel and refund. If you cancel in time, we refund the full amount to the card you paid with. Banks usually take 5 to 10 working days to show it.") }}</p></div></details>
+      <div class="faq__answer"><p>{{ t("Open your booking and choose Cancel and refund. If you cancel in time, we refund the full amount to the card you paid with. Banks usually take 5 to 10 working days to show it.") }}{% if mobile_money_on() %} {{ t("Paid by mobile money? The refund goes back to the same account, usually within minutes.") }}{% endif %}</p></div></details>
     <details class="faq__item" data-faq-item><summary>{{ t("Can I change my dates?") }}</summary>
       <div class="faq__answer"><p>{{ t("To change dates, cancel (if your policy allows it) and book again. Once free cancellation has ended, contact your host from your booking page.") }}</p></div></details>
     <details class="faq__item" data-faq-item><summary>{{ t("What do the cancellation policies mean?") }}</summary>
@@ -71,11 +71,12 @@
         <p>{{ t("Extras you buy at the place, such as drinks or meals not included, are paid to the place.") }}</p></div></details>
     <details class="faq__item" data-faq-item><summary>{{ t("How do I pay?") }}</summary>
       <div class="faq__answer"><p>{{ t("Pay in full when you book, through Fichua.") }} {{ ui.pay_methods(sentence=true) }}</p>
-        <p>{{ t("Your card is charged in US dollars, and your bank may add a currency conversion fee.") }}</p></div></details>
+        <p>{{ t("Your card is charged in US dollars, and your bank may add a currency conversion fee.") }}</p>
+        {% if mobile_money_on() %}<p>{{ t("With mobile money, you pay the amount shown in Rwandan francs or CFA francs, and approve it on your phone.") }}</p>{% endif %}</div></details>
     <details class="faq__item" data-faq-item><summary>{{ t("Is my card safe?") }}</summary>
-      <div class="faq__answer"><p>{{ t("Payments are processed by Stripe. Fichua never sees or stores your full card number.") }}</p></div></details>
+      <div class="faq__answer"><p>{{ t("Payments are processed by Stripe. Fichua never sees or stores your full card number.") }}{% if mobile_money_on() %} {{ t("Mobile money payments are processed by PawaPay, and you approve each one on your own phone.") }}{% endif %}</p></div></details>
     <details class="faq__item" data-faq-item><summary>{{ t("Why do I see francs as well as dollars?") }}</summary>
-      <div class="faq__answer"><p>{{ t("The amount in Rwandan francs or CFA francs is only an estimate at today’s rate. You pay the amount in US dollars.") }}</p></div></details>
+      <div class="faq__answer"><p>{% if mobile_money_on() %}{{ t("By card, the amount in Rwandan francs or CFA francs is only an estimate at today’s rate: you pay in US dollars. By mobile money, you pay that amount in francs exactly.") }}{% else %}{{ t("The amount in Rwandan francs or CFA francs is only an estimate at today’s rate. You pay the amount in US dollars.") }}{% endif %}</p></div></details>
   </section>
 
   <section class="faq" id="stay" data-faq-group aria-labelledby="faq-stay">

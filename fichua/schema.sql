@@ -134,8 +134,8 @@ CREATE TABLE IF NOT EXISTS rate_overrides (
 CREATE TABLE IF NOT EXISTS payments (
     id              TEXT PRIMARY KEY,
     booking_id      TEXT NOT NULL REFERENCES bookings(id),
-    provider        TEXT NOT NULL,                        -- test | stripe
-    provider_ref    TEXT,                                 -- Stripe payment_intent id
+    provider        TEXT NOT NULL,                        -- test | stripe | pawapay (mobile money)
+    provider_ref    TEXT,                                 -- Stripe payment_intent id, or PawaPay's deposit id
     amount          NUMERIC(10,2) NOT NULL,
     currency        TEXT NOT NULL,
     status          TEXT NOT NULL,                        -- paid | refunded
@@ -148,10 +148,10 @@ CREATE TABLE IF NOT EXISTS payouts (
     hotel_id        TEXT NOT NULL REFERENCES hotels(id),
     amount          NUMERIC(10,2) NOT NULL,
     currency        TEXT NOT NULL,
-    status          TEXT NOT NULL,                        -- scheduled | due | sent | cancelled | recover
+    status          TEXT NOT NULL,                        -- scheduled | due | sending | sent | cancelled | recover
     due_at          TIMESTAMP,
     sent_at         TIMESTAMP,
-    method          TEXT,                                 -- test | manual | stripe
+    method          TEXT,                                 -- test | manual | pawapay (mobile money)
     note            TEXT,
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -241,6 +241,24 @@ CREATE TABLE IF NOT EXISTS trip_links (
     expires_at      TIMESTAMP NOT NULL,
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Mobile money through PawaPay (8 Dec 2026): each time a traveller opens PawaPay's payment page for a booking. The id
+-- is Fichua's, stored before PawaPay is called, so every payment can be matched to its booking. Refunds and the hosts'
+-- payouts are kept on `payments` and `payouts` (columns added in db.COLUMN_MIGRATIONS).
+CREATE TABLE IF NOT EXISTS mobile_checkouts (
+    id              TEXT PRIMARY KEY,                     -- the checkoutId Fichua gives PawaPay (a UUIDv4)
+    booking_id      TEXT NOT NULL REFERENCES bookings(id),
+    country         TEXT NOT NULL,                        -- PawaPay's three letters: RWA | BEN | CIV
+    currency        TEXT NOT NULL,                        -- RWF | XOF
+    amount          NUMERIC(14,2) NOT NULL,               -- what the traveller is asked to pay, in that currency
+    status          TEXT NOT NULL,                        -- new | open | paid | failed | expired | cancelled | rejected
+    redirect_url    TEXT,                                 -- PawaPay's page, while it is open
+    deposit_id      TEXT,                                 -- PawaPay's id for the payment that went through
+    failure         TEXT,                                 -- PawaPay's reason, when it failed
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_mobile_checkouts_booking ON mobile_checkouts (booking_id, created_at);
 
 -- The host's places nearby (step 2 of the December brief, 5 Dec 2026): up to three tips, in the host's own words.
 CREATE TABLE IF NOT EXISTS place_tips (

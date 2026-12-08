@@ -15,7 +15,9 @@
 {% elif decided == 'bad-commission' %}<div class="alert alert-error" role="alert">Commission must be between 0% and 50%. Nothing was changed.</div>
 {% elif decided == 'no-whatsapp' %}<div class="alert alert-error" role="alert"><strong>Not approved yet.</strong> A place goes live only with a reception number travellers can message and the WhatsApp check dated below. Test the number, record the check, then approve.</div>
 {% elif decided == 'trust' %}<div class="alert alert-success" role="status">Saved. Travellers see the type of stay, each check with its date and how the place runs on its page.</div>
-{% elif decided == 'trust-errors' %}<div class="alert alert-error" role="alert">Saved, except: {{ request.query_params.get('why', '') }}</div>{% endif %}
+{% elif decided == 'trust-errors' %}<div class="alert alert-error" role="alert">Saved, except: {{ request.query_params.get('why', '') }}</div>
+{% elif decided == 'payout' %}<div class="alert alert-success" role="status">Saved. {% if hotel.payout_phone %}This place's payouts go to {{ network_name(hotel.payout_network) }} {{ hotel.payout_phone }}.{% else %}This place has no mobile money number: its payouts are paid by hand.{% endif %}</div>
+{% elif decided == 'payout-error' %}<div class="alert alert-error" role="alert">Not saved: {{ request.query_params.get('why', '') }}</div>{% endif %}
 <div class="split">
   <div style="display:grid;gap:var(--space-5)">
     <section class="panel panel-pad" style="display:grid;gap:var(--space-4)">
@@ -102,6 +104,29 @@
       </div>
       {% if hotel.description %}<p class="small" style="margin:0">{{ hotel.description }}</p>{% endif %}
     </section>
+    {# Where the host's share goes by mobile money (PawaPay, 8 Dec 2026). Only the team sets it, after checking it with the
+       owner: a partner login can't change where money goes. #}
+    <form class="panel panel-pad" id="payouts" method="post" action="/admin/approvals/{{ hotel.id }}/payout" style="display:grid;gap:var(--space-4)">
+      <div class="row-between"><h2>Payouts by mobile money</h2>
+        <span class="pill pill--{{ 'live' if hotel.payout_phone else 'muted' }}">{{ 'Number recorded' if hotel.payout_phone else 'Paid by hand' }}</span></div>
+      {% if payout_market %}
+      <p class="muted small" style="margin:0">{% if mobile_mode == 'off' %}PawaPay isn't connected yet, so payouts stay manual. Recording the number now makes them automatic once it is.{% else %}Once a guest pays (timing in Settings), PawaPay sends this place its share in {{ payout_market.currency }} to this number{{ ', in the sandbox for now' if mobile_mode == 'sandbox' }}. Without a number, payouts wait for you to pay them by hand.{% endif %} Check the number with the owner before saving: a wrong number pays someone else.</p>
+      <div class="form-grid-2">
+        <div class="field"><label for="payout_network">Network</label>
+          <select id="payout_network" name="payout_network">
+            <option value="">None: pay by hand</option>
+            {% for code, name in payout_market.networks.items() %}<option value="{{ code }}" {% if hotel.payout_network == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select></div>
+        <div class="field"><label for="payout_phone">Mobile money number</label>
+          <input id="payout_phone" name="payout_phone" type="tel" inputmode="tel" value="{{ '+' ~ hotel.payout_phone if hotel.payout_phone else '' }}" placeholder="+{{ {'RWA': '250', 'BEN': '229', 'CIV': '225'}[payout_market.country] }} …" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="payout_name">Name on the account <span class="muted" style="font-weight:400">(as the owner gave it, for your records)</span></label>
+        <input id="payout_name" name="payout_name" value="{{ hotel.payout_name or '' }}" maxlength="80" autocomplete="off"></div>
+      <div class="form-actions"><span class="muted small">Leave the network empty to pay this place by hand.</span><button class="btn btn-primary" type="submit">Save</button></div>
+      {% else %}
+      <p class="muted small" style="margin:0">Mobile money payouts work for places in Rwanda, Benin and Côte d'Ivoire. This place's payouts are paid by hand.</p>
+      {% endif %}
+    </form>
     {% import "components/ui.html" as ui %}
     <section class="panel panel-pad" style="display:grid;gap:var(--space-3)">
       <div class="row-between"><h2>Host profile</h2>

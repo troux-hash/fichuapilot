@@ -22,6 +22,8 @@ if "--prod" not in sys.argv:
     os.environ["ADMIN_PASSWORD"] = os.getenv("LOCAL_ADMIN_PASSWORD", "admin")
     # Local runs never charge real cards or message real phones.
     os.environ["STRIPE_SECRET_KEY"] = os.getenv("LOCAL_STRIPE_SECRET_KEY", "")
+    # Mobile money only ever goes to PawaPay's sandbox from here: a live token from .env is refused there.
+    os.environ["PAWAPAY_ENVIRONMENT"] = "sandbox"
     os.environ["WHATSAPP_TOKEN"] = os.getenv("LOCAL_WHATSAPP_TOKEN", "")
     # … or email real people: messages are printed in this console instead (the mailer's memory mode).
     os.environ["SMTP_URL"] = os.getenv("LOCAL_SMTP_URL", "memory://")

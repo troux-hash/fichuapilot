@@ -9,10 +9,11 @@
 | Hosting | Vercel project `fichuapilot`, functions in `pdx1` (Oregon) |
 | Database | Supabase Postgres, us-west-2 (Oregon), via the transaction pooler |
 | Payments | Stripe, **test mode** (US account, USD). Webhook `https://fichua.co/api/stripe/webhook` (checkout.session.completed / async_payment_succeeded; moved from fichuapilot.vercel.app on 3 Dec 2026, same endpoint and secret), created through the API; its signing secret is `STRIPE_WEBHOOK_SECRET` |
+| Mobile money | PawaPay, **built 8 Dec 2026, not connected yet**: checkout says "Coming soon" until `PAWAPAY_API_TOKEN` is set ([set-up below](#mobile-money-pawapay)) |
 | WhatsApp | Connected (26 Nov 2026) through the Cloud API with Meta's test number +1 555-422-4130, which only reaches the up to 5 numbers listed under "To" on the app's API Setup page. Messages are sent as approved **templates** (`fichua/services/whatsapp_templates.py`, English + French): `python scripts/whatsapp_templates.py list` shows their approval. Settings: `WHATSAPP_TOKEN` (system user Fichua-api), `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_BUSINESS_ACCOUNT_ID` in `.env` and on Vercel. To move to the real number: verify it in WhatsApp Manager, register it for the Cloud API, then change `WHATSAPP_PHONE_NUMBER_ID` and redeploy. `WHATSAPP_SEND_MODE=text` sends free text instead (only reaches people who wrote to you in the last 24 h) |
 | Admin sign-in | Named accounts with optional two-step login (Admin → Team). The shared `ADMIN_PASSWORD` signs in only until the first account exists. Locked out: `python scripts/admin_users.py reset <email>` (uses the live `DATABASE_URL`). Failed sign-ins, wrong access codes and checkouts are rate-limited per IP (`fichua/services/ratelimit.py`) |
 | Legal pages | `/terms`, `/privacy`, `/partners/terms`. Fill in the legal company name and contact email in Admin → Settings, and have a lawyer review the text before taking real bookings |
-| Payout job | Vercel Cron, daily 06:00 UTC → `/api/cron/payouts` (protected by `CRON_SECRET`) |
+| Payout job | Vercel Cron, daily 06:00 UTC → `/api/cron/payouts` (protected by `CRON_SECRET`); it also asks PawaPay about mobile money payments, refunds and payouts still waiting, in case a callback was missed |
 
 **Every push to `main` deploys automatically.** Check a deploy with
 `python scripts/vercel_status.py --wait` (needs `VERCEL_TOKEN` in `.env`).
@@ -54,6 +55,47 @@ Where the records are set:
   pages, the sitemap, calendar files and Stripe's return pages use it, whichever address a visitor came in by); the
   Stripe webhook moved to `https://fichua.co/api/stripe/webhook`; the smoke check in CLAUDE.md uses fichua.co.
   Making fichuapilot.vercel.app redirect to fichua.co is now safe (Stripe no longer calls it) but not set up.
+
+## Mobile money (PawaPay)
+
+Built 8 Dec 2026. Where a place is in Rwanda (MTN MoMo, Airtel Money), Benin (MTN MoMo, Moov Money) or Côte d'Ivoire
+(MTN MoMo, Orange Money, Moov Money, Wave), checkout offers mobile money beside the card. The traveller pays the place's
+own currency on PawaPay's page: the dollar total at the rate in Admin → Settings, to the nearest 100, the same figure
+as the "≈" amount the site shows. Cancelling refunds the wallet that paid. Once the team records a place's mobile
+money number (Admin → the place → Payouts by mobile money), its payouts go by PawaPay too, in its currency; without a
+number they stay by hand. Fichua believes only what PawaPay says when Fichua asks it with its own token: a callback
+just names the payment to look up. Code: `fichua/services/pawapay.py` (the API), `mobile_money.py` (bookings and
+refunds), `payouts.py`.
+
+Connect the sandbox (no real money):
+1. In the sandbox dashboard (dashboard.sandbox.pawapay.io) → Developers → API tokens, create a token. Put it in `.env`
+   as `PAWAPAY_API_TOKEN`, and the same value on Vercel (Project → Settings → Environment Variables, Production),
+   then redeploy. `PAWAPAY_ENVIRONMENT` stays `sandbox` (the default).
+2. Developers → Callback URLs: `https://fichua.co/api/pawapay/callback` for Checkouts, Deposits, Refunds and Payouts
+   (the same address for all four).
+3. Check: `/api/health` says `"mobile_money": "sandbox"`, and Admin's sidebar says "Mobile money: PawaPay sandbox".
+
+PawaPay's sandbox test numbers (from PawaPay's docs, 8 Dec 2026):
+
+| Country | Network | Payment and payout go through |
+|---|---|---|
+| Rwanda | MTN MoMo | 250783456789 |
+| Rwanda | Airtel Money | 250733456789 |
+| Benin | MTN MoMo | 22951345789 |
+| Benin | Moov Money | 22995345789 |
+| Côte d'Ivoire | MTN MoMo | 2250503456789 |
+| Côte d'Ivoire | Orange Money | 2250734567890 |
+| Côte d'Ivoire | Moov Money | 2250103456789 |
+
+MTN Rwanda numbers that fail: 250783456039 (not approved), 250783456029 (no account), 250783456019 (limit reached);
+payouts to 250783456089 fail (recipient not found). Wave has no sandbox numbers.
+
+Going live, **only after Gate 0** (the legal review): PawaPay's production account (dashboard.pawapay.io, after their
+business checks), a production token in `PAWAPAY_API_TOKEN` with `PAWAPAY_ENVIRONMENT=live` on Vercel, and the same
+callback URL in the production dashboard. Local runs (`scripts/dev.py`) always use the sandbox, so a live token is
+refused there. Payouts by PawaPay pay real money only once cards are live too: a booking may have been paid on the
+test checkout. PawaPay's page closes 5 minutes before the room's hold ends (Admin → Settings → room hold), so a late
+payment still finds its room.
 
 The steps below are how this was set up — only needed for a fresh environment.
 

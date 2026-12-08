@@ -10,7 +10,7 @@ from fastapi.responses import RedirectResponse, Response
 from .. import i18n
 from ..db import db
 from ..services import (app_settings, bookings, catalog, currency, dates, destinations, enquiries, kinds, legal, mailer,
-                        notify, partners, payments, policies, ratelimit, seo, stay_calendar)
+                        mobile_money, notify, partners, pawapay, payments, policies, ratelimit, seo, stay_calendar)
 from ..services.search import by_country, discover, largest_room, where_choice, where_options
 from ..web import base_url, qs, render
 
@@ -368,7 +368,9 @@ def _checkout_context(conn, stay: dates.Stay, room_id: str):
     commission = (hotel or {}).get("commission_pct")
     if commission is None:
         commission = app_settings.get_float(conn, "commission_pct")
-    return {"room": room, "hotel": hotel, "offer": offer, "stay": stay, "commission": commission,
+    # Mobile money (PawaPay) where it works: the exact amount in the place's currency, beside the card option.
+    mobile = mobile_money.quote(conn, offer["total_price"], hotel.get("country")) if offer and hotel else None
+    return {"room": room, "hotel": hotel, "offer": offer, "stay": stay, "commission": commission, "mobile": mobile,
             "policy": partners.POLICIES.get(policy or "flexible"), "nights_text": _nights_text(stay, offer),
             "free_until": policies.open_until(policy, room["free_cancellation"], stay.check_in),
             "rules": policies.timeline(policy, room["free_cancellation"], stay.check_in,
@@ -392,7 +394,7 @@ def place_booking(request: Request, room: str = Form(...), check_in: str = Form(
                   guest_name: str = Form(""), guest_email: str = Form(""),
                   guest_phone: str = Form(""), special_requests: str = Form(""),
                   guest_language: str = Form("en"), invoice_company: str = Form(""), invoice_tax_id: str = Form(""),
-                  invoice_address: str = Form(""), invoice_reference: str = Form("")):
+                  invoice_address: str = Form(""), invoice_reference: str = Form(""), pay_method: str = Form("card")):
     stay = dates.parse_stay(check_in, check_out, guests, rooms)
     form = {"guest_name": guest_name, "guest_email": guest_email, "guest_phone": guest_phone,
             "special_requests": special_requests, "guest_language": guest_language,
@@ -408,7 +410,13 @@ def place_booking(request: Request, room: str = Form(...), check_in: str = Form(
             try:
                 b = bookings.create_booking(conn, stay, room, **form)
                 ratelimit.record(conn, "booking", ip)  # each checkout holds a room: cap them per connection
-                if payments.provider() == "stripe":
+                country = conn.scalar("SELECT country FROM hotels WHERE id = :h", {"h": b["hotel_id"]})
+                if pay_method == "mobile_money" and mobile_money.quote(conn, b["total_price"], country):
+                    base = base_url(request)
+                    url = mobile_money.start(conn, b, return_url=lambda cid: f"{base}/pay/mobile/return/{cid}",
+                                             language=i18n.lang_of(request))
+                    redirect_to = url or f"/bookings/{b['reference']}?t={b['access_token']}"
+                elif payments.provider() == "stripe":
                     hotel = catalog.get_hotel(conn, b["hotel_id"])
                     room_row = catalog.rooms_by_ids(conn, [room])[room]
                     base = base_url(request)
@@ -425,7 +433,7 @@ def place_booking(request: Request, room: str = Form(...), check_in: str = Form(
                     redirect_to = f"/pay/{b['reference']}?t={b['access_token']}"
             except bookings.BookingError as exc:
                 errors["general"] = str(exc)
-            except payments.PaymentError as exc:
+            except (payments.PaymentError, pawapay.PawaPayError) as exc:
                 conn.raw.rollback()
                 errors["general"] = f"We couldn't start the payment: {exc}"
         if redirect_to:
@@ -433,7 +441,8 @@ def place_booking(request: Request, room: str = Form(...), check_in: str = Form(
         ctx = _checkout_context(conn, stay, room)
     if not ctx:
         return render(request, "pages/not_found.html", status_code=404)
-    return render(request, "pages/checkout.html", form=form, errors=errors, status_code=422, **ctx)
+    return render(request, "pages/checkout.html", form={**form, "pay_method": pay_method}, errors=errors,
+                  status_code=422, **ctx)
 
 
 @router.get("/pay/{reference}")
@@ -462,10 +471,50 @@ def test_checkout_pay(request: Request, reference: str, t: str = Form("")):
     return RedirectResponse(f"/bookings/{b['reference']}?t={t}&new=1", status_code=303)
 
 
+@router.get("/pay/mobile/return/{checkout_id}")
+def mobile_money_return(request: Request, checkout_id: str):
+    """Where PawaPay sends the traveller back (it adds ?checkoutCode=…). The id is Fichua's own, so it finds the
+    booking; then Fichua asks PawaPay how the payment went."""
+    paid = False
+    with db.connect() as conn:
+        row = conn.one("SELECT b.reference, b.access_token FROM mobile_checkouts m JOIN bookings b ON b.id = m.booking_id "
+                       "WHERE m.id = :id", {"id": checkout_id})
+        if not row:
+            return render(request, "pages/not_found.html", status_code=404)
+        try:
+            paid = mobile_money.sync(conn, checkout_id) == "paid"
+        except pawapay.PawaPayError:
+            pass  # the booking page asks again
+    if paid:
+        _flush_messages()
+    return RedirectResponse(f"/bookings/{row['reference']}?t={row['access_token']}" + ("&new=1" if paid else ""),
+                            status_code=303)
+
+
+@router.post("/pay/mobile/{reference}")
+def mobile_money_again(request: Request, reference: str, t: str = Form("")):
+    """Pay by mobile money again from the booking page, while the room is still held."""
+    with db.connect() as conn:
+        b = bookings.get_booking(conn, reference, t)
+        if not b:
+            return render(request, "pages/not_found.html", status_code=404)
+        back = f"/bookings/{b['reference']}?t={t}"
+        base = base_url(request)
+        try:
+            url = mobile_money.start(conn, b, return_url=lambda cid: f"{base}/pay/mobile/return/{cid}",
+                                     language=i18n.lang_of(request))
+        except pawapay.PawaPayError:
+            conn.raw.rollback()
+            return RedirectResponse(back + "&mm=error", status_code=303)
+    _flush_messages()
+    return RedirectResponse(url or back, status_code=303)
+
+
 @router.get("/bookings/{reference}")
 def booking_detail(request: Request, reference: str, t: str = "", new: int = 0, session_id: str = "",
-                   cancelled: int = 0):
+                   cancelled: int = 0, mm: str = ""):
     confirmed_now = False
+    mobile = None
     with db.connect() as conn:
         b = bookings.get_booking(conn, reference, t)
         if b and session_id and b["payment_status"] != "paid" and payments.provider() == "stripe":
@@ -478,6 +527,17 @@ def booking_detail(request: Request, reference: str, t: str = "", new: int = 0, 
             except payments.PaymentError:
                 pass
             b = bookings.get_booking(conn, reference, t)
+        if b and b["status"] == "pending":
+            # Paying by mobile money: ask PawaPay how it is going while its page is open (this page reloads itself).
+            last = mobile_money.latest(conn, b["id"])
+            if last and last["status"] in mobile_money.OPEN and pawapay.configured():
+                try:
+                    confirmed_now = mobile_money.sync(conn, last["id"]) == "paid" or confirmed_now
+                except pawapay.PawaPayError:
+                    pass
+                last = mobile_money.latest(conn, b["id"])
+                b = bookings.get_booking(conn, reference, t)
+            mobile = mobile_money.view(last)
     if confirmed_now:
         _flush_messages()
     if not b:
@@ -485,14 +545,23 @@ def booking_detail(request: Request, reference: str, t: str = "", new: int = 0, 
     pay_url = f"/pay/{b['reference']}?t={t}" if payments.provider() == "test" else None
     message = None
     if cancelled and b["status"] == "cancelled":
-        message = ("Your booking is cancelled and your payment is being refunded. Refunds reach your card in "
-                   "5 to 10 working days." if b["payment_status"] == "refunded" else "Your booking is cancelled.")
+        if b["payment_status"] != "refunded":
+            message = "Your booking is cancelled."
+        elif b.get("paid_by") == "pawapay":
+            message = ("Your booking is cancelled and your payment is going back to your mobile money account. "
+                       "It usually arrives within minutes.")
+        else:
+            message = ("Your booking is cancelled and your payment is being refunded. Refunds reach your card in "
+                       "5 to 10 working days.")
+    elif mm == "error" and b["awaiting_payment"]:
+        message = "We couldn’t open the mobile money page. Please try again in a moment."
     calendar = None
     if b["status"] == "confirmed":
         calendar = {"ics": f"/bookings/{b['reference']}/calendar.ics?{qs({'t': t})}",
                     "google": stay_calendar.google_link(b, f"{base_url(request)}/manage")}
     return render(request, "pages/booking.html", booking=b, token=t, is_new=bool(new) or confirmed_now,
-                  pay_url=pay_url, whatsapp_ready=notify.whatsapp_ready(), message=message, calendar=calendar)
+                  pay_url=pay_url, whatsapp_ready=notify.whatsapp_ready(), message=message, calendar=calendar,
+                  mobile=mobile if b["awaiting_payment"] else None)
 
 
 @router.get("/bookings/{reference}/calendar.ics")
@@ -535,7 +604,7 @@ def booking_cancel(request: Request, reference: str, t: str = Form("")):
     with db.connect() as conn:
         try:
             b = bookings.cancel_booking(conn, reference, t)
-        except (bookings.BookingError, payments.PaymentError) as exc:
+        except (bookings.BookingError, payments.PaymentError, pawapay.PawaPayError) as exc:
             conn.raw.rollback()
             b = bookings.get_booking(conn, reference, t)
             error = str(exc)
@@ -544,7 +613,8 @@ def booking_cancel(request: Request, reference: str, t: str = Form("")):
         return render(request, "pages/not_found.html", status_code=404)
     if error is None:  # back to the booking's own page, so a reload or a shared link still works
         return RedirectResponse(f"/bookings/{b['reference']}?t={t}&cancelled=1", status_code=303)
-    return render(request, "pages/booking.html", booking=b, token=t, is_new=False, message=error, pay_url=None)
+    return render(request, "pages/booking.html", booking=b, token=t, is_new=False, message=error, pay_url=None,
+                  mobile=None)
 
 
 @router.get("/favicon.ico")

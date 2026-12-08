@@ -118,7 +118,7 @@
 .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .pill--live, .pill--sent, .pill--paid, .pill--confirmed { background: var(--color-success-soft); color: var(--color-success); }
 .pill--pending, .pill--scheduled, .pill--due, .pill--queued { background: var(--color-warning-soft); color: var(--color-warning); }
-.pill--changes, .pill--not_sent, .pill--draft { background: var(--color-primary-soft); color: var(--color-primary); }
+.pill--changes, .pill--not_sent, .pill--draft, .pill--sending { background: var(--color-primary-soft); color: var(--color-primary); }
 .pill--rejected, .pill--failed, .pill--cancelled, .pill--recover, .pill--refunded { background: var(--color-danger-soft); color: var(--color-danger); }
 .pill--offline, .pill--muted { background: var(--color-surface-2); color: var(--color-ink-soft); }
 

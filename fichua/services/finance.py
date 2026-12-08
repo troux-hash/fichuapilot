@@ -82,7 +82,9 @@ def report(conn: Connection, f: FinanceFilter) -> dict:
         "b.total_price, b.commission_amount, b.payout_amount, b.commission_pct, b.paid_at, b.created_at, "
         "b.guest_name, b.offline_source, h.id AS hotel_id, h.name AS hotel_name, h.country, rt.name AS room_name, "
         "p.id AS payout_id, p.status AS payout_status, p.due_at AS payout_due, p.method AS payout_method, "
-        "pay.provider, pay.provider_ref "
+        "p.local_amount AS payout_local, p.local_currency AS payout_currency, "
+        "pay.provider, pay.provider_ref, pay.local_amount AS paid_local, pay.local_currency AS paid_currency, "
+        "pay.refund_status "
         "FROM bookings b JOIN hotels h ON h.id = b.hotel_id JOIN room_types rt ON rt.id = b.room_type_id "
         "LEFT JOIN payouts p ON p.booking_id = b.id LEFT JOIN payments pay ON pay.booking_id = b.id "
         f"WHERE {' AND '.join(where)} ORDER BY {date_col} DESC", params)
@@ -107,7 +109,7 @@ def report(conn: Connection, f: FinanceFilter) -> dict:
         totals["commission"] += float(r["commission_amount"] or 0)
         if r["payout_status"] == "sent":
             totals["payout_sent"] += float(r["payout_amount"] or 0)
-        elif r["payout_status"] in ("scheduled", "due"):
+        elif r["payout_status"] in ("scheduled", "due", "sending"):
             totals["payout_pending"] += float(r["payout_amount"] or 0)
     by_hotel: dict[str, dict] = {}
     for r in rows:
@@ -124,6 +126,6 @@ def report(conn: Connection, f: FinanceFilter) -> dict:
 
 def payouts_due(conn: Connection) -> list[dict]:
     return conn.all(
-        "SELECT p.*, h.name AS hotel_name, h.country, b.reference, b.check_in FROM payouts p "
-        "JOIN hotels h ON h.id = p.hotel_id JOIN bookings b ON b.id = p.booking_id "
-        "WHERE p.status IN ('scheduled', 'due', 'recover') ORDER BY p.due_at")
+        "SELECT p.*, h.name AS hotel_name, h.country, h.payout_network, h.payout_phone, b.reference, b.check_in "
+        "FROM payouts p JOIN hotels h ON h.id = p.hotel_id JOIN bookings b ON b.id = p.booking_id "
+        "WHERE p.status IN ('scheduled', 'due', 'sending', 'recover') ORDER BY p.due_at")

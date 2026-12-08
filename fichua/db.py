@@ -88,6 +88,24 @@ COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
     ("hotels", "why_chosen", "TEXT"),
     ("hotels", "why_by", "TEXT"),
     ("hotels", "why_on", "DATE"),
+    # Mobile money through PawaPay (8 Dec 2026). What the traveller paid in the place's currency, and the refund
+    # sent back to the wallet that paid (sending | done | failed); `refund_attempts` makes each try's id.
+    ("payments", "local_amount", "NUMERIC(14,2)"),
+    ("payments", "local_currency", "TEXT"),
+    ("payments", "refund_ref", "TEXT"),
+    ("payments", "refund_status", "TEXT"),
+    ("payments", "refund_note", "TEXT"),
+    ("payments", "refund_attempts", "INTEGER DEFAULT 0"),
+    # The host's share sent by mobile money: PawaPay's payout id, the amount in local currency and where it went.
+    ("payouts", "provider_ref", "TEXT"),
+    ("payouts", "local_amount", "NUMERIC(14,2)"),
+    ("payouts", "local_currency", "TEXT"),
+    ("payouts", "paid_to", "TEXT"),                       # network and number, e.g. MTN_MOMO_RWA 250783456789
+    ("payouts", "attempts", "INTEGER DEFAULT 0"),
+    # Where the host's payouts go, recorded by Fichua's team (not the partner) after checking it.
+    ("hotels", "payout_network", "TEXT"),                 # PawaPay's code, e.g. MTN_MOMO_RWA
+    ("hotels", "payout_phone", "TEXT"),                   # digits with the country code, e.g. 250783456789
+    ("hotels", "payout_name", "TEXT"),                    # the name on the account
 ]
 
 # Run on every start, so each must be safe to repeat. The synthetic seed (no owner, no phone, never approved,

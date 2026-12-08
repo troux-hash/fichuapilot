@@ -13,7 +13,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import i18n
 from .config import settings
-from .services import currency, kinds, mailer, payments
+from .services import currency, kinds, mailer, pawapay, payments
 
 templates = Jinja2Templates(directory=str(Path(__file__).with_name("templates")))
 
@@ -168,6 +168,13 @@ def local_price(amount, country) -> str:
     return f"≈ {i18n.number(value)} {code}"
 
 
+def local_money(amount, code: str | None) -> str:
+    """An exact amount in francs, as mobile money charges it, in the page's number style: '168,200 RWF', or
+    '82 500 FCFA' in French. `code` is the ISO currency (XOF is written FCFA). A no-break space keeps the figure and
+    its currency on one line, as local_price does."""
+    return f"{i18n.number(amount)} {'FCFA' if code == 'XOF' else code}"
+
+
 def money_pair(amount, country) -> dict:
     """A price as two lines: the traveller's own currency first when they are in the place's country (design
     review F19, for local travellers), else dollars first with the local amount beside it."""
@@ -230,12 +237,14 @@ templates.env.globals["here"] = here
 templates.env.globals["help_link"] = help_link
 templates.env.globals["hosts_shown"] = hosts_shown
 templates.env.globals["email_ready"] = mailer.configured
+templates.env.globals["mobile_money_on"] = pawapay.configured
 templates.env.globals["base_url"] = base_url
 templates.env.globals["asset"] = asset
 templates.env.globals["trust_partners"] = trust_partners
 templates.env.globals.update(
     t=i18n.t, tn=i18n.tn, pick=i18n.pick, fdate=i18n.fdate, frange=i18n.frange, price=i18n.money,
-    number=i18n.number, pct=i18n.pct, join_words=i18n.join, local_price=local_price, money_split=money_split,
+    number=i18n.number, pct=i18n.pct, join_words=i18n.join, local_price=local_price, local_money=local_money,
+    money_split=money_split,
     money_pair=money_pair, img_srcset=img_srcset, is_pilot=is_pilot,
     kinds=kinds, KINDS=kinds.KINDS, TAGS=kinds.TAGS,
     langs=i18n.LANGS, lang_names=i18n.NAMES, lang_short=i18n.SHORT, html_langs=i18n.HTML_LANG,

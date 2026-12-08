@@ -69,7 +69,14 @@ def usd(amount, decimals: bool = False) -> str:
     return f"${value:,.0f}"
 
 
+def round_local(value) -> int:
+    """Francs as people quote them: to the nearest 100 (RWF and CFA have no cents, nor coins that small)."""
+    return int(round(float(value) / 100.0) * 100)
+
+
 def local_amount(amount, country: str | None, rates: dict[str, str]) -> tuple[float, str] | None:
+    """A dollar amount in the place's money at the team's rate, to the nearest 100: the figure the site shows beside a
+    dollar price, and exactly what mobile money charges for it (services/mobile_money.quote)."""
     info = country_info(country)
     if not info:
         return None
@@ -79,7 +86,7 @@ def local_amount(amount, country: str | None, rates: dict[str, str]) -> tuple[fl
         return None
     if rate <= 0:
         return None
-    return float(amount or 0) * rate, info["label"]
+    return float(round_local(float(amount or 0) * rate)), info["label"]
 
 
 def local_text(amount, country: str | None, rates: dict[str, str]) -> str:
@@ -88,8 +95,11 @@ def local_text(amount, country: str | None, rates: dict[str, str]) -> str:
     if not converted:
         return ""
     value, label = converted
-    # Round to something a person would quote: nearest 100 (RWF/CFA have no cents).
-    rounded = int(round(value / 100.0) * 100)
+    return "≈ " + local_figure(int(value), label)
+
+
+def local_figure(value: int, label: str) -> str:
+    """An exact local amount: '116,000 RWF', or '45 200 FCFA' with French spacing for CFA."""
     if label == "FCFA":
-        return "≈ " + f"{rounded:,}".replace(",", " ") + " FCFA"
-    return f"≈ {rounded:,} {label}"
+        return f"{int(value):,}".replace(",", " ") + " FCFA"
+    return f"{int(value):,} {label}"

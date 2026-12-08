@@ -39,7 +39,11 @@
           <td class="num">{{ price(booking.total_price) }}</td></tr>
       </tbody>
       <tfoot>
+        {% if booking.paid_by == 'pawapay' and booking.paid_local %}
+        <tr><th scope="row">{{ t("Total paid by mobile money") }}</th><td class="num">{{ local_money(booking.paid_local_amount, booking.paid_local_currency) }}<br><span class="muted small">{{ price(booking.total_price) }}</span></td></tr>
+        {% else %}
         <tr><th scope="row">{{ t("Total paid by card") }}</th><td class="num">{{ price(booking.total_price) }}</td></tr>
+        {% endif %}
         {% if booking.payment_status == 'refunded' %}<tr><th scope="row">{{ t("Refunded") }}</th><td class="num">−{{ price(booking.total_price) }}</td></tr>{% endif %}
       </tfoot>
     </table>

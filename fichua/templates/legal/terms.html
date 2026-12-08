@@ -19,6 +19,7 @@
   <ul>
     <li>You pay the full amount when you book. Nothing more is due to the hotel for the room. Extras you buy at the hotel are paid to the hotel.</li>
     <li>Payments are processed by Stripe. Your card is charged in US dollars, and your bank may add a currency conversion fee. Fichua never sees or stores your full card number.</li>
+    {% if mobile_money_on() %}<li>Mobile money payments are processed by PawaPay, in the hotel's local currency (Rwandan francs or CFA francs), for the amount shown before you pay. You approve each payment on your own phone.</li>{% endif %}
   </ul>
 </section>
 <section id="cancelling" class="legal__section">
@@ -28,7 +29,7 @@
     {% for key, item in legal.policies.items() %}<li><strong>{{ item[0] }}:</strong> {{ item[1] }}</li>{% endfor %}
   </ul>
   <ul>
-    <li>Cancel from your booking page. If you cancel in time, we refund the full amount to the card you paid with. Banks usually take 5 to 10 working days to show it.</li>
+    <li>Cancel from your booking page. If you cancel in time, we refund the full amount to the card you paid with. Banks usually take 5 to 10 working days to show it.{% if mobile_money_on() %} A mobile money payment is refunded in full to the same mobile money account, usually within minutes.{% endif %}</li>
     <li>If you don't arrive and didn't cancel in time, there is no refund.</li>
     <li>To change dates, cancel (if your policy allows it) and book again.</li>
   </ul>

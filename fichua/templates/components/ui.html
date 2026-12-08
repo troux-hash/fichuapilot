@@ -199,9 +199,11 @@
 </a>
 {% endmacro %}
 
-{# How travellers pay. Visa works today; mobile money is shown as coming, never as available (decision of 25 Nov 2026). #}
+{# How travellers pay. Mobile money showed as coming, never as available (decision of 25 Nov 2026), until PawaPay is
+   connected (8 Dec 2026): then Visa card or mobile money. #}
 {% macro pay_methods(sentence=false) -%}
-{% if sentence %}{{ t("Pay by Visa card. Mobile money is coming soon.") }}{% else %}{{ t("Visa card. Mobile money is coming soon.") }}{% endif %}
+{% if mobile_money_on() %}{% if sentence %}{{ t("Pay by Visa card or mobile money: MTN MoMo, Airtel Money, Moov Money, Orange Money or Wave.") }}{% else %}{{ t("Visa card or mobile money.") }}{% endif %}
+{%- elif sentence %}{{ t("Pay by Visa card. Mobile money is coming soon.") }}{% else %}{{ t("Visa card. Mobile money is coming soon.") }}{% endif %}
 {%- endmacro %}
 
 {# Payments are tests until Stripe's live keys are in: every page that takes or confirms a booking says so (F03). #}

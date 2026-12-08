@@ -4,6 +4,8 @@
 {% block page_sub %}<p>{{ f.label() }} · {{ 'Bookings made on Fichua' if f.source == 'fichua' else ('Bookings hotels took themselves' if f.source == 'offline' else 'All bookings') }}</p>{% endblock %}
 {% block page_actions %}
   {% if payments_mode == 'stripe' %}<a class="btn btn-secondary" href="https://dashboard.stripe.com/{{ 'test/' if stripe_test else '' }}payments" target="_blank" rel="noopener">Open Stripe ↗</a>{% endif %}
+  {% if mobile_mode != 'off' %}<a class="btn btn-secondary" href="{{ pawapay_url }}" target="_blank" rel="noopener">Open PawaPay{{ ' sandbox' if mobile_mode == 'sandbox' }} ↗</a>
+  <form method="post" action="/admin/pawapay/check"><button class="btn btn-secondary" type="submit" title="Ask PawaPay now about mobile money payments, refunds and payouts still waiting (Fichua also asks every day)">Check mobile money now</button></form>{% endif %}
 {% endblock %}
 {% block app_content %}
 <form class="panel panel-pad filterbar" method="get" action="/admin/finance">
@@ -32,6 +34,24 @@
   {% if f.source != 'fichua' %}<div class="stat"><span>Taken by hotels</span><strong>{{ totals.offline_value|usd }}</strong><small>no commission</small></div>{% endif %}
 </div>
 
+{% if checked is not none %}<div class="alert alert-info" role="status">Asked PawaPay about {{ checked }} mobile money payment{{ '' if checked == '1' else 's' }}, refund{{ '' if checked == '1' else 's' }} or payout{{ '' if checked == '1' else 's' }} still waiting.</div>{% endif %}
+
+{# Mobile money that needs the team (PawaPay, since 8 Dec 2026): a refund that failed, a payment that didn't match. #}
+{% if problems %}
+<section class="panel panel-pad" style="display:grid;gap:var(--space-3)">
+  <h2>Mobile money to check</h2>
+  <div class="table-wrap"><table class="table table--fit">
+    <thead><tr><th>Booking</th><th>Hotel</th><th class="num">Amount</th><th>What happened</th><th></th></tr></thead>
+    <tbody>{% for m in problems %}
+      <tr><td class="mono">{{ m.reference }}</td><td>{{ m.hotel_name }}</td>
+        <td class="num">{{ '{:,.0f}'.format(m.local_amount|float) }} {{ m.local_currency }}</td>
+        <td><span class="pill pill--{{ 'recover' if m.kind == 'refund' else 'due' }}">{{ {'refund': 'Refund failed', 'check': 'Amount differs', 'duplicate': 'Paid twice'}.get(m.kind, m.kind) }}</span><br><span class="muted small">{{ m.note or '' }}</span></td>
+        <td>{% if m.kind == 'refund' %}<form method="post" action="/admin/refunds/{{ m.id }}/retry" data-confirm="Send the refund of {{ '{:,.0f}'.format(m.local_amount|float) }} {{ m.local_currency }} again?"><button class="btn btn-primary btn-sm" type="submit">Try the refund again</button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
 {% if due %}
 <section class="panel panel-pad" style="display:grid;gap:var(--space-3)">
   <div class="panel-head" style="margin:0"><h2>Payouts to send</h2>
@@ -39,9 +59,10 @@
   <div class="table-wrap"><table class="table table--fit">
     <thead><tr><th>Hotel</th><th>Booking</th><th>Due</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead>
     <tbody>{% for p in due %}
-      <tr><td>{{ p.hotel_name }}</td><td class="mono">{{ p.reference }}</td><td>{{ p.due_at|nice_date('%d %b %Y, %H:%M') if p.due_at else '—' }}</td><td class="num">{{ p.amount|usd }}</td>
-        <td><span class="pill pill--{{ p.status }}">{{ {'scheduled': 'Scheduled', 'due': 'Send now', 'recover': 'Recover from hotel'}.get(p.status, p.status) }}</span></td>
-        <td>{% if p.status in ('due', 'scheduled') %}<form method="post" action="/admin/payouts/{{ p.id }}/sent" data-confirm="Mark {{ p.amount|usd }} to {{ p.hotel_name }} as paid?"><button class="btn btn-primary btn-sm" type="submit">Mark as paid</button></form>{% endif %}</td></tr>
+      <tr><td>{{ p.hotel_name }}{% if p.payout_phone %}<br><span class="muted small">{{ network_name(p.payout_network) }} {{ p.payout_phone }}</span>{% endif %}</td><td class="mono">{{ p.reference }}</td><td>{{ p.due_at|nice_date('%d %b %Y, %H:%M') if p.due_at else '—' }}</td><td class="num">{{ p.amount|usd }}{% if p.local_amount %}<br><span class="muted small">{{ '{:,.0f}'.format(p.local_amount|float) }} {{ p.local_currency }}</span>{% endif %}</td>
+        <td><span class="pill pill--{{ p.status }}">{{ {'scheduled': 'Scheduled', 'due': 'Send now', 'sending': 'Sending by mobile money', 'recover': 'Recover from hotel'}.get(p.status, p.status) }}</span>{% if p.note %}<br><span class="muted small">{{ p.note }}</span>{% endif %}</td>
+        <td><div class="row" style="flex-wrap:wrap;gap:6px">{% if p.status in ('due', 'scheduled') and mobile_mode != 'off' and p.payout_phone %}<form method="post" action="/admin/payouts/{{ p.id }}/send" data-confirm="Send {{ p.amount|usd }} to {{ p.hotel_name }} by mobile money ({{ network_name(p.payout_network) }} {{ p.payout_phone }}){{ ', in the sandbox' if mobile_mode == 'sandbox' }}?"><button class="btn btn-primary btn-sm" type="submit">Send by mobile money</button></form>{% endif %}
+          {% if p.status in ('due', 'scheduled') %}<form method="post" action="/admin/payouts/{{ p.id }}/sent" data-confirm="Mark {{ p.amount|usd }} to {{ p.hotel_name }} as paid?"><button class="btn btn-{{ 'secondary' if mobile_mode != 'off' and p.payout_phone else 'primary' }} btn-sm" type="submit">Mark as paid</button></form>{% endif %}</div></td></tr>
     {% endfor %}</tbody>
   </table></div>
 </section>
@@ -71,11 +92,11 @@
       <td>{{ r.guest_name }}</td>
       <td>{{ r.check_in|nice_date('%d %b') }} – {{ r.check_out|nice_date('%d %b') }}<br><span class="muted small">{{ r.room_name }}{% if (r.rooms or 1) > 1 %} × {{ r.rooms }}{% endif %} · {{ r.nights }}n</span></td>
       <td>{{ (r.paid_at or r.created_at)|nice_date('%d %b, %H:%M') }}</td>
-      <td class="num">{{ r.total_price|usd }}</td>
+      <td class="num">{{ r.total_price|usd }}{% if r.paid_local %}<br><span class="muted small">{{ '{:,.0f}'.format(r.paid_local|float) }} {{ r.paid_currency }}</span>{% endif %}</td>
       <td class="num">{% if r.commission_amount is not none %}{{ r.commission_amount|usd }}<br><span class="muted small">{{ '%g'|format(r.commission_pct or 0) }}%</span>{% else %}—{% endif %}</td>
       <td class="num">{{ r.payout_amount|usd if r.payout_amount is not none else '—' }}</td>
-      <td>{% if r.payout_status %}<span class="pill pill--{{ r.payout_status }}">{{ {'sent': 'Sent', 'scheduled': 'Scheduled', 'due': 'Send now', 'cancelled': 'Cancelled', 'recover': 'Recover'}.get(r.payout_status, r.payout_status) }}</span>{% if r.payout_method == 'test' %}<br><span class="muted small">test</span>{% endif %}{% else %}—{% endif %}</td>
-      <td>{% if r.stripe_url %}<a href="{{ r.stripe_url }}" target="_blank" rel="noopener">Stripe ↗</a>{% elif r.provider == 'test' %}<span class="muted small">test checkout</span>{% endif %}</td>
+      <td>{% if r.payout_status %}<span class="pill pill--{{ r.payout_status }}">{{ {'sent': 'Sent', 'scheduled': 'Scheduled', 'due': 'Send now', 'sending': 'Sending', 'cancelled': 'Cancelled', 'recover': 'Recover'}.get(r.payout_status, r.payout_status) }}</span>{% if r.payout_method == 'test' %}<br><span class="muted small">test</span>{% elif r.payout_method == 'pawapay' %}<br><span class="muted small nowrap">mobile money</span>{% if r.payout_local %}<br><span class="muted small nowrap">{{ '{:,.0f}'.format(r.payout_local|float) }} {{ r.payout_currency }}</span>{% endif %}{% endif %}{% else %}—{% endif %}</td>
+      <td>{% if r.stripe_url %}<a href="{{ r.stripe_url }}" target="_blank" rel="noopener">Stripe ↗</a>{% elif r.provider == 'pawapay' %}<span class="muted small">mobile money{% if r.refund_status %}<br><span class="nowrap">{{ {'sending': 'refunding', 'done': 'refunded', 'failed': 'refund failed'}.get(r.refund_status, r.refund_status) }}</span>{% endif %}</span>{% elif r.provider == 'test' %}<span class="muted small">test checkout</span>{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>

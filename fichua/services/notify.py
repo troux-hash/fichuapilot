@@ -135,7 +135,8 @@ def flush(conn: Connection, limit: int = 20) -> int:
 # What each message says. The wording lives in whatsapp_templates.py; this fills in the details.
 # ---------------------------------------------------------------------------------------------
 
-def booking_paid(conn: Connection, booking: dict, hotel: dict, room_name: str) -> None:
+def booking_paid(conn: Connection, booking: dict, hotel: dict, room_name: str, paid_local: str | None = None) -> None:
+    """`paid_local`: the exact amount a mobile money payment took ('116,000 RWF'), which the guest is told first."""
     rates = app_settings.all_settings(conn)
     country = hotel.get("country")
     guest_lang = wt.language("fichua_booking_confirmed", booking.get("guest_language") or "en")
@@ -159,7 +160,8 @@ def booking_paid(conn: Connection, booking: dict, hotel: dict, room_name: str) -
           template="fichua_booking_confirmed",
           params=[(name.split() or ["there"])[0], hotel["name"], booking["reference"],
                   f"{room}, {_guests(booking['guests'], guest_lang)}", stay(guest_lang),
-                  _money(total, country, rates, guest_lang), hotel.get("check_in_time") or "14:00",
+                  _paid(total, paid_local, guest_lang) if paid_local else _money(total, country, rates, guest_lang),
+                  hotel.get("check_in_time") or "14:00",
                   hotel.get("address") or hotel.get("city") or "-"],
           booking_id=booking["id"], hotel_id=hotel["id"])
     queue(conn, role="hotel", to_phone=_hotel_phone(hotel), language=hotel_lang,
@@ -175,7 +177,13 @@ def booking_paid(conn: Connection, booking: dict, hotel: dict, room_name: str) -
           booking_id=booking["id"], hotel_id=hotel["id"])
 
 
-def booking_cancelled(conn: Connection, booking: dict, hotel: dict, refunded: bool) -> None:
+def _paid(total, local: str, lang: str) -> str:
+    """'116,000 RWF ($80)' in English, '45 200 FCFA (80 $)' in French: mobile money is paid in the local currency."""
+    return f"{local.replace(chr(0x202F), ' ')} ({_usd(total, lang)})"
+
+
+def booking_cancelled(conn: Connection, booking: dict, hotel: dict, refunded: bool, to_wallet: str | None = None) -> None:
+    """`to_wallet`: the amount going back to the mobile money account that paid ('116,000 RWF'), if paid that way."""
     hotel_lang = wt.language("fichua_booking_cancelled_hotel", currency.language_for(hotel.get("country")))
     guest_lang = wt.language("fichua_booking_cancelled", booking.get("guest_language") or "en")
     total = booking["total_price"]
@@ -183,6 +191,11 @@ def booking_cancelled(conn: Connection, booking: dict, hotel: dict, refunded: bo
     def refund(lang):
         if not refunded:
             return "aucun, ce tarif n’était pas remboursable" if lang == "fr" else "none, this rate was non-refundable"
+        if to_wallet:
+            amount = to_wallet.replace(chr(0x202F), " ")
+            if lang == "fr":
+                return f"{amount} sur votre compte mobile money, en général en quelques minutes"
+            return f"{amount} to your mobile money account, usually within minutes"
         if lang == "fr":
             return f"{_usd(total, 'fr', True)} sur votre carte, sous 5 à 10 jours ouvrés"
         return f"{usd(total, True)} to your card, within 5 to 10 working days"
