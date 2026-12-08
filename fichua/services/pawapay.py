@@ -119,8 +119,17 @@ def _request(method: str, path: str, body: dict | None = None) -> dict:
             payload = json.loads(exc.read() or b"{}")
         except ValueError:
             payload = {}
-        if isinstance(payload, dict) and payload.get("status"):  # a refusal, with PawaPay's reason
+        if not isinstance(payload, dict):
+            payload = {}
+        if payload.get("status"):  # a refusal, with PawaPay's reason
             return payload
+        if method == "POST" and 400 <= exc.code < 500 and exc.code not in (408, 409):
+            # Turned away before PawaPay took anything (a token or an operation the account doesn't allow, too many
+            # requests), often with a reason but no status: a refusal, not a "maybe". Timeouts, conflicts and
+            # server errors stay unknown: the next check asks PawaPay, and the same id is never paid twice.
+            reason = payload.get("failureReason")
+            return {"status": "REJECTED",
+                    "failureReason": reason if isinstance(reason, dict) else {"failureCode": f"HTTP_{exc.code}"}}
         if exc.code in (401, 403):
             raise PawaPayError("PawaPay refused Fichua's API token.") from exc
         raise PawaPayError(f"PawaPay answered with error {exc.code}. Please try again.") from exc

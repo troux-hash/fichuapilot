@@ -64,13 +64,18 @@ own currency on PawaPay's page: the dollar total at the rate in Admin → Settin
 as the "≈" amount the site shows. Cancelling refunds the wallet that paid. Once the team records a place's mobile
 money number (Admin → the place → Payouts by mobile money), its payouts go by PawaPay too, in its currency; without a
 number they stay by hand. Fichua believes only what PawaPay says when Fichua asks it with its own token: a callback
-just names the payment to look up. Code: `fichua/services/pawapay.py` (the API), `mobile_money.py` (bookings and
-refunds), `payouts.py`.
+just names the payment to look up. A request PawaPay turns away (an HTTP 4xx answer other than 408 or 409, such as a
+token or an operation the account doesn't allow) counts as refused, with PawaPay's reason in the team's note; timeouts
+and 5xx answers stay unknown and are asked about again later with the same id, which PawaPay never pays twice. Code:
+`fichua/services/pawapay.py` (the API), `mobile_money.py` (bookings and refunds), `payouts.py`.
 
 Connect the sandbox (no real money):
-1. In the sandbox dashboard (dashboard.sandbox.pawapay.io) → Developers → API tokens, create a token. Put it in `.env`
-   as `PAWAPAY_API_TOKEN`, and the same value on Vercel (Project → Settings → Environment Variables, Production),
-   then redeploy. `PAWAPAY_ENVIRONMENT` stays `sandbox` (the default).
+1. The sandbox is a separate PawaPay account with its own sign-up:
+   https://dashboard.sandbox.pawapay.io/#/merchant-signup (log in at dashboard.sandbox.pawapay.io). A token made in
+   the production dashboard (dashboard.pawapay.io) is a live token: the sandbox refuses it, and it must not be used
+   before Gate 0. In the sandbox dashboard → Developers → API tokens, create a token. Put it in `.env` as
+   `PAWAPAY_API_TOKEN`, and the same value on Vercel (Project → Settings → Environment Variables, Production), then
+   redeploy. `PAWAPAY_ENVIRONMENT` stays `sandbox` (the default).
 2. Developers → Callback URLs: `https://fichua.co/api/pawapay/callback` for Checkouts, Deposits, Refunds and Payouts
    (the same address for all four).
 3. Check: `/api/health` says `"mobile_money": "sandbox"`, and Admin's sidebar says "Mobile money: PawaPay sandbox".
@@ -96,6 +101,12 @@ callback URL in the production dashboard. Local runs (`scripts/dev.py`) always u
 refused there. Payouts by PawaPay pay real money only once cards are live too: a booking may have been paid on the
 test checkout. PawaPay's page closes 5 minutes before the room's hold ends (Admin → Settings → room hold), so a late
 payment still finds its room.
+
+The production account as checked on 8 Dec 2026 (read-only, `GET /v2/active-conf`): active, with deposits and refunds
+on every network above except Wave, and **no payouts** in Rwanda, Benin or Côte d'Ivoire. Its callback URLs for
+Deposits, Refunds and Checkouts already point to `https://fichua.co/api/pawapay/callback`. Before going live, ask
+PawaPay to enable payouts (and Wave, if wanted); until they do, every payout PawaPay turns away goes back to the team
+("Send now" again, or pay by hand).
 
 The steps below are how this was set up — only needed for a fresh environment.
 

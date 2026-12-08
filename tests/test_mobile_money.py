@@ -2,7 +2,10 @@
 PawaPay's page, confirmations only from what PawaPay says when asked, refunds to the wallet that paid, and payouts to
 the host's mobile money number."""
 import dataclasses
+import io
+import json
 import re
+import urllib.error
 import uuid
 from datetime import date, timedelta
 
@@ -15,6 +18,7 @@ from fichua.services import mobile_money, pawapay, payments, payouts
 
 guest = TestClient(app)
 START = date.today() + timedelta(days=70)  # clear of the dates other test files book
+REAL_REQUEST = pawapay._request  # the fixture swaps it for the fake; some tests put it back
 
 
 class FakePawaPay:
@@ -382,6 +386,97 @@ def test_hosts_are_paid_to_their_mobile_money_number(fake, admin):
         admin.post(f"/admin/approvals/{hotel}/payout", data={"payout_network": "", "payout_phone": ""})
     with db.connect() as conn:
         assert conn.scalar("SELECT payout_phone FROM hotels WHERE id = :h", {"h": hotel}) is None
+
+
+def _over_the_wire(monkeypatch, fake, trouble):
+    """Fichua's real PawaPay client this time, over a stand-in for the network: each call reaches the fake, unless
+    `trouble(method, path, body)` raises what urllib would (an HTTP error, a timeout)."""
+    monkeypatch.setattr(pawapay, "_request", REAL_REQUEST)
+
+    def urlopen(req, timeout=None):
+        method, path = req.get_method(), req.full_url.removeprefix(pawapay.API["sandbox"])
+        body = json.loads(req.data) if req.data else None
+        trouble(req.full_url, method, path, body)
+        return io.BytesIO(json.dumps(fake(method, path, body)).encode())
+
+    monkeypatch.setattr(pawapay.urllib.request, "urlopen", urlopen)
+
+
+def _http_error(url, code, body):
+    raw = body if isinstance(body, bytes) else json.dumps(body).encode()
+    return urllib.error.HTTPError(url, code, "PawaPay says no", {}, io.BytesIO(raw))
+
+
+def test_a_request_pawapay_turns_away_is_refused_not_maybe_sent(fake, monkeypatch):
+    answer = {}
+
+    def trouble(url, method, path, body):
+        if answer:
+            raise _http_error(url, *answer["now"])
+
+    _over_the_wire(monkeypatch, fake, trouble)
+    payout = {"payout_id": pawapay.stable_id("payout", "b-1", 1), "phone": "250783456789", "network": "MTN_MOMO_RWA",
+              "amount": 20000, "currency": "RWF", "reference": "FCH-7K2Q9M"}
+    # What PawaPay answers a token it doesn't know: HTTP 401, a reason, no status.
+    answer["now"] = (401, {"failureReason": {"failureCode": "AUTHENTICATION_ERROR",
+                                             "failureMessage": "The API token in the request is invalid."}})
+    refused = pawapay.create_payout(**payout)
+    assert refused["status"] == "REJECTED"
+    assert pawapay.failure(refused) == "AUTHENTICATION_ERROR: The API token in the request is invalid."
+    with pytest.raises(pawapay.PawaPayError, match="API token"):  # asking where something stands still says so
+        pawapay.get_payout(payout["payout_id"])
+    for code, body in ((403, b"<html>Forbidden</html>"), (429, {"failureReason": "Too many requests"})):
+        answer["now"] = (code, body)  # no reason Fichua can read: still a refusal
+        assert pawapay.failure(pawapay.create_payout(**payout)) == f"HTTP_{code}"
+    answer["now"] = (400, {"payoutId": payout["payout_id"], "status": "REJECTED",
+                           "failureReason": {"failureCode": "INVALID_AMOUNT"}})
+    assert pawapay.failure(pawapay.create_payout(**payout)) == "INVALID_AMOUNT"  # PawaPay's own refusal, as it is
+    for code in (408, 409, 500, 503):  # PawaPay may have it: unknown, asked again later with the same id
+        answer["now"] = (code, {})
+        with pytest.raises(pawapay.PawaPayError):
+            pawapay.create_payout(**payout)
+    answer.clear()
+    assert pawapay.create_payout(**payout)["status"] == "ACCEPTED"
+
+
+def test_a_payout_pawapay_turns_away_goes_back_to_the_team(fake, admin, monkeypatch):
+    offer = _offer(14)
+    hotel = offer["hotel"]["id"]
+    admin.post(f"/admin/approvals/{hotel}/payout", data={"payout_network": "MTN_MOMO_RWA",
+                                                         "payout_phone": "0783 456 789"})
+    try:
+        ref, _, checkout_id, _ = _book(fake, 14)
+        fake.pay(checkout_id)
+        mine = pawapay.stable_id("payout", _booking(ref)["id"], 1)
+        refusal = {}
+
+        def trouble(url, method, path, body):
+            if method == "POST" and path == "/v2/payouts" and body["payoutId"] == mine:
+                if not refusal:
+                    raise TimeoutError("timed out")  # no answer: PawaPay may or may not have it
+                raise _http_error(url, 403, {"failureReason": {"failureCode": "AUTHORISATION_ERROR"}})
+
+        _over_the_wire(monkeypatch, fake, trouble)
+        guest.get(f"/pay/mobile/return/{checkout_id}")  # confirms the booking, then pays the host at once
+        with db.connect() as conn:
+            p = conn.one("SELECT * FROM payouts WHERE provider_ref = :r", {"r": mine})
+        assert p["status"] == "sending" and "no answer yet" in p["note"]
+        # The check finds PawaPay never got it and sends it again; this time PawaPay turns it away.
+        refusal["now"] = True
+        with db.connect() as conn:
+            assert payouts.sync(conn, mine) == "due"
+            p = conn.one("SELECT * FROM payouts WHERE id = :id", {"id": p["id"]})
+        assert p["method"] == "manual" and not p["provider_ref"]
+        assert "Mobile money payout failed (AUTHORISATION_ERROR)" in p["note"]
+        # Sent again from Finance (a new id), and turned away at once: back to the team, not stuck at "Sending".
+        mine = pawapay.stable_id("payout", _booking(ref)["id"], 2)
+        admin.post(f"/admin/payouts/{p['id']}/send")
+        with db.connect() as conn:
+            p = conn.one("SELECT * FROM payouts WHERE id = :id", {"id": p["id"]})
+        assert p["status"] == "due" and p["attempts"] == 2 and not p["provider_ref"]
+        assert "PawaPay refused the payout (AUTHORISATION_ERROR)" in p["note"]
+    finally:
+        admin.post(f"/admin/approvals/{hotel}/payout", data={"payout_network": "", "payout_phone": ""})
 
 
 def test_the_daily_check_catches_a_missed_callback(fake):
