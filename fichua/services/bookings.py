@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from urllib.parse import quote, urlencode
 
 from ..db import Connection, utcnow
-from . import app_settings, catalog, currency, mobile_money, notify, payments, payouts, policies
+from . import app_settings, catalog, currency, mobile_money, notify, pawapay, payments, payouts, policies, taxes
 from .dates import Stay
 
 _REF_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O/1/I/L confusion
@@ -80,7 +80,11 @@ def create_booking(conn: Connection, stay: Stay, room_type_id: str, *, guest_nam
                            else f"Sorry — fewer than {stay.rooms} of these rooms are left for these dates. "
                                 "Please pick another room or fewer rooms.")
     offline = source == "offline"
+    # A Fichua booking carries the taxes due in the place's country, which Fichua collects and pays (services/taxes.py).
+    # An offline booking is paid at the hotel, outside Fichua: no taxes through Fichua, just the agreed amount.
+    lines = [] if offline else live[0]["taxes"]
     total = round(float(agreed_amount), 2) if offline and agreed_amount else round(live[0]["total_price"], 2)
+    room_total = total if offline else round(live[0]["room_total"], 2)
     hold = int(app_settings.get_float(conn, "hold_minutes") or 35)
     booking = {
         "id": str(uuid.uuid4()),
@@ -94,6 +98,8 @@ def create_booking(conn: Connection, stay: Stay, room_type_id: str, *, guest_nam
         "guests": stay.guests,
         "rooms": stay.rooms,
         "total_price": total,
+        "room_total": room_total,
+        "tax_total": taxes.total(lines),
         "currency": "USD",
         "guest_name": guest_name.strip(),
         "guest_email": guest_email.strip().lower(),
@@ -110,17 +116,20 @@ def create_booking(conn: Connection, stay: Stay, room_type_id: str, *, guest_nam
     }
     conn.run(
         "INSERT INTO bookings (id, reference, access_token, hotel_id, room_type_id, check_in, check_out, nights, "
-        "guests, rooms, total_price, currency, guest_name, guest_email, guest_phone, special_requests, status, source, "
-        "payment_status, hold_expires_at, offline_source, guest_language, invoice_company, invoice_tax_id, "
-        "invoice_address, invoice_reference) VALUES (:id, :reference, :access_token, "
-        ":hotel_id, :room_type_id, :check_in, :check_out, :nights, :guests, :rooms, :total_price, :currency, "
-        ":guest_name, :guest_email, :guest_phone, :special_requests, :status, :source, :payment_status, "
-        ":hold_expires_at, :offline_source, :guest_language, :invoice_company, :invoice_tax_id, :invoice_address, "
-        ":invoice_reference)", booking)
+        "guests, rooms, total_price, room_total, tax_total, currency, guest_name, guest_email, guest_phone, "
+        "special_requests, status, source, payment_status, hold_expires_at, offline_source, guest_language, "
+        "invoice_company, invoice_tax_id, invoice_address, invoice_reference) VALUES (:id, :reference, :access_token, "
+        ":hotel_id, :room_type_id, :check_in, :check_out, :nights, :guests, :rooms, :total_price, :room_total, "
+        ":tax_total, :currency, :guest_name, :guest_email, :guest_phone, :special_requests, :status, :source, "
+        ":payment_status, :hold_expires_at, :offline_source, :guest_language, :invoice_company, :invoice_tax_id, "
+        ":invoice_address, :invoice_reference)", booking)
     conn.run_many(
         "INSERT INTO booking_nights (booking_id, room_type_id, stay_date, units) VALUES (:b, :rt, :d, :u)",
         [{"b": booking["id"], "rt": room_type_id, "d": stay.check_in + timedelta(days=i), "u": stay.rooms}
          for i in range(stay.nights)])
+    if lines:
+        taxes.save(conn, booking["id"], lines)
+    booking["taxes"] = lines
     return booking
 
 
@@ -140,11 +149,16 @@ def confirm_payment(conn: Connection, booking_id: str, *, provider: str, provide
     pct = hotel.get("commission_pct")
     pct = float(pct) if pct is not None else app_settings.get_float(conn, "commission_pct")
     total = float(b["total_price"])
-    commission = round(total * pct / 100.0, 2)
+    # Fichua's fee and the host's payout come from the host's price; the taxes go to the authorities.
+    host_price = float(b["room_total"]) if b.get("room_total") is not None else total
+    commission = round(host_price * pct / 100.0, 2)
     conn.run("UPDATE bookings SET status = 'confirmed', payment_status = 'paid', paid_at = :t, "
              "hold_expires_at = NULL, commission_pct = :pct, commission_amount = :c, payout_amount = :p "
-             "WHERE id = :id", {"t": utcnow(), "pct": pct, "c": commission, "p": round(total - commission, 2),
+             "WHERE id = :id", {"t": utcnow(), "pct": pct, "c": commission, "p": round(host_price - commission, 2),
                                 "id": booking_id})
+    # Real money owes real taxes; a test payment (no live keys) owes nothing.
+    taxes.on_paid(conn, booking_id, live=(provider == "stripe" and payments.card_is_live())
+                  or (provider == "pawapay" and pawapay.is_live()))
     conn.run("INSERT INTO payments (id, booking_id, provider, provider_ref, amount, currency, status, local_amount, "
              "local_currency) VALUES (:id, :b, :prov, :ref, :a, 'USD', 'paid', :la, :lc)",
              {"id": str(uuid.uuid4()), "b": booking_id, "prov": provider, "ref": provider_ref, "a": total,
@@ -238,6 +252,11 @@ def _decorate(conn: Connection, row: dict) -> dict:
     # The same, for pages to write in their own number style (web.local_money).
     row["paid_local_amount"] = float(pay["local_amount"]) if pay and pay["local_amount"] else None
     row["paid_local_currency"] = pay["local_currency"] if pay else None
+    # The taxes in the price, each with when Fichua pays it to its authority (or paid it). Bookings made before
+    # 8 Dec 2026 have none: their price had no taxes added.
+    row["tax_lines"] = taxes.booking_lines(conn, row["id"])
+    row["tax_total"] = float(row.get("tax_total") or 0)
+    row["room_total"] = float(row["room_total"]) if row.get("room_total") is not None else float(row["total_price"])
     row["full_address"] = catalog.full_address(row)
     row["map_url"] = catalog.map_links(row)["map_url"]
     row.update(contact_links(row))
@@ -273,6 +292,7 @@ def cancel_booking(conn: Connection, reference: str, token: str) -> dict:
         if payment:
             conn.run("UPDATE payments SET status = 'refunded' WHERE id = :id", {"id": payment["id"]})
         refunded = True
+        taxes.on_refund(conn, booking["id"], booking["reference"])  # the taxes went back with the payment
     conn.run("UPDATE bookings SET status = 'cancelled', payment_status = :ps WHERE id = :id",
              {"ps": "refunded" if refunded else booking["payment_status"], "id": booking["id"]})
     payouts.on_cancel(conn, booking["id"])

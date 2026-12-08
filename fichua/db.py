@@ -106,6 +106,13 @@ COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
     ("hotels", "payout_network", "TEXT"),                 # PawaPay's code, e.g. MTN_MOMO_RWA
     ("hotels", "payout_phone", "TEXT"),                   # digits with the country code, e.g. 250783456789
     ("hotels", "payout_name", "TEXT"),                    # the name on the account
+    # Taxes on stays (8 Dec 2026, services/taxes.py). The price before taxes and the taxes added to it; total_price
+    # stays what the traveller pays. Old bookings have no room_total: their total had no taxes added.
+    ("bookings", "room_total", "NUMERIC(10,2)"),
+    ("bookings", "tax_total", "NUMERIC(10,2) DEFAULT 0"),
+    # Set by the team: the place charges VAT (registered for it), and in Côte d'Ivoire its class for the night tax.
+    ("hotels", "vat_registered", "BOOLEAN"),
+    ("hotels", "tax_class", "TEXT"),
 ]
 
 # Run on every start, so each must be safe to repeat. The synthetic seed (no owner, no phone, never approved,

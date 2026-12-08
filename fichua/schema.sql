@@ -270,3 +270,46 @@ CREATE TABLE IF NOT EXISTS place_tips (
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (hotel_id, slot)
 );
+
+-- Taxes on stays (8 Dec 2026): each tax a booking carries, as the traveller saw it before paying (the rules are in
+-- services/taxes.py). Fichua collects them with the payment and pays them directly to the authority named; the
+-- booking's room_total and tax_total are on `bookings` (db.COLUMN_MIGRATIONS).
+CREATE TABLE IF NOT EXISTS booking_taxes (
+    id              TEXT PRIMARY KEY,
+    booking_id      TEXT NOT NULL REFERENCES bookings(id),
+    rule_id         TEXT NOT NULL,                        -- e.g. RW-TOURISM (services/taxes.py)
+    country         TEXT NOT NULL,
+    name            TEXT NOT NULL,                        -- in English, for the records: "Tourism tax"
+    authority       TEXT NOT NULL,                        -- who receives it, in English
+    method          TEXT NOT NULL,                        -- percent | room_night
+    rate            NUMERIC(6,3),                         -- the percentage, for percent taxes
+    unit_local      NUMERIC(14,2),                        -- the amount a night, when every night had the same
+    nights          INTEGER,
+    rooms           INTEGER,
+    amount          NUMERIC(10,2) NOT NULL,               -- what the traveller paid for it, in US dollars
+    local_amount    NUMERIC(14,2) NOT NULL,               -- what the authority receives, in its currency
+    local_currency  TEXT NOT NULL,                        -- RWF | XOF
+    status          TEXT NOT NULL,                        -- pending | due | paid | void | test
+    period          TEXT,                                 -- YYYY-MM: the month the traveller paid (declared then)
+    remittance_id   TEXT,                                 -- tax_remittances.id, once Fichua has paid it
+    note            TEXT,                                 -- e.g. a refund taken off the next payment
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_booking_taxes_booking ON booking_taxes (booking_id);
+CREATE INDEX IF NOT EXISTS idx_booking_taxes_status ON booking_taxes (status, period);
+
+-- Each payment Fichua makes to a tax authority: one tax, one month, one place (the place's tax number, when the tax is
+-- paid on its account). Travellers' booking pages show the date and the authority's reference.
+CREATE TABLE IF NOT EXISTS tax_remittances (
+    id              TEXT PRIMARY KEY,
+    rule_id         TEXT NOT NULL,
+    period          TEXT NOT NULL,                        -- YYYY-MM
+    hotel_id        TEXT REFERENCES hotels(id),
+    amount          NUMERIC(14,2) NOT NULL,               -- paid, in the authority's currency
+    currency        TEXT NOT NULL,
+    paid_on         DATE NOT NULL,
+    reference       TEXT NOT NULL,                        -- the authority's receipt or payment number
+    note            TEXT,
+    recorded_by     TEXT,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

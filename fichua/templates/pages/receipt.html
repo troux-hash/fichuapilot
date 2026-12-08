@@ -36,7 +36,12 @@
       <tbody>
         <tr><td>{{ booking.room_name }}{% if (booking.rooms or 1) > 1 %} × {{ booking.rooms }}{% endif %}, {{ tn(booking.nights, "1 night", "{n} nights") }}
           ({{ t("{start} to {end}", start=fdate(booking.check_in, 'long'), end=fdate(booking.check_out, 'long')) }}), {{ tn(booking.guests, "1 guest", "{n} guests") }}</td>
-          <td class="num">{{ price(booking.total_price) }}</td></tr>
+          <td class="num">{{ price(booking.room_total) }}</td></tr>
+        {# Each tax on its own line, with who receives it and where its payment stands (8 Dec 2026). #}
+        {% for line in booking.tax_lines %}
+        <tr><td>{{ tax_name(line) }}{% if line.rule %} <span class="muted">({{ line.rule.official }})</span>{% endif %}<br><span class="muted small">{{ tax_basis(line) }} · {{ t("Paid to: {authority}", authority=tax_authority(line)) }}{% if line.status == 'paid' %} · {{ t("Paid on {date}", date=fdate(line.paid_on, 'long')) }}{% if line.paid_reference %} · {{ t("receipt {ref}", ref=line.paid_reference) }}{% endif %}{% elif line.status == 'due' %} · {{ t("Fichua pays it by {date}", date=fdate(line.due_on, 'long')) }}{% endif %}</span></td>
+          <td class="num">{{ price(line.amount) }}</td></tr>
+        {% endfor %}
       </tbody>
       <tfoot>
         {% if booking.paid_by == 'pawapay' and booking.paid_local %}
@@ -47,7 +52,7 @@
         {% if booking.payment_status == 'refunded' %}<tr><th scope="row">{{ t("Refunded") }}</th><td class="num">−{{ price(booking.total_price) }}</td></tr>{% endif %}
       </tfoot>
     </table>
-    <p class="muted small receipt__note">{{ t("Prices are in US dollars and include every charge for the stay. This receipt confirms your payment through {company} for the stay above. For a tax invoice in the host’s name, ask {hotel} and quote {ref}.", company=company.company, hotel=booking.hotel_name, ref=booking.reference) }}</p>
+    <p class="muted small receipt__note">{{ t("Prices are in US dollars and include every charge for the stay. This receipt confirms your payment through {company} for the stay above. For a tax invoice in the host’s name, ask {hotel} and quote {ref}.", company=company.company, hotel=booking.hotel_name, ref=booking.reference) }}{% if booking.tax_lines %} {{ t("{company} pays the taxes above directly to the authorities named.", company=company.company) }}{% endif %}</p>
   </article>
 </div>
 {% endblock %}

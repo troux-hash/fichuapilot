@@ -1,0 +1,79 @@
+{% extends "admin/_layout.html" %}
+{% block atitle %}Taxes{% endblock %}
+{% block page_title %}Taxes{% endblock %}
+{% block page_sub %}<p>Collected from travellers with each payment, paid by Fichua to the authorities. Travellers see each tax's status on their booking.</p>{% endblock %}
+{# Taxes on stays (8 Dec 2026, services/taxes.py). Each booking keeps its tax lines; a paid booking's lines are owed for
+   the month the traveller paid, by the tax's due day of the next month. Recording a payment here marks every line in
+   that group paid, with the authority's receipt number, and the traveller's booking page shows it. Test bookings owe
+   nothing. A refund after a tax was paid leaves a credit (a negative line) to take off the next payment. #}
+{% block app_content %}
+{% if done %}<div class="alert alert-success" role="status">Payment recorded: {{ done }}. Travellers' booking pages now show the date and the receipt number.</div>{% endif %}
+{% if error %}<div class="alert alert-error" role="alert">Not recorded: {{ error }}</div>{% endif %}
+
+{% set late = owed|selectattr('late')|list %}
+<div class="stats">
+  <div class="stat stat--accent"><span>To pay</span><strong>{{ owed|length }}</strong><small>{{ owed|length }} tax{{ '' if owed|length == 1 else 'es' }} by month and place</small></div>
+  <div class="stat"><span>Late</span><strong>{{ late|length }}</strong><small>past the day the law sets</small></div>
+  <div class="stat"><span>Paid to authorities</span><strong>{{ paid|length }}</strong><small>payments recorded</small></div>
+  <div class="stat"><span>Test bookings</span><strong>{{ test.amount|usd }}</strong><small>{{ test.bookings }} booking{{ '' if test.bookings == 1 else 's' }}: nothing to pay</small></div>
+</div>
+
+<div class="alert alert-info" role="note"><strong>Before real money moves (Gate 0):</strong> a tax adviser confirms how Fichua declares and pays these, on whose account, and the open questions in docs/TAXES.md. Until then, payments recorded here are for tests.</div>
+
+<section class="panel panel-pad" style="display:grid;gap:var(--space-3)">
+  <h2>To pay</h2>
+  {% if owed %}
+  <div class="table-wrap"><table class="table table--fit">
+    <thead><tr><th>Tax</th><th>Month</th><th>Place</th><th class="num">Bookings</th><th class="num">Amount</th><th>Due</th><th>Record the payment</th></tr></thead>
+    <tbody>{% for g in owed %}
+      <tr><td><strong>{{ g.rule.name.en if g.rule else g.rule_id }}</strong><br><span class="muted small">{{ g.rule.authority.en if g.rule else '' }}</span></td>
+        <td class="nowrap">{{ (g.period ~ '-01')|nice_date('%b %Y') }}</td>
+        <td>{{ g.hotel_name }}{% if g.legal_name or g.tax_id %}<br><span class="muted small">{{ g.legal_name or '' }}{% if g.tax_id %} · tax no. {{ g.tax_id }}{% endif %}</span>{% endif %}</td>
+        <td class="num">{{ g.bookings }}</td>
+        <td class="num"><strong>{{ '{:,.0f}'.format(g.local_amount) }} {{ 'FCFA' if g.local_currency == 'XOF' else g.local_currency }}</strong><br><span class="muted small">{{ g.amount|usd }}</span>{% if g.amount < 0 %}<br><span class="pill pill--muted">Credit from a refund</span>{% endif %}</td>
+        <td>{{ g.due_on|nice_date('%d %b %Y') if g.due_on else '—' }}<br><span class="pill pill--{{ 'recover' if g.late else 'due' }}">{{ 'Late' if g.late else 'Due' }}</span></td>
+        <td><form class="tax-pay" method="post" action="/admin/taxes/pay" data-confirm="Record {{ '{:,.0f}'.format(g.local_amount) }} {{ 'FCFA' if g.local_currency == 'XOF' else g.local_currency }} paid to {{ g.rule.authority.en if g.rule else 'the authority' }}? Travellers' booking pages will show it as paid.">
+            <input type="hidden" name="rule_id" value="{{ g.rule_id }}"><input type="hidden" name="period" value="{{ g.period }}"><input type="hidden" name="hotel_id" value="{{ g.hotel_id }}">
+            <input class="input" type="date" name="paid_on" value="{{ today }}" max="{{ today }}" required aria-label="Paid on">
+            <input class="input" name="reference" required maxlength="80" placeholder="Receipt or payment no." aria-label="The authority's receipt or payment number">
+            <input class="input" name="note" maxlength="300" placeholder="Note (optional)" aria-label="Note">
+            <button class="btn btn-primary btn-sm" type="submit">Record payment</button>
+            <a class="btn btn-ghost btn-sm" href="/admin/taxes/export.csv?rule={{ g.rule_id }}&period={{ g.period }}&hotel={{ g.hotel_id }}">Bookings (CSV)</a>
+          </form></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <p class="muted" style="margin:0">Nothing to pay. Taxes appear here once a traveller pays with real money{{ ' (payments are tests for now)' if payments_mode != 'stripe' and mobile_mode != 'live' }}.</p>
+  {% endif %}
+</section>
+
+<section class="panel panel-pad" style="display:grid;gap:var(--space-3)">
+  <h2>Paid</h2>
+  {% if paid %}
+  <div class="table-wrap"><table class="table table--fit">
+    <thead><tr><th>Paid on</th><th>Tax</th><th>Month</th><th>Place</th><th class="num">Amount</th><th>Receipt no.</th><th>Recorded by</th></tr></thead>
+    <tbody>{% for p in paid %}
+      <tr><td>{{ p.paid_on|nice_date('%d %b %Y') }}</td><td>{{ p.rule.name.en if p.rule else p.rule_id }}</td><td class="nowrap">{{ (p.period ~ '-01')|nice_date('%b %Y') }}</td><td>{{ p.hotel_name or '—' }}</td>
+        <td class="num">{{ '{:,.0f}'.format(p.amount|float) }} {{ 'FCFA' if p.currency == 'XOF' else p.currency }}</td>
+        <td class="mono">{{ p.reference }}{% if p.note %}<br><span class="muted small">{{ p.note }}</span>{% endif %}</td><td>{{ p.recorded_by or '—' }}</td>
+        </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <p class="muted" style="margin:0">No payment recorded yet.</p>
+  {% endif %}
+</section>
+
+<section class="panel panel-pad" style="display:grid;gap:var(--space-3)">
+  <h2>The taxes Fichua adds</h2>
+  <p class="muted small" style="margin:0">Set in code (services/taxes.py), each with its law and source; travellers see them at <a href="/taxes" target="_blank" rel="noopener">/taxes</a>. VAT applies only to places marked as registered for VAT on their review page; in Côte d'Ivoire, the night tax follows the class set there.</p>
+  <div class="table-wrap"><table class="table table--fit">
+    <thead><tr><th>Country</th><th>Tax</th><th>How much</th><th>Paid to</th><th>Due</th></tr></thead>
+    <tbody>{% for r in rules %}
+      <tr><td>{{ r.country }}</td><td>{{ r.name.en }}{% if r.only == 'vat' %} <span class="pill pill--muted">VAT-registered places</span>{% endif %}<br><span class="muted small">{{ r.official }}</span></td>
+        <td>{% if r.method == 'percent' %}{{ '%g'|format(r.rate) }}% of the price before taxes{% elif r.bands %}{% for limit, amount in r.bands %}{{ '{:,}'.format(amount) }} FCFA a room a night{{ ' up to ' ~ '{:,}'.format(limit) ~ ' FCFA' if limit else ' above' }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% else %}{% for key, c in ci_classes.items() %}{{ c.label }}: {{ '{:,}'.format(c.amount) }} FCFA{% if not loop.last %}<br>{% endif %}{% endfor %}{% endif %}</td>
+        <td>{{ r.authority.en }}</td><td>by the {{ r.due_day }}th, next month</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

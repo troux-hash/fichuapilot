@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t("Taxes on stays") }} · {{ app_name }}{% endblock %}
+{% block meta %}
+<meta name="description" content="{{ t('Every tax on a stay in Rwanda, Benin and Côte d’Ivoire: how much it is, who receives it, and how Fichua pays it.') }}">
+<meta property="og:site_name" content="{{ app_name }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ t('Taxes on stays') }} · {{ app_name }}">
+<meta property="og:image" content="{{ base_url(request) }}/static/img/brand/share.png">
+{% endblock %}
+
+{# Taxes on stays (8 Dec 2026): transparency is part of Fichua. Every tax the rules in services/taxes.py add to a
+   host's price is listed here, with how it is worked out, who receives it, its law and the source it was checked
+   against: the same rules price every stay, so this page and the prices can't disagree. #}
+{% block content %}
+<div class="container help taxes-page">
+  <header class="help__head">
+    <p class="eyebrow">{{ t("Taxes on stays") }}</p>
+    <h1 class="page-title">{{ t("Every tax, shown and paid") }}</h1>
+    <p class="lede">{{ t("Every price on Fichua includes the taxes due on the stay. You see each one before you pay. Fichua collects it with your payment and pays it directly to the authority named.") }}</p>
+  </header>
+
+  <ol class="taxes-steps">
+    <li><strong>{{ t("Your host sets the price") }}</strong><span>{{ t("It’s before taxes. Fichua’s fee comes out of it, never out of the taxes.") }}</span></li>
+    <li><strong>{{ t("Fichua adds each tax") }}</strong><span>{{ t("Line by line, with its rate and who receives it, before you pay.") }}</span></li>
+    <li><strong>{{ t("Fichua pays the authorities") }}</strong><span>{{ t("By the date the law sets. Your booking page then shows the date and the receipt number.") }}</span></li>
+  </ol>
+
+  <nav class="help__actions" aria-label="{{ t('Countries') }}">
+    {% for g in groups %}<a class="help-action" href="#tax-{{ loop.index }}"><span><strong>{{ t(g.country) }}</strong><small>{{ tn(g.rules|length, "1 tax", "{n} taxes") }}</small></span></a>{% endfor %}
+  </nav>
+
+  {% for g in groups %}
+  <section class="taxes-country" aria-labelledby="tax-{{ loop.index }}">
+    <h2 id="tax-{{ loop.index }}">{{ t(g.country) }}</h2>
+    {% for r in g.rules %}
+    <article class="tax-rule">
+      <header class="tax-rule__head">
+        <h3>{{ pick(r.name) }}</h3>
+        {% if r.only == 'vat' %}<span class="badge badge--muted">{{ t("Only places registered for VAT") }}</span>{% endif %}
+      </header>
+      {% if r.method == 'percent' %}
+      <p class="tax-rule__rate">{{ t("{rate} of the price before taxes", rate=pct(r.rate)) }}</p>
+      {% elif r.bands %}
+      <p class="tax-rule__rate">{{ t("A set amount for each room and night") }}</p>
+      <ul class="tax-rule__bands">
+        {% for limit, amount in r.bands %}
+        <li>{% if limit %}{{ t("{amount} a room a night, when the night costs up to {limit}", amount=local_money(amount, 'XOF'), limit=local_money(limit, 'XOF')) }}{% else %}{{ t("{amount} a room a night above that", amount=local_money(amount, 'XOF')) }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="tax-rule__rate">{{ t("A set amount for each room and night") }}</p>
+      <ul class="tax-rule__bands">
+        {% for key, c in ci_classes.items() %}
+        <li>{{ t(c.label) }}: {{ t("{amount} a room a night", amount=local_money(c.amount, 'XOF')) }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <dl class="tax-rule__facts">
+        <div><dt>{{ t("Official name") }}</dt><dd>{{ r.official }}</dd></div>
+        <div><dt>{{ t("Who receives it") }}</dt><dd>{{ pick(r.authority) }}</dd></div>
+        <div><dt>{{ t("Applies to") }}</dt><dd>{{ pick(r.who) }}</dd></div>
+        <div><dt>{{ t("When Fichua pays it") }}</dt><dd>{{ t("By the {day}th of the following month", day=r.due_day) }}</dd></div>
+        <div><dt>{{ t("Law") }}</dt><dd>{{ r.law }}</dd></div>
+        <div><dt>{{ t("Source") }}</dt><dd><a href="{{ r.source }}" target="_blank" rel="noopener">{{ r.source.split('/')[2]|replace('www.', '') }}</a></dd></div>
+      </dl>
+    </article>
+    {% endfor %}
+  </section>
+  {% endfor %}
+
+  <section class="faq" aria-labelledby="tax-more">
+    <h2 id="tax-more">{{ t("Good to know") }}</h2>
+    <p>{{ t("VAT is added only for places registered for VAT. Our team checks the registration before adding it.") }}</p>
+    <p>{{ t("Taxes set in francs are shown in US dollars at Fichua’s exchange rate when you book.") }}</p>
+    <p>{{ t("If you cancel in time and get a full refund, the taxes are refunded with it.") }}</p>
+    <p>{{ t("Hosts set their prices before taxes. Fichua adds these taxes, collects them and pays them to the authorities for every booking made through Fichua.") }}</p>
+    <p class="muted small">{{ t("Rates checked on {date}. When a law changes, we change the rate here and in every price at once.", date=fdate(checked, 'long')) }}</p>
+  </section>
+</div>
+{% endblock %}

@@ -13,7 +13,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import i18n
 from .config import settings
-from .services import currency, kinds, mailer, pawapay, payments
+from .services import currency, kinds, mailer, pawapay, payments, taxes
 
 templates = Jinja2Templates(directory=str(Path(__file__).with_name("templates")))
 
@@ -210,12 +210,43 @@ def is_pilot() -> bool:
     return not payments.is_live()
 
 
-def money_split(total, commission_pct) -> dict:
-    """Where the traveller's money goes (Brief 3 v3): what the host receives and Fichua's fee, paid by the host."""
+def money_split(total, commission_pct, taxes=0) -> dict:
+    """Where the traveller's money goes (Brief 3 v3): what the host receives, the taxes Fichua pays to the authorities
+    (services/taxes.py) and Fichua's fee. The fee comes out of the host's price (`total - taxes`), never the taxes.
+    The *_share figures are parts of the total, for the bars; without a total they follow the host's price alone."""
     pct = float(commission_pct if commission_pct is not None else 7)
-    fee = round(float(total or 0) * pct / 100, 2) if total else None
-    return {"pct": pct, "host_pct": round(100 - pct, 2), "total": total, "fee": fee,
-            "host": round(float(total) - fee, 2) if total else None}
+    if not total:
+        return {"pct": pct, "host_pct": round(100 - pct, 2), "total": total, "fee": None, "host": None, "taxes": 0,
+                "room": None, "host_share": round(100 - pct, 2), "tax_share": 0, "fee_share": pct}
+    total = float(total)
+    tax = round(float(taxes or 0), 2)
+    room = round(total - tax, 2)
+    fee = round(room * pct / 100, 2)
+    host = round(room - fee, 2)
+    return {"pct": pct, "host_pct": round(100 - pct, 2), "total": total, "fee": fee, "host": host, "taxes": tax,
+            "room": room, "host_share": round(host / total * 100, 2), "tax_share": round(tax / total * 100, 2),
+            "fee_share": round(fee / total * 100, 2)}
+
+
+def tax_name(line: dict) -> str:
+    """A tax's name in the page's language ('Tourism tax', 'Taxe touristique'), from its rule in services/taxes.py."""
+    rule = taxes.BY_ID.get(line.get("rule_id") or line.get("id"))
+    return i18n.pick(rule["name"]) if rule else (line.get("name") or "")
+
+
+def tax_authority(line: dict) -> str:
+    """Who Fichua pays the tax to, in the page's language."""
+    rule = taxes.BY_ID.get(line.get("rule_id") or line.get("id"))
+    return i18n.pick(rule["authority"]) if rule else (line.get("authority") or "")
+
+
+def tax_basis(line: dict) -> str:
+    """How a stay's tax is worked out: '3% of the price before taxes', '1,500 FCFA a room a night'."""
+    if line.get("rate") is not None:
+        return i18n.t("{rate} of the price before taxes", rate=i18n.pct(float(line["rate"])))
+    if line.get("unit_local"):
+        return i18n.t("{amount} a room a night", amount=local_money(float(line["unit_local"]), line.get("local_currency")))
+    return i18n.t("by each night’s price")
 
 
 def help_link() -> str | None:
@@ -244,7 +275,7 @@ templates.env.globals["trust_partners"] = trust_partners
 templates.env.globals.update(
     t=i18n.t, tn=i18n.tn, pick=i18n.pick, fdate=i18n.fdate, frange=i18n.frange, price=i18n.money,
     number=i18n.number, pct=i18n.pct, join_words=i18n.join, local_price=local_price, local_money=local_money,
-    money_split=money_split,
+    money_split=money_split, tax_name=tax_name, tax_authority=tax_authority, tax_basis=tax_basis,
     money_pair=money_pair, img_srcset=img_srcset, is_pilot=is_pilot,
     kinds=kinds, KINDS=kinds.KINDS, TAGS=kinds.TAGS,
     langs=i18n.LANGS, lang_names=i18n.NAMES, lang_short=i18n.SHORT, html_langs=i18n.HTML_LANG,

@@ -69,7 +69,9 @@ def _offers(conn: Connection, stay: Stay, destination: str | None) -> list[dict]
         offers.append({
             "hotel": hotel,
             "room": room,
+            # What the traveller pays, taxes included; room_total is the host's price before them (services/taxes.py).
             "total_price": round(a["total_price"], 2),
+            "room_total": a["room_total"], "tax_total": a["tax_total"], "taxes": a["taxes"],
             "per_night": round(a["total_price"] / stay.nights, 2),
             # Every night at the same price: "$165/night"; otherwise the card says it is an average.
             "even_nights": len(set(a.get("nightly") or [])) <= 1,

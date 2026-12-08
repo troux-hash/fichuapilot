@@ -226,34 +226,70 @@
 {% endif %}
 {% endmacro %}
 
-{# The money on a card: one bar and one line, the host's share first (F21). #}
-{% macro money_bar(total, commission) %}
-{% set split = money_split(total, commission) %}
+{# The money on a card: one bar and one line, the host's share first (F21), then the taxes Fichua pays to the
+   authorities (8 Dec 2026). #}
+{% macro money_bar(total, commission, taxes=0) %}
+{% set split = money_split(total, commission, taxes) %}
 <div class="money-bar">
-  <span class="money-bar__track" aria-hidden="true"><span style="width:{{ split.host_pct }}%"></span></span>
-  <span class="money-bar__text">{% if split.total %}{{ t("Host gets {host} of {total}", host=price(split.host), total=price(split.total)) }}{% else %}{{ t("Host gets {pct} of what you pay", pct=pct(split.host_pct)) }}{% endif %}</span>
+  <span class="money-bar__track" aria-hidden="true"><span style="width:{{ split.host_share }}%"></span>{% if split.taxes %}<span class="money-bar__tax" style="width:{{ split.tax_share }}%"></span>{% endif %}</span>
+  <span class="money-bar__text">{% if split.total %}{{ t("Host gets {host} of {total}", host=price(split.host), total=price(split.total)) }}{% if split.taxes %} · {{ t("{amount} in taxes", amount=price(split.taxes)) }}{% endif %}{% else %}{{ t("Host gets {pct} of the price before taxes", pct=pct(split.host_pct)) }}{% endif %}</span>
 </div>
 {% endmacro %}
 
-{# Where the traveller's money goes (Brief 3 v3): a receipt with the same figures travellers and hosts see (F21). #}
-{% macro money_panel(total, commission, compact=false, suffix='') %}
-{% set split = money_split(total, commission) %}
+{# Where the traveller's money goes (Brief 3 v3): a receipt with the same figures travellers and hosts see (F21).
+   Since 8 Dec 2026 the taxes have their own row: Fichua collects them and pays them to the authorities. #}
+{% macro money_panel(total, commission, compact=false, suffix='', taxes=0) %}
+{% set split = money_split(total, commission, taxes) %}
 {% set id = 'money-title-' ~ ('c' if compact else 'f') ~ suffix %}
 <section class="money-panel money-panel--receipt{% if compact %} money-panel--compact{% endif %}" aria-labelledby="{{ id }}">
   <h2 class="money-panel__title" id="{{ id }}">{{ t("Where your money goes") }}</h2>
-  <div class="money-panel__bar" aria-hidden="true"><span style="flex-grow:{{ split.host_pct }}"></span><span style="flex-grow:{{ split.pct }}"></span></div>
+  <div class="money-panel__bar" aria-hidden="true"><span style="flex-grow:{{ split.host_share }}"></span>{% if split.taxes %}<span class="money-panel__tax" style="flex-grow:{{ split.tax_share }}"></span>{% endif %}<span style="flex-grow:{{ split.fee_share }}"></span></div>
   <dl class="money-panel__rows">
     {% if split.total %}
     <div><dt>{{ t("You pay") }}</dt><dd>{{ price(split.total) }}</dd></div>
     <div><dt>{{ t("Your host receives") }}</dt><dd>{{ price(split.host) }} <span class="muted">({{ pct(split.host_pct) }})</span></dd></div>
+    {% if split.taxes %}<div><dt>{{ t("Taxes, paid to the authorities") }}</dt><dd>{{ price(split.taxes) }}</dd></div>{% endif %}
     <div><dt>{{ t("Fichua’s fee") }}</dt><dd>{{ price(split.fee) }} <span class="muted">({{ pct(split.pct) }})</span></dd></div>
     {% else %}
-    <div><dt>{{ t("Your host receives") }}</dt><dd>{{ t("{pct} of what you pay", pct=pct(split.host_pct)) }}</dd></div>
+    <div><dt>{{ t("Your host receives") }}</dt><dd>{{ t("{pct} of the price before taxes", pct=pct(split.host_pct)) }}</dd></div>
+    <div><dt>{{ t("Taxes, paid to the authorities") }}</dt><dd>{{ t("As the law sets them") }}</dd></div>
     <div><dt>{{ t("Fichua’s fee") }}</dt><dd>{{ pct(split.pct) }}</dd></div>
     {% endif %}
   </dl>
-  <p class="muted small">{{ t("Your host pays Fichua’s fee. It’s never added to your price.") }} {{ t("Fichua secures your payment.") }}</p>
+  <p class="muted small money-panel__note">{{ t("Your host pays Fichua’s fee. It’s never added to your price.") }} {{ t("Fichua pays the taxes to the authorities itself.") }} {{ t("Fichua secures your payment.") }} <a href="/taxes">{{ t("Taxes by country") }}</a></p>
 </section>
+{% endmacro %}
+
+{# A booking's taxes and where each one stands (8 Dec 2026): collected with the payment, then due by a date, then paid
+   to the authority on a date with its receipt number, so travellers can see Fichua paid it. #}
+{% macro booking_taxes(booking) %}
+{% if booking.tax_lines %}
+<section class="booking-taxes" aria-labelledby="taxes-title">
+  <h3 class="booking-taxes__title" id="taxes-title">{{ t("Taxes on your stay") }}</h3>
+  <ul class="booking-taxes__list">
+    {% for line in booking.tax_lines %}
+    <li>
+      <span><strong>{{ tax_name(line) }}</strong> · {{ price(line.amount) }}<span class="tax-row__how">{{ tax_basis(line) }} · {{ t("Paid to: {authority}", authority=tax_authority(line)) }}</span></span>
+      <span class="booking-taxes__status booking-taxes__status--{{ line.status }}">
+        {%- if line.status == 'paid' %}{{ t("Paid on {date}", date=fdate(line.paid_on, 'long')) }}{% if line.paid_reference %} · {{ t("receipt {ref}", ref=line.paid_reference) }}{% endif %}
+        {%- elif line.status == 'due' %}{{ t("Fichua pays it by {date}", date=fdate(line.due_on, 'long')) }}
+        {%- elif line.status == 'test' %}{{ t("Test booking: nothing is paid") }}
+        {%- elif line.status == 'void' %}{{ t("Refunded with your booking") }}
+        {%- else %}{{ t("Collected when you pay") }}{% endif -%}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="muted small">{{ t("Fichua collects these taxes with your payment and pays them to the authorities itself. Your host doesn’t add them again.") }} <a href="/taxes">{{ t("Taxes by country") }}</a></p>
+</section>
+{% endif %}
+{% endmacro %}
+
+{# A stay's taxes as receipt rows (8 Dec 2026): each by its name, how it is worked out and who Fichua pays it to. #}
+{% macro tax_rows(lines) %}
+{% for line in lines %}
+<div class="tax-row"><dt>{{ tax_name(line) }}<span class="tax-row__how">{{ tax_basis(line) }} · {{ t("Paid to: {authority}", authority=tax_authority(line)) }}</span></dt><dd>{{ price(line.amount) }}</dd></div>
+{% endfor %}
 {% endmacro %}
 
 {# One place in the results, compact and host-first (F12, F14): photo, seal, kind, name, host, price, checks, money. #}
@@ -262,6 +298,7 @@
 {% set link = h.path ~ '?' ~ qs(base) %}
 {% set c = h.commission_pct if h.commission_pct is not none else commission %}
 {% set total = item.offer.total_price if (dated and item.offer) else none %}
+{% set tax = item.offer.tax_total if (dated and item.offer) else 0 %}
 <article class="place-card{% if h.demo %} place-card--demo{% endif %}">
   <div class="place-card__media">
     <div class="photo-strip">{% for img in h.images[:3] %}{{ photo(img, t('{name}, photo {n}', name=h.name, n=loop.index)) }}{% endfor %}</div>
@@ -277,7 +314,7 @@
     <div class="place-price">{{ place_price(item, stay, dated, h.country) }}</div>
     {% if dated and item.offer %}<p class="small place-card__terms">{% if item.offer.free_until %}{{ t("Free cancellation until {date}", date=fdate(item.offer.free_until, 'short')) }}{% else %}{{ t("Non-refundable") }}{% endif %}</p>{% endif %}
     <p class="place-card__trust{% if h.demo %} is-demo{% endif %}">{{ verified_line(v, h) }}</p>
-    {{ money_bar(total, c) }}
+    {{ money_bar(total, c, tax) }}
     <div class="place-card__actions">
       <a class="btn btn-secondary" href="{{ link }}">{{ t("See the place") }}</a>
       {% if item.can_ask %}{{ ask_link(h, stay, t("Ask on WhatsApp"), query=base) }}{% endif %}
@@ -295,6 +332,7 @@
     {% set pair = money_pair(cheapest.total_price, hotel.country) %}
     <p class="price-box__main">{{ t("{total} for {nights}", total=pair.main, nights=tn(stay.nights, "1 night", "{n} nights")) }}{% if stay.rooms > 1 %}, {{ tn(stay.rooms, "1 room", "{n} rooms") }}{% endif %}</p>
     <p class="muted small">{{ frange(stay.check_in, stay.check_out) }} · {{ tn(stay.guests, "1 guest", "{n} guests") }} · {{ night_price(cheapest.per_night, cheapest.even_nights) }}{% if pair.sub %} · {{ pair.sub }}{% endif %}</p>
+    {% if cheapest.taxes %}<p class="muted small">{{ t("Taxes included: {amount}, paid by Fichua to the authorities.", amount=price(cheapest.tax_total)) }}</p>{% endif %}
     {% if pair.local_first %}<p class="muted small">{{ t("One price for everyone. Cards are charged in US dollars.") }}</p>{% endif %}
   {% else %}
     <p class="price-box__main">{{ t("Not available for these dates") }}</p>
@@ -306,7 +344,7 @@
     <a class="btn btn-book btn-block" href="#rooms">{{ t("See rooms and book") }}</a>
     {% if can_ask %}{{ ask_link(hotel, stay, t("Ask on WhatsApp"), cls='btn-whatsapp-outline btn-block', query=ask_query) }}{% endif %}
   </div>
-  {{ money_panel(cheapest.total_price if cheapest else none, commission, compact=true, suffix=suffix) }}
+  {{ money_panel(cheapest.total_price if cheapest else none, commission, compact=true, suffix=suffix, taxes=cheapest.tax_total if cheapest else 0) }}
 </section>
 {% endmacro %}
 

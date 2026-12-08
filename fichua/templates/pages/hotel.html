@@ -111,6 +111,7 @@
           <div class="price">
             <span class="price__total">{{ t("{total} total", total=price(r.total_price)) }}</span>
             <span class="price__meta">{% if stay.rooms > 1 %}{{ tn(stay.rooms, "1 room", "{n} rooms") }} · {% endif %}{{ tn(stay.nights, "1 night", "{n} nights") }} · {{ ui.night_price(r.per_night, r.even_nights) }} · {{ t("all-in") }}</span>
+            {% if r.tax_total %}<span class="price__meta">{{ t("Includes {amount} in taxes", amount=price(r.tax_total)) }}</span>{% endif %}
             {% set loc = local_price(r.total_price, hotel.country) %}{% if loc %}<span class="price__local">{{ loc }}</span>{% endif %}
           </div>
           {% if hotel.demo and not is_pilot() %}<span class="muted small">{{ t("Demo place: not bookable") }}</span>
@@ -140,7 +141,7 @@
   </section>
   {% endif %}
   {# Phones: where the money goes, which laptops see in the booking box beside the page. #}
-  <div class="only-phone">{{ ui.money_panel(cheapest.total_price if cheapest else none, commission, compact=true, suffix='p') }}</div>
+  <div class="only-phone">{{ ui.money_panel(cheapest.total_price if cheapest else none, commission, compact=true, suffix='p', taxes=cheapest.tax_total if cheapest else 0) }}</div>
 
   {{ ui.tips(hotel, tips) }}
 

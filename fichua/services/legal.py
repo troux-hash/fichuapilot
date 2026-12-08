@@ -8,7 +8,7 @@ from ..db import Connection
 from . import app_settings
 from .partners import POLICIES
 
-LAST_UPDATED = date(2026, 11, 21)
+LAST_UPDATED = date(2026, 12, 8)  # taxes on stays
 
 
 def facts(conn: Connection) -> dict:

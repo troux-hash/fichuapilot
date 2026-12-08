@@ -28,7 +28,9 @@
 
 <div class="stats">
   <div class="stat stat--accent"><span>Paid by guests</span><strong>{{ totals.gross|usd }}</strong><small>{{ totals.bookings }} booking{{ '' if totals.bookings == 1 else 's' }} · {{ totals.nights }} night{{ '' if totals.nights == 1 else 's' }}</small></div>
-  <div class="stat"><span>Fichua commission</span><strong>{{ totals.commission|usd }}</strong><small>{{ '%.1f'|format(totals.commission / totals.gross * 100) if totals.gross else '0' }}% of sales</small></div>
+  {% set sales = totals.gross - totals.taxes %}
+  <div class="stat"><span>Fichua commission</span><strong>{{ totals.commission|usd }}</strong><small>{{ '%.1f'|format(totals.commission / sales * 100) if sales > 0 else '0' }}% of sales before taxes</small></div>
+  <div class="stat"><span>Taxes collected</span><strong>{{ totals.taxes|usd }}</strong><small><a href="/admin/taxes">paid to the authorities →</a></small></div>
   <div class="stat"><span>Paid out to hotels</span><strong>{{ totals.payout_sent|usd }}</strong><small>{{ totals.payout_pending|usd }} still to send</small></div>
   <div class="stat"><span>Refunded</span><strong>{{ totals.refunded|usd }}</strong><small>cancelled bookings</small></div>
   {% if f.source != 'fichua' %}<div class="stat"><span>Taken by hotels</span><strong>{{ totals.offline_value|usd }}</strong><small>no commission</small></div>{% endif %}
@@ -72,8 +74,8 @@
 <section class="panel panel-pad" style="display:grid;gap:var(--space-3)">
   <h2>By hotel</h2>
   <div class="table-wrap"><table class="table table--fit">
-    <thead><tr><th>Hotel</th><th>Country</th><th class="num">Bookings</th><th class="num">Paid by guests</th><th class="num">Commission</th></tr></thead>
-    <tbody>{% for h in by_hotel %}<tr><td>{{ h.hotel_name }}</td><td>{{ h.country }}</td><td class="num">{{ h.bookings }}</td><td class="num">{{ h.gross|usd }}</td><td class="num">{{ h.commission|usd }}</td></tr>{% endfor %}</tbody>
+    <thead><tr><th>Hotel</th><th>Country</th><th class="num">Bookings</th><th class="num">Paid by guests</th><th class="num">Taxes</th><th class="num">Commission</th></tr></thead>
+    <tbody>{% for h in by_hotel %}<tr><td>{{ h.hotel_name }}</td><td>{{ h.country }}</td><td class="num">{{ h.bookings }}</td><td class="num">{{ h.gross|usd }}</td><td class="num">{{ h.taxes|usd }}</td><td class="num">{{ h.commission|usd }}</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
 {% endif %}

@@ -9,6 +9,7 @@
   <h2>1. Booking</h2>
   <ul>
     <li>Prices are in US dollars and are the total for your stay. The amount in Rwandan francs or CFA francs is only an estimate at today's rate.</li>
+    <li>The total includes the taxes due on the stay, such as Rwanda's tourism tax. Before you pay, you see each one with its rate and the authority that receives it. We collect them with your payment and pay them to those authorities ourselves, and your booking page shows when each one is paid. See <a href="/taxes">Taxes by country</a>.</li>
     <li>While you pay, we hold the room for {{ legal.hold_minutes }} minutes. Your booking is confirmed only when your payment succeeds.</li>
     <li>After payment you get a booking page, and we send the confirmation to the WhatsApp number you give us. You can always find your booking again with your reference and email on <a href="/manage">Manage booking</a>.</li>
     <li>Check the guest name, dates and number of guests before you pay.</li>
@@ -17,7 +18,7 @@
 <section id="payment" class="legal__section">
   <h2>2. Payment</h2>
   <ul>
-    <li>You pay the full amount when you book. Nothing more is due to the hotel for the room. Extras you buy at the hotel are paid to the hotel.</li>
+    <li>You pay the full amount when you book. Nothing more is due to the hotel for the room or its taxes. Extras you buy at the hotel are paid to the hotel.</li>
     <li>Payments are processed by Stripe. Your card is charged in US dollars, and your bank may add a currency conversion fee. Fichua never sees or stores your full card number.</li>
     {% if mobile_money_on() %}<li>Mobile money payments are processed by PawaPay, in the hotel's local currency (Rwandan francs or CFA francs), for the amount shown before you pay. You approve each payment on your own phone.</li>{% endif %}
   </ul>

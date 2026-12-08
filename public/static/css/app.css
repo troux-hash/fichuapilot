@@ -122,6 +122,10 @@
 .pill--rejected, .pill--failed, .pill--cancelled, .pill--recover, .pill--refunded { background: var(--color-danger-soft); color: var(--color-danger); }
 .pill--offline, .pill--muted { background: var(--color-surface-2); color: var(--color-ink-soft); }
 
+/* Admin → Taxes (8 Dec 2026): record a payment to an authority on the row it settles. */
+.tax-pay { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 300px; }
+.tax-pay .input { width: auto; max-width: 11rem; min-height: 36px; padding: var(--space-1) var(--space-2); font-size: var(--text-sm); }
+
 /* Tables */
 .table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); }
 .table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }

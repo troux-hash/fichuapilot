@@ -14,6 +14,7 @@
       <div class="paycard__amount">{{ price(booking.total_price) }}</div>
       <div class="muted small">{{ fdate(booking.check_in) }} – {{ fdate(booking.check_out) }} · {{ tn(booking.nights, "1 night", "{n} nights") }} · <span class="nowrap">{{ booking.reference }}</span></div>
       {% set loc = local_price(booking.total_price, booking.country) %}{% if loc %}<div class="small" style="color:var(--color-ink-soft)">{{ loc }}</div>{% endif %}
+      {% if booking.tax_total %}<div class="muted small">{{ t("Includes {amount} in taxes", amount=price(booking.tax_total)) }}</div>{% endif %}
     </div>
     <div class="paycard__card" aria-label="{{ t('Test card') }}">
       <span class="small" style="font-weight:800;letter-spacing:.1em;text-transform:uppercase">{{ t("Test card") }}</span>

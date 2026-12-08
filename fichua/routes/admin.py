@@ -1,6 +1,8 @@
 """Fichua Admin: dashboard, approvals, hotels, finance, messages, access codes, settings, Excel."""
 from __future__ import annotations
 
+import csv
+import io
 import re
 from datetime import date, datetime
 from urllib.parse import quote, urlencode
@@ -12,7 +14,7 @@ from .. import auth
 from ..config import settings
 from ..db import db, utcnow
 from ..services import (admins, app_settings, catalog, currency, finance, importer, kinds, mobile_money, notify,
-                        partners, pawapay, payments, payouts, ratelimit, totp)
+                        partners, pawapay, payments, payouts, ratelimit, taxes, totp)
 from ..web import base_url, forget_rates, render
 
 router = APIRouter(prefix="/admin")
@@ -169,7 +171,12 @@ def _review_context(conn, hotel_id: str) -> dict | None:
             "verification": verification, "today": date.today().isoformat(),
             "checks": partners.review_checks(conn, hotel), "status": partners.onboarding_status(conn, hotel),
             "default_commission": app_settings.get(conn, "commission_pct"), "policies": partners.POLICIES,
-            "payout_market": pawapay.market(hotel.get("country")), "network_name": pawapay.network_name}
+            "payout_market": pawapay.market(hotel.get("country")), "network_name": pawapay.network_name,
+            # Taxes on its stays (services/taxes.py): what applies now, and what the country could add.
+            "tax_rules": taxes.rules_for(hotel), "ci_classes": taxes.CI_CLASSES,
+            "tax_country_rules": [r for r in taxes.RULES
+                                  if r["country"] == currency.normalize_country(hotel.get("country"))],
+            "auto_tax_class": taxes.ci_class({**hotel, "tax_class": None})}
 
 
 @router.get("/approvals/{hotel_id}")
@@ -263,6 +270,20 @@ def approval_payout(request: Request, hotel_id: str, payout_network: str = Form(
                  {"n": details["network"], "p": details["phone"], "id": hotel_id,
                   "name": (payout_name.strip()[:80] or None) if details["phone"] else None})
     return RedirectResponse(f"{back}?decided=payout#payouts", status_code=303)
+
+
+@router.post("/approvals/{hotel_id}/taxes")
+def approval_taxes(request: Request, hotel_id: str, vat_registered: str = Form(""), tax_class: str = Form("")):
+    """Which taxes this place's stays carry (services/taxes.py): VAT once the team has seen its VAT registration, and in
+    Côte d'Ivoire the class its night tax follows. New bookings use it; bookings already made keep their taxes."""
+    if (r := _guard(request)):
+        return r
+    with db.connect() as conn:
+        if not conn.scalar("SELECT 1 FROM hotels WHERE id = :id", {"id": hotel_id}):
+            return RedirectResponse("/admin/approvals", status_code=303)
+        conn.run("UPDATE hotels SET vat_registered = :v, tax_class = :c WHERE id = :id",
+                 {"v": vat_registered == "1", "c": tax_class if tax_class in taxes.CI_CLASSES else None, "id": hotel_id})
+    return RedirectResponse(f"/admin/approvals/{hotel_id}?decided=taxes#taxes", status_code=303)
 
 
 DECISIONS = ("approve", "changes", "reject")
@@ -433,6 +454,56 @@ def payouts_run(request: Request):
     with db.connect() as conn:
         payouts.process_due(conn)
     return RedirectResponse("/admin/finance", status_code=303)
+
+
+# --------------------------------------------------------------------------- taxes paid to the authorities
+
+@router.get("/taxes")
+def taxes_page(request: Request):
+    """The taxes Fichua collected and owes, by tax, month and place, each with its due date and the form to record the
+    payment to the authority (services/taxes.py). Recording it marks every booking's line paid: travellers see it."""
+    if (r := _guard(request)):
+        return r
+    with db.connect() as conn:
+        return _page(request, conn, "admin/taxes.html", "taxes", owed=taxes.owed(conn), test=taxes.test_summary(conn),
+                     paid=taxes.remittances(conn), rules=taxes.RULES, ci_classes=taxes.CI_CLASSES,
+                     today=date.today().isoformat(), done=request.query_params.get("done"),
+                     error=request.query_params.get("error"))
+
+
+@router.post("/taxes/pay")
+def taxes_pay(request: Request, rule_id: str = Form(...), period: str = Form(...), hotel_id: str = Form(...),
+              paid_on: str = Form(""), reference: str = Form(""), note: str = Form("")):
+    if (r := _guard(request)):
+        return r
+    with db.connect() as conn:
+        me = _me(conn, request) or {}
+        error = taxes.record_payment(conn, rule_id, period, hotel_id, paid_on, reference, note,
+                                     by=me.get("email") or me.get("name"))
+    rule = taxes.BY_ID.get(rule_id)
+    query = {"error": error} if error else {  # "Tourism tax, Dec 2026" (a recorded period is always YYYY-MM)
+        "done": f"{rule['name']['en'] if rule else rule_id}, {date.fromisoformat(period + '-01'):%b %Y}"}
+    return RedirectResponse(f"/admin/taxes?{urlencode(query)}", status_code=303)
+
+
+@router.get("/taxes/export.csv")
+def taxes_export(request: Request, rule: str, period: str, hotel: str):
+    """The bookings behind one tax, month and place, for the declaration to the authority."""
+    if (r := _guard(request)):
+        return r
+    with db.connect() as conn:
+        rows = taxes.export_rows(conn, rule, period, hotel)
+    out = io.StringIO()
+    sheet = csv.writer(out)
+    sheet.writerow(["Fichua reference", "Paid by the traveller", "Check-in", "Check-out", "Nights", "Rooms",
+                    "Price before taxes (USD)", "Tax (USD)", "Tax (local)", "Currency", "Status", "Note"])
+    for row in rows:
+        sheet.writerow([row["reference"], str(row["paid_at"] or "")[:19], row["check_in"], row["check_out"],
+                        row["nights"], row["rooms"], row["room_total"], row["amount"], row["local_amount"],
+                        row["local_currency"], row["status"], row["note"] or ""])
+    name = re.sub(r"[^A-Za-z0-9-]", "", f"fichua-{rule}-{period}-{hotel}")
+    return Response(out.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{name}.csv"'})
 
 
 # --------------------------------------------------------------------------- messages

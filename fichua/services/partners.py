@@ -474,7 +474,8 @@ def home_stats(conn: Connection, hotel: dict, today: date | None = None) -> dict
     start = date(today.year, today.month, 1)
     since = {"h": hotel["id"], "s": datetime(start.year, start.month, 1)}  # a real timestamp: Postgres won't compare text
     questions = conn.scalar("SELECT COUNT(*) FROM enquiries WHERE hotel_id = :h AND created_at >= :s", since) or 0
-    paid = conn.all("SELECT total_price, commission_amount, payout_amount FROM bookings WHERE hotel_id = :h "
+    paid = conn.all("SELECT total_price, room_total, tax_total, commission_amount, payout_amount FROM bookings "
+                    "WHERE hotel_id = :h "
                     "AND COALESCE(source, 'fichua') = 'fichua' AND status = 'confirmed' AND payment_status = 'paid' "
                     "AND paid_at >= :s", since)
     offline = conn.all("SELECT COALESCE(offline_source, 'walk-in') AS src, COUNT(*) AS n FROM bookings "
@@ -486,7 +487,10 @@ def home_stats(conn: Connection, hotel: dict, today: date | None = None) -> dict
     sources = [{"label": "Fichua", "n": len(paid)}] + [{"label": r["src"], "n": int(r["n"])} for r in offline]
     return {
         "month": start, "questions": int(questions), "bookings": len(paid),
-        "paid": round(sum(float(r["total_price"] or 0) for r in paid), 2),
+        # The owner's prices before taxes (Fichua's fee is a share of them), and the taxes Fichua paid on top.
+        "paid": round(sum(float(r["room_total"] if r["room_total"] is not None else r["total_price"] or 0)
+                          for r in paid), 2),
+        "taxes": round(sum(float(r["tax_total"] or 0) for r in paid), 2),
         "received": round(sum(float(r["payout_amount"] or 0) for r in paid), 2),
         "fee": round(sum(float(r["commission_amount"] or 0) for r in paid), 2),
         "sources": [s for s in sources if s["n"]] or sources[:1],

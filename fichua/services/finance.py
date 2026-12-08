@@ -79,7 +79,7 @@ def report(conn: Connection, f: FinanceFilter) -> dict:
         params["source"] = f.source
     rows = conn.all(
         "SELECT b.id, b.reference, b.status, b.source, b.payment_status, b.check_in, b.check_out, b.nights, b.rooms, "
-        "b.total_price, b.commission_amount, b.payout_amount, b.commission_pct, b.paid_at, b.created_at, "
+        "b.total_price, b.tax_total, b.commission_amount, b.payout_amount, b.commission_pct, b.paid_at, b.created_at, "
         "b.guest_name, b.offline_source, h.id AS hotel_id, h.name AS hotel_name, h.country, rt.name AS room_name, "
         "p.id AS payout_id, p.status AS payout_status, p.due_at AS payout_due, p.method AS payout_method, "
         "p.local_amount AS payout_local, p.local_currency AS payout_currency, "
@@ -88,7 +88,8 @@ def report(conn: Connection, f: FinanceFilter) -> dict:
         "FROM bookings b JOIN hotels h ON h.id = b.hotel_id JOIN room_types rt ON rt.id = b.room_type_id "
         "LEFT JOIN payouts p ON p.booking_id = b.id LEFT JOIN payments pay ON pay.booking_id = b.id "
         f"WHERE {' AND '.join(where)} ORDER BY {date_col} DESC", params)
-    totals = {"bookings": 0, "nights": 0, "gross": 0.0, "commission": 0.0, "payout_sent": 0.0,
+    # gross is what travellers paid, taxes included; taxes is the part Fichua pays to the authorities (Admin → Taxes).
+    totals = {"bookings": 0, "nights": 0, "gross": 0.0, "taxes": 0.0, "commission": 0.0, "payout_sent": 0.0,
               "payout_pending": 0.0, "refunded": 0.0, "offline_value": 0.0}
     for r in rows:
         r["stripe_url"] = payments.dashboard_url(r.get("provider_ref"))
@@ -106,6 +107,7 @@ def report(conn: Connection, f: FinanceFilter) -> dict:
         totals["bookings"] += 1
         totals["nights"] += int(r["nights"])
         totals["gross"] += float(r["total_price"] or 0)
+        totals["taxes"] += float(r["tax_total"] or 0)
         totals["commission"] += float(r["commission_amount"] or 0)
         if r["payout_status"] == "sent":
             totals["payout_sent"] += float(r["payout_amount"] or 0)
@@ -116,9 +118,10 @@ def report(conn: Connection, f: FinanceFilter) -> dict:
         if r["payment_status"] != "paid":
             continue
         h = by_hotel.setdefault(r["hotel_id"], {"hotel_name": r["hotel_name"], "country": r["country"],
-                                                "bookings": 0, "gross": 0.0, "commission": 0.0})
+                                                "bookings": 0, "gross": 0.0, "taxes": 0.0, "commission": 0.0})
         h["bookings"] += 1
         h["gross"] += float(r["total_price"] or 0)
+        h["taxes"] += float(r["tax_total"] or 0)
         h["commission"] += float(r["commission_amount"] or 0)
     return {"rows": rows, "totals": totals,
             "by_hotel": sorted(by_hotel.values(), key=lambda h: -h["gross"])}

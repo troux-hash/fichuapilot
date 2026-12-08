@@ -21,7 +21,7 @@
     <div><dt>{{ t("Check-in") }}</dt><dd>{{ fdate(booking.check_in, 'weeklong') }}, {{ t("from {time}", time=booking.check_in_time or '14:00') }}</dd></div>
     <div><dt>{{ t("Check-out") }}</dt><dd>{{ fdate(booking.check_out, 'weeklong') }}, {{ t("until {time}", time=booking.check_out_time or '11:00') }}</dd></div>
     <div><dt>{{ t("Room") }}</dt><dd>{{ booking.room_name }}{% if (booking.rooms or 1) > 1 %} × {{ booking.rooms }}{% endif %} · {{ tn(booking.guests, "1 guest", "{n} guests") }}</dd></div>
-    {% if booking.status == 'confirmed' %}<div><dt>{{ t("Paid") }}</dt><dd>{{ t("{amount}. Nothing more to pay.", amount=price(booking.total_price)) }}</dd></div>{% endif %}
+    {% if booking.status == 'confirmed' %}<div><dt>{{ t("Paid") }}</dt><dd>{% if booking.tax_total %}{{ t("{amount}, taxes included. Nothing more to pay.", amount=price(booking.total_price)) }}{% else %}{{ t("{amount}. Nothing more to pay.", amount=price(booking.total_price)) }}{% endif %}</dd></div>{% endif %}
   </dl>
   {% if booking.hotel_tel %}<p class="door__contact">{{ t("Reception:") }} <a href="tel:{{ booking.hotel_tel }}">{{ booking.hotel_phone }}</a></p>{% endif %}
   <p class="door__tip">{{ t("Take a screenshot to keep this card without a connection.") }}</p>

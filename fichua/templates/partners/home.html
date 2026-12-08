@@ -13,7 +13,7 @@
     <div class="stat stat--accent"><span>You received</span><strong>{{ stats.received|usd(true) }}</strong><small>after Fichua’s fee</small></div>
     <div class="stat"><span>Fichua’s fee</span><strong>{{ stats.fee|usd(true) }}</strong><small>{{ commission }}% of {{ stats.paid|usd }}</small></div>
   </div>
-  <p class="muted small" style="margin:0">Travellers see the same split on your page: what they pay, what you receive and Fichua’s fee, which is never added to their price.</p>
+  <p class="muted small" style="margin:0">Travellers see the same split on your page: what they pay, what you receive, the taxes on stays and Fichua’s fee, which is never added to their price. Your prices are before taxes: Fichua adds the taxes the law sets, collects them and pays them to the authorities{% if stats.taxes %} ({{ stats.taxes|usd(true) }} this month){% endif %}. <a href="/taxes" target="_blank" rel="noopener">Taxes by country</a></p>
 </section>
 
 <div class="split">

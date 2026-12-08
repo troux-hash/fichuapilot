@@ -141,7 +141,7 @@ def test_place_page_has_sticky_box_for_laptops_and_the_total_in_reach_on_phones(
     # total in the bottom bar, so the box isn't repeated.
     assert page.count('class="box price-box booking-box-v2"') == 1 and 'id="price-title-l"' in page
     bar = page.split('class="sticky-cta sticky-cta--price"', 1)[1].split("</div>", 1)[0]
-    assert re.search(r"\$[\d,]+ total", bar) and 'href="#rooms"' in bar and "btn-book" in bar
+    assert re.search(r"\$[\d,.]+ total", bar) and 'href="#rooms"' in bar and "btn-book" in bar
 
 
 def test_owner_front_door_price_and_no_code_route():

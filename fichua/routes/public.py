@@ -10,7 +10,8 @@ from fastapi.responses import RedirectResponse, Response
 from .. import i18n
 from ..db import db
 from ..services import (app_settings, bookings, catalog, currency, dates, destinations, enquiries, kinds, legal, mailer,
-                        mobile_money, notify, partners, pawapay, payments, policies, ratelimit, seo, stay_calendar)
+                        mobile_money, notify, partners, pawapay, payments, policies, ratelimit, seo, stay_calendar,
+                        taxes)
 from ..services.search import by_country, discover, largest_room, where_choice, where_options
 from ..web import base_url, qs, render
 
@@ -693,6 +694,14 @@ def my_bookings(request: Request, t: str = ""):
                       key=lambda b: str(b["check_in"]))
     past = [b for b in trips if b not in upcoming]
     return render(request, "pages/my_bookings.html", email=email, upcoming=upcoming, past=past)
+
+
+@router.get("/taxes")
+def taxes_page(request: Request):
+    """Taxes on stays, by country (8 Dec 2026): every tax Fichua adds to the host's price, how it is worked out, who
+    receives it, its law and the source it was checked against. The same rules price every stay (services/taxes.py)."""
+    groups = [{"country": c, "rules": [r for r in taxes.RULES if r["country"] == c]} for c in taxes.COUNTRIES]
+    return render(request, "pages/taxes.html", groups=groups, ci_classes=taxes.CI_CLASSES, checked=taxes.CHECKED_ON)
 
 
 @router.get("/terms")

@@ -17,7 +17,8 @@
 {% elif decided == 'trust' %}<div class="alert alert-success" role="status">Saved. Travellers see the type of stay, each check with its date and how the place runs on its page.</div>
 {% elif decided == 'trust-errors' %}<div class="alert alert-error" role="alert">Saved, except: {{ request.query_params.get('why', '') }}</div>
 {% elif decided == 'payout' %}<div class="alert alert-success" role="status">Saved. {% if hotel.payout_phone %}This place's payouts go to {{ network_name(hotel.payout_network) }} {{ hotel.payout_phone }}.{% else %}This place has no mobile money number: its payouts are paid by hand.{% endif %}</div>
-{% elif decided == 'payout-error' %}<div class="alert alert-error" role="alert">Not saved: {{ request.query_params.get('why', '') }}</div>{% endif %}
+{% elif decided == 'payout-error' %}<div class="alert alert-error" role="alert">Not saved: {{ request.query_params.get('why', '') }}</div>
+{% elif decided == 'taxes' %}<div class="alert alert-success" role="status">Saved. New bookings at {{ hotel.name }} carry: {% for r in tax_rules %}{{ r.name.en }}{% if not loop.last %}, {% endif %}{% else %}no taxes{% endfor %}.</div>{% endif %}
 <div class="split">
   <div style="display:grid;gap:var(--space-5)">
     <section class="panel panel-pad" style="display:grid;gap:var(--space-4)">
@@ -126,6 +127,27 @@
       {% else %}
       <p class="muted small" style="margin:0">Mobile money payouts work for places in Rwanda, Benin and Côte d'Ivoire. This place's payouts are paid by hand.</p>
       {% endif %}
+    </form>
+    {# The taxes this place's stays carry (8 Dec 2026, services/taxes.py): VAT only once the team has seen the place's
+       VAT registration; in Côte d'Ivoire, the class its night tax follows. New bookings use it. #}
+    <form class="panel panel-pad" id="taxes" method="post" action="/admin/approvals/{{ hotel.id }}/taxes" style="display:grid;gap:var(--space-4)">
+      <div class="row-between"><h2>Taxes on stays</h2>
+        <span class="pill pill--muted">{% for r in tax_rules %}{{ r.name.en }}{% if not loop.last %} · {% endif %}{% else %}None{% endfor %}</span></div>
+      <p class="muted small" style="margin:0">Fichua adds these to the host's price before taxes, collects them with the payment and pays them to the authorities (Admin → Taxes). Changes apply to new bookings; bookings already made keep their taxes.</p>
+      {% set vat = tax_country_rules|selectattr('only', 'equalto', 'vat')|first %}
+      {% if vat %}
+      <label class="toggle-row"><span><strong>Registered for VAT ({{ '%g'|format(vat.rate) }}%)</strong><br><span class="muted small">Tick only once you've seen the registration{% if hotel.tax_id %} for tax no. {{ hotel.tax_id }}{% endif %}. Travellers then pay VAT on top, and Fichua pays it to {{ vat.authority.en }}.</span></span>
+        <input type="checkbox" name="vat_registered" value="1" {% if hotel.vat_registered %}checked{% endif %}></label>
+      {% endif %}
+      {% if tax_country_rules|selectattr('id', 'equalto', 'CI-NUITEE')|list %}
+      <div class="field"><label for="tax_class">Class for the municipal night tax</label>
+        <select id="tax_class" name="tax_class">
+          <option value="">From its stars or type: {{ ci_classes[auto_tax_class].label }}</option>
+          {% for key, c in ci_classes.items() %}<option value="{{ key }}" {% if hotel.tax_class == key %}selected{% endif %}>{{ c.label }}: {{ '{:,}'.format(c.amount) }} FCFA a room a night</option>{% endfor %}
+        </select></div>
+      {% endif %}
+      {% if tax_country_rules %}<div class="form-actions"><a class="muted small" href="/taxes" target="_blank" rel="noopener">Rates and sources ↗</a><button class="btn btn-primary" type="submit">Save</button></div>
+      {% else %}<p class="muted small" style="margin:0">No taxes set for this country yet.</p>{% endif %}
     </form>
     {% import "components/ui.html" as ui %}
     <section class="panel panel-pad" style="display:grid;gap:var(--space-3)">

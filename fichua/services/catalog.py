@@ -5,6 +5,9 @@ Price and inventory for a room type on a night, in order of precedence:
   2. room_rates      — nightly rows from an Excel upload
   3. room_types      — the standing rule: base price (weekend price on Fri/Sat) and total rooms
 Rooms left = rooms to sell − confirmed bookings − unpaid checkouts still inside their hold.
+
+Those are the host's prices, before taxes. What travellers see and pay adds the taxes due in the place's country
+(services/taxes.py): availability() returns both, room_total and total_price.
 """
 from __future__ import annotations
 
@@ -14,8 +17,11 @@ from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
 from ..db import Connection, utcnow
-from . import kinds, policies
+from . import app_settings, kinds, policies, taxes
 from .dates import Stay
+
+# What decides a place's taxes (services/taxes.py), read with its rooms.
+TAX_FIELDS = "h.country, h.star_rating, h.property_type, h.vat_registered, h.tax_class"
 
 PLACEHOLDER_IMAGE = "/static/img/placeholder.svg"
 WEEKEND = (4, 5)  # Friday and Saturday nights
@@ -207,7 +213,9 @@ def availability(conn: Connection, stay: Stay, *, destination: str | None = None
                  include_inactive: bool = False, exclude_booking_id: str | None = None) -> list[dict]:
     """Room types that fit the party in the stay's rooms and have that many rooms free every night.
 
-    The price is for all the rooms; "nightly" lists one room's price for each night.
+    The price is for all the rooms; "nightly" lists one room's price for each night, before taxes. "room_total" is
+    the host's price for the stay, "taxes" the lines added to it (services/taxes.py), and "total_price" what the
+    traveller pays.
     """
     params: dict = {"guests": stay.guests, "rooms": stay.rooms}
     where = ["rt.max_guests * :rooms >= :guests"]
@@ -222,9 +230,10 @@ def availability(conn: Connection, stay: Stay, *, destination: str | None = None
     if room_type_id:
         where.append("rt.id = :room_type_id")
         params["room_type_id"] = room_type_id
-    rooms = conn.all("SELECT rt.id, rt.hotel_id, rt.total_rooms, rt.base_price, rt.weekend_price "
+    rooms = conn.all(f"SELECT rt.id, rt.hotel_id, rt.total_rooms, rt.base_price, rt.weekend_price, {TAX_FIELDS} "
                      "FROM room_types rt JOIN hotels h ON h.id = rt.hotel_id WHERE " + " AND ".join(where), params)
     grid = night_grid(conn, rooms, stay.check_in, stay.check_out, exclude_booking_id)
+    rates = app_settings.all_settings(conn) if rooms else {}
     out = []
     for room in rooms:
         total, left, nightly = 0.0, None, []
@@ -239,9 +248,9 @@ def availability(conn: Connection, stay: Stay, *, destination: str | None = None
             nightly.append(night["price"])
             left = free if left is None else min(left, free)
         else:
-            out.append({"room_type_id": room["id"], "hotel_id": room["hotel_id"],
-                        "total_price": round(total, 2), "rooms_left": left, "nightly": nightly,
-                        "rooms": stay.rooms})
+            out.append(taxes.priced({"room_type_id": room["id"], "hotel_id": room["hotel_id"],
+                                     "total_price": round(total, 2), "rooms_left": left, "nightly": nightly,
+                                     "rooms": stay.rooms}, room, rates))
     return out
 
 
@@ -301,6 +310,7 @@ def hotel_rooms(conn: Connection, hotel_id: str, stay: Stay) -> list[dict]:
         room["free_until"] = policies.open_until(policy, room["free_cancellation"], stay.check_in)
         if a:
             room["total_price"] = round(a["total_price"], 2)
+            room["room_total"], room["tax_total"], room["taxes"] = a["room_total"], a["tax_total"], a["taxes"]
             room["per_night"] = round(a["total_price"] / stay.nights, 2)
             room["even_nights"] = len(set(a.get("nightly") or [])) <= 1
             room["rooms_left"] = int(a["rooms_left"])
@@ -323,18 +333,19 @@ def live_hotels(conn: Connection) -> list[dict]:
 
 def from_prices(conn: Connection, hotel_ids: list[str], guests: int = 1, rooms: int = 1) -> dict[str, float]:
     """The lowest standing nightly price per place among room types that sleep the party, for a search
-    without dates ('From $150 a night'). Places with no such room are left out."""
+    without dates ('From $150 a night'), with the night's taxes. Places with no such room are left out."""
     if not hotel_ids:
         return {}
     marks, params = conn.in_params(hotel_ids, "f")
-    rows = conn.all(f"SELECT hotel_id, base_price, weekend_price, max_guests FROM room_types "
-                    f"WHERE hotel_id IN ({marks})", params)
+    rows = conn.all(f"SELECT rt.hotel_id, rt.base_price, rt.weekend_price, rt.max_guests, {TAX_FIELDS} "
+                    f"FROM room_types rt JOIN hotels h ON h.id = rt.hotel_id WHERE rt.hotel_id IN ({marks})", params)
+    rates = app_settings.all_settings(conn) if rows else {}
     out: dict[str, float] = {}
     for r in rows:
         if r["base_price"] is None or (r["max_guests"] or 0) * rooms < guests:
             continue
         prices = [float(r["base_price"])] + ([float(r["weekend_price"])] if r["weekend_price"] else [])
-        low = min(prices) * rooms
+        low = taxes.night_with_taxes(r, min(prices) * rooms, rooms, rates)
         if r["hotel_id"] not in out or low < out[r["hotel_id"]]:
             out[r["hotel_id"]] = low
     return out

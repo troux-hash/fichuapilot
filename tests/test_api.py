@@ -17,7 +17,13 @@ def test_search_api_returns_public_fields_only():
     data = TestClient(app).get("/api/search", params={"destination": "Kigali", **STAY}).json()
     assert data["results"], "expected Kigali results"
     for offer in data["results"]:
-        assert set(offer) == {"hotel", "room", "total_price", "per_night", "rooms_left", "rooms"}
+        # The taxes are public on purpose (8 Dec 2026): the traveller sees each one before paying.
+        assert set(offer) == {"hotel", "room", "total_price", "room_total", "tax_total", "taxes", "per_night",
+                              "rooms_left", "rooms"}
+        assert offer["total_price"] == round(offer["room_total"] + offer["tax_total"], 2)
+        for line in offer["taxes"]:
+            assert set(line) == {"rule_id", "name", "authority", "rate", "unit_local", "amount", "local_amount",
+                                 "local_currency"}
         assert set(offer["hotel"]) == set(catalog.PUBLIC_HOTEL_FIELDS)
         assert set(offer["room"]) == set(catalog.PUBLIC_ROOM_FIELDS)
         assert not PRIVATE & (set(offer["hotel"]) | set(offer["room"]))

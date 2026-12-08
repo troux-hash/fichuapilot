@@ -117,13 +117,15 @@
           {% if offer %}
           {% set nights = tn(stay.nights, "1 night", "{n} nights") %}{% if stay.rooms > 1 %}{% set nights = tn(stay.rooms, "1 room", "{n} rooms") ~ " × " ~ nights %}{% endif %}
           {% set nightly = offer.nightly or [] %}
-          <div><dt>{% if nightly and nightly|unique|list|length == 1 %}{{ t("{nights} × {price}", nights=nights, price=price(nightly[0])) }}{% elif nightly %}{{ t("{nights} (average {price})", nights=nights, price=price((nightly|sum / nightly|length)|round(2))) }}{% else %}{{ nights }}{% endif %}</dt><dd>{{ price(offer.total_price) }}</dd></div>
+          <div><dt>{% if nightly and nightly|unique|list|length == 1 %}{{ t("{nights} × {price}", nights=nights, price=price(nightly[0])) }}{% elif nightly %}{{ t("{nights} (average {price})", nights=nights, price=price((nightly|sum / nightly|length)|round(2))) }}{% else %}{{ nights }}{% endif %}</dt><dd>{{ price(offer.room_total) }}</dd></div>
+          {{ ui.tax_rows(offer.taxes) }}
           <div class="total"><dt>{{ t("Total to pay now") }}</dt><dd>{{ price(offer.total_price) }}</dd></div>
           {% endif %}
         </dl>
+        {% if offer and offer.taxes %}<p class="muted small">{{ t("Fichua pays these taxes to the authorities itself. Your booking page shows when each one is paid.") }} <a href="/taxes" target="_blank" rel="noopener">{{ t("Taxes by country") }}</a></p>{% endif %}
         {% if room.breakfast_included %}<div class="row" style="flex-wrap:wrap;gap:6px"><span class="badge badge--info">{{ t("Breakfast included") }}</span></div>{% endif %}
         {% if rules %}<p class="rules__title">{{ t("If you cancel") }}</p>{{ ui.rules_bar(rules) }}{% endif %}
-        {% if offer %}{{ ui.money_panel(offer.total_price, commission, compact=true) }}{% endif %}
+        {% if offer %}{{ ui.money_panel(offer.total_price, commission, compact=true, taxes=offer.tax_total) }}{% endif %}
       </div>
     </aside>
   </div>

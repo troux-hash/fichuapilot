@@ -58,6 +58,7 @@ cost, what do I keep control of, how much work is it.
 | Help & contact; "We are here to help." (the brief's line, word for word) | support centre, FAQ | Aide et contact ; « Nous sommes là pour vous aider. » | 帮助与联系；“我们在这里为您提供帮助。” | Ajuda e contato; "Estamos aqui para ajudar." |
 | The pillars: Book · Hotels & stays; Explore · Destinations; Connect · Meet the hosts (since 5 Dec 2026). A country's name keeps its own little word in each language: "in Rwanda" is translated whole | Discover, Community | Réserver · Hôtels et séjours ; Explorer · Destinations ; Rencontrer · Nos hôtes (au Rwanda, au Bénin, en Côte d’Ivoire) | 预订 · 酒店与民宿；探索 · 目的地；交流 · 认识房东 | Reservar · Hotéis e estadias; Explorar · Destinos; Conectar · Conheça os anfitriões (em Ruanda, no Benin, na Costa do Marfim); a named host is "quem recebe você", never a gendered anfitrião |
 | My bookings (the page a link by email opens, since 5 Dec 2026); "Lost your reference?" | My trips, account, log in | Mes réservations ; « Vous avez perdu votre référence ? » | 我的预订；“忘记预订号了？” | Minhas reservas; "Perdeu o seu código?" |
+| taxes, paid to the authorities; "price before taxes" (the host's price); the tax's own name (Tourism tax, Stay tax, Municipal night tax) and the authority by name | levies, fees, surcharges, taxes and fees | taxes, versées aux autorités ; prix hors taxes ; taxes comprises | 税费，缴纳给政府机关；税前价格；已含税费 | impostos, pagos às autoridades; preço sem impostos; impostos incluídos |
 | invitation code (owners) | access code | — (owner pages are English) | — | — |
 
 ## Search and sharing

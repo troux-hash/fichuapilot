@@ -90,7 +90,8 @@ def test_admin_approves_with_custom_commission(admin):
                    follow_redirects=False)
     assert r.status_code == 303 and "decided=approve" in r.headers["location"]
     results = TestClient(app).get("/api/search", params={"destination": "Huye", **STAY}).json()["results"]
-    assert len(results) == 1 and results[0]["total_price"] in (100, 110, 120)
+    assert len(results) == 1 and results[0]["room_total"] in (100, 110, 120)
+    assert results[0]["total_price"] > results[0]["room_total"]  # Rwanda's tourism tax on top
     with db.connect() as conn:
         kinds = [m["kind"] for m in conn.all("SELECT kind FROM messages WHERE hotel_id = :h", {"h": state["hotel_id"]})]
     assert "hotel_approved" in kinds
@@ -104,7 +105,7 @@ def test_calendar_price_and_closing_change_search():
                                        "apply_to": "all", "price": "80"})
     with db.connect() as conn:
         stay = dates.Stay(CI, CI + timedelta(days=1), 2)
-        assert catalog.availability(conn, stay, hotel_id=state["hotel_id"])[0]["total_price"] == 80
+        assert catalog.availability(conn, stay, hotel_id=state["hotel_id"])[0]["room_total"] == 80
     p.post("/partners/calendar", data={"room": state["room_id"], "date_from": night, "date_to": night,
                                        "apply_to": "all", "closed": "1"})
     with db.connect() as conn:
@@ -125,7 +126,7 @@ def test_calendar_empty_boxes_keep_existing_prices():
         assert catalog.availability(conn, one, hotel_id=state["hotel_id"]) == []
     p.post("/partners/calendar", data={"room": state["room_id"], "date_from": night, "apply_to": "all"})  # reopen
     with db.connect() as conn:
-        assert catalog.availability(conn, one, hotel_id=state["hotel_id"])[0]["total_price"] == 99
+        assert catalog.availability(conn, one, hotel_id=state["hotel_id"])[0]["room_total"] == 99
 
 
 def test_offline_booking_blocks_rooms():
@@ -154,7 +155,7 @@ def test_guest_booking_pays_hotel_with_its_commission(admin):
     guest.post(f"/pay/{ref}", data={"t": token})
     with db.connect() as conn:
         b = conn.one("SELECT * FROM bookings WHERE reference = :r", {"r": ref})
-    assert b["commission_pct"] == 10 and b["commission_amount"] == pytest.approx(b["total_price"] * 0.10)
+    assert b["commission_pct"] == 10 and b["commission_amount"] == pytest.approx(b["room_total"] * 0.10)
     assert ref in state["partner"].get("/partners/bookings").text
     fin = admin.get("/admin/finance", params={"hotel": state["hotel_id"], "period": "all"})
     assert fin.status_code == 200 and ref in fin.text and "Ubuntu Stay" in fin.text

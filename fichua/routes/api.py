@@ -34,9 +34,13 @@ def api_search(request: Request):
     stay = dates.parse_stay(q.get("check_in"), q.get("check_out"), q.get("guests"), q.get("rooms"))
     with db.connect() as conn:
         data = search(conn, stay, q.get("destination") or None, Filters.from_query(q))
+    # total_price is what the traveller pays; room_total the host's price before the taxes listed (services/taxes.py).
     results = [{"hotel": catalog.public_hotel(o["hotel"]), "room": catalog.public_room(o["room"]),
-                "total_price": o["total_price"], "per_night": o["per_night"], "rooms_left": o["rooms_left"],
-                "rooms": stay.rooms} for o in data["results"]]
+                "total_price": o["total_price"], "room_total": o["room_total"], "tax_total": o["tax_total"],
+                "taxes": [{k: line[k] for k in ("rule_id", "name", "authority", "rate", "unit_local", "amount",
+                                                  "local_amount", "local_currency")} for line in o["taxes"]],
+                "per_night": o["per_night"], "rooms_left": o["rooms_left"], "rooms": stay.rooms}
+               for o in data["results"]]
     return {"stay": {**stay.as_params(), "rooms": stay.rooms, "nights": stay.nights}, "results": results,
             "facets": data["facets"]}
 

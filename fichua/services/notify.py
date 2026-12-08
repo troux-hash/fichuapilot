@@ -153,6 +153,21 @@ def booking_paid(conn: Connection, booking: dict, hotel: dict, room_name: str, p
     def fee(lang):
         return f"{pct} % · {_usd(commission, 'fr', True)}" if lang == "fr" else f"{pct}% · {usd(commission, True)}"
 
+    # The taxes on the stay (services/taxes.py) are inside the total; Fichua pays them to the authorities. The approved
+    # message texts stay word for word: only the amounts say so.
+    tax = float(booking.get("tax_total") or 0)
+
+    def taxed(text, lang, guest=False, short=False):
+        if not tax:
+            return text
+        if guest:
+            return f"{text}, taxes comprises" if lang == "fr" else f"{text}, taxes included"
+        if short:  # the team's message goes on "… by card"
+            return f"{text} (incl. {usd(tax, True)} taxes)"
+        if lang == "fr":
+            return f"{text}, dont {_usd(tax, 'fr', True)} de taxes versées par Fichua aux autorités"
+        return f"{text}, incl. {usd(tax, True)} taxes Fichua pays to the authorities"
+
     phone = f" · {booking['guest_phone']}" if booking.get("guest_phone") else ""
     rooms = int(booking.get("rooms") or 1)
     room = f"{room_name} × {rooms}" if rooms > 1 else room_name
@@ -160,19 +175,20 @@ def booking_paid(conn: Connection, booking: dict, hotel: dict, room_name: str, p
           template="fichua_booking_confirmed",
           params=[(name.split() or ["there"])[0], hotel["name"], booking["reference"],
                   f"{room}, {_guests(booking['guests'], guest_lang)}", stay(guest_lang),
-                  _paid(total, paid_local, guest_lang) if paid_local else _money(total, country, rates, guest_lang),
+                  taxed(_paid(total, paid_local, guest_lang) if paid_local else _money(total, country, rates, guest_lang),
+                        guest_lang, guest=True),
                   hotel.get("check_in_time") or "14:00",
                   hotel.get("address") or hotel.get("city") or "-"],
           booking_id=booking["id"], hotel_id=hotel["id"])
     queue(conn, role="hotel", to_phone=_hotel_phone(hotel), language=hotel_lang,
           kind="booking_paid", template="fichua_new_booking",
           params=[hotel["name"], booking["reference"], f"{name}, {_guests(booking['guests'], hotel_lang)}{phone}",
-                  f"{room_name} × {rooms}", stay(hotel_lang), _money(total, country, rates, hotel_lang), fee(hotel_lang),
-                  _money(payout, country, rates, hotel_lang)],
+                  f"{room_name} × {rooms}", stay(hotel_lang), taxed(_money(total, country, rates, hotel_lang), hotel_lang),
+                  fee(hotel_lang), _money(payout, country, rates, hotel_lang)],
           booking_id=booking["id"], hotel_id=hotel["id"])
     queue(conn, role="admin", to_phone=app_settings.get(conn, "admin_whatsapp"), language="en",
           kind="booking_paid", template="fichua_payment_received",
-          params=[booking["reference"], f"{hotel['name']} ({hotel['id']})", usd(total, True), fee("en"),
+          params=[booking["reference"], f"{hotel['name']} ({hotel['id']})", taxed(usd(total, True), "en", short=True), fee("en"),
                   usd(payout, True), stay("en")],
           booking_id=booking["id"], hotel_id=hotel["id"])
 

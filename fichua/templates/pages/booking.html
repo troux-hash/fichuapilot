@@ -70,8 +70,9 @@
         <div><dt>{{ t("Check-in") }}</dt><dd>{{ fdate(booking.check_in) }}</dd><span class="muted small">{{ t("from {time}", time=booking.check_in_time or '14:00') }}</span></div>
         <div><dt>{{ t("Check-out") }}</dt><dd>{{ fdate(booking.check_out) }}</dd><span class="muted small">{{ t("until {time}", time=booking.check_out_time or '11:00') }}</span></div>
         <div><dt>{{ t("Guests") }}</dt><dd>{{ booking.guests }}</dd><span class="muted small">{% if (booking.rooms or 1) > 1 %}{{ tn(booking.rooms, "1 room", "{n} rooms") }} · {% endif %}{{ tn(booking.nights, "1 night", "{n} nights") }}</span></div>
-        <div><dt>{{ t("Paid") if booking.payment_status == 'paid' else t("Total") }}</dt><dd>{{ price(booking.total_price) }}</dd>{% set loc = local_price(booking.total_price, booking.country) %}<span class="muted small">{% if booking.paid_local %}{{ t("{amount} by mobile money", amount=local_money(booking.paid_local_amount, booking.paid_local_currency)) }}{% else %}{{ loc or t("card payment") }}{% endif %}</span></div>
+        <div><dt>{{ t("Paid") if booking.payment_status == 'paid' else t("Total") }}</dt><dd>{{ price(booking.total_price) }}</dd>{% set loc = local_price(booking.total_price, booking.country) %}<span class="muted small">{% if booking.paid_local %}{{ t("{amount} by mobile money", amount=local_money(booking.paid_local_amount, booking.paid_local_currency)) }}{% else %}{{ loc or t("card payment") }}{% endif %}</span>{% if booking.tax_total %}<span class="muted small">{{ t("Includes {amount} in taxes", amount=price(booking.tax_total)) }}</span>{% endif %}</div>
       </dl>
+      {{ ui.booking_taxes(booking) }}
       <p class="small"><strong>{{ t("Lead guest:") }}</strong> {{ booking.guest_name }} · {{ booking.guest_email }}{% if booking.guest_phone %} · {{ booking.guest_phone }}{% endif %}</p>
       {% if booking.special_requests %}<p class="small"><strong>{{ t("Requests:") }}</strong> {{ booking.special_requests }}</p>{% endif %}
       {% if booking.invoice_company %}<p class="small"><strong>{{ t("Invoice for:") }}</strong> {{ booking.invoice_company }}{% if booking.invoice_tax_id %} · {{ t("tax number {n}", n=booking.invoice_tax_id) }}{% endif %}{% if booking.invoice_reference %} · {{ t("ref {r}", r=booking.invoice_reference) }}{% endif %}</p>{% endif %}
@@ -92,7 +93,7 @@
         {% elif booking.free_until %}{{ t("Free cancellation ended on {date}. To change your stay, contact the host.", date=fdate(booking.free_until, 'short')) }}
         {% else %}{{ t("This rate is non-refundable. To change your stay, contact the host.") }}{% endif %}
       </p>
-      {% if booking.payment_status == 'paid' %}{{ ui.money_panel(booking.total_price, booking.commission_pct, compact=true) }}{% endif %}
+      {% if booking.payment_status == 'paid' %}{{ ui.money_panel(booking.total_price, booking.commission_pct, compact=true, taxes=booking.tax_total) }}{% endif %}
       {% endif %}
 
       <div class="row" style="flex-wrap:wrap;margin-top:var(--space-5)">

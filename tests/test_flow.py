@@ -74,8 +74,11 @@ def test_weekend_and_season_prices():
         weekday = catalog.availability(conn, dates.Stay(friday - timedelta(days=3), friday - timedelta(days=2), 2),
                                        room_type_id=room["id"])[0]
         weekend = catalog.availability(conn, dates.Stay(friday, friday + timedelta(days=1), 2), room_type_id=room["id"])[0]
-    assert weekday["total_price"] == room["base_price"]
-    assert weekend["total_price"] == room["weekend_price"]
+    # The host's price is before taxes; the traveller's total adds Rwanda's taxes on stays (services/taxes.py).
+    assert weekday["room_total"] == room["base_price"]
+    assert weekend["room_total"] == room["weekend_price"]
+    assert weekday["total_price"] == pytest.approx(weekday["room_total"] + weekday["tax_total"])
+    assert weekday["tax_total"] == pytest.approx(round(room["base_price"] * 0.03, 2))  # tourism tax; VAT not registered
 
 
 def test_pages_render():
@@ -106,8 +109,10 @@ def test_full_payment_commission_payout_and_messages():
         payment = conn.one("SELECT * FROM payments WHERE booking_id = :b", {"b": b["id"]})
     assert b["status"] == "confirmed" and b["payment_status"] == "paid"
     assert b["commission_pct"] == 7
-    assert b["commission_amount"] == pytest.approx(round(b["total_price"] * 0.07, 2))
-    assert b["payout_amount"] == pytest.approx(b["total_price"] - b["commission_amount"])
+    # Fichua's fee and the host's payout come from the host's price; the taxes on top go to the authorities.
+    assert b["total_price"] == pytest.approx(float(b["room_total"]) + float(b["tax_total"])) and b["tax_total"] > 0
+    assert b["commission_amount"] == pytest.approx(round(b["room_total"] * 0.07, 2))
+    assert b["payout_amount"] == pytest.approx(b["room_total"] - b["commission_amount"])
     assert payout["status"] == "sent" and payout["method"] == "test"   # default timing: right after payment
     assert payment["provider"] == "test" and payment["status"] == "paid"
     assert sorted(m["role"] for m in msgs) == ["admin", "guest", "hotel"]

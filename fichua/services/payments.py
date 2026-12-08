@@ -87,8 +87,14 @@ def stripe_request(method: str, path: str, data: dict | None = None) -> dict:
 
 def create_checkout(*, booking: dict, hotel_name: str, room_name: str, success_url: str,
                     cancel_url: str) -> dict:
-    """Returns {'id', 'url'} of a Stripe Checkout Session for the full booking amount."""
+    """Returns {'id', 'url'} of a Stripe Checkout Session for the full booking amount: the room, then each tax on its
+    own line (services/taxes.py), as the traveller saw them on Fichua."""
     cents = int(round(float(booking["total_price"]) * 100))
+    tax_lines = [{"quantity": 1, "price_data": {
+        "currency": "usd", "unit_amount": int(round(float(line["amount"]) * 100)),
+        "product_data": {"name": _tax_name(line), "description": f"Fichua pays it to: {line['authority']}"}}}
+        for line in booking.get("taxes") or [] if float(line["amount"]) > 0]
+    room_cents = cents - sum(item["price_data"]["unit_amount"] for item in tax_lines)
     return stripe_request("POST", "/checkout/sessions", {
         "mode": "payment",
         "success_url": success_url,
@@ -103,14 +109,23 @@ def create_checkout(*, booking: dict, hotel_name: str, room_name: str, success_u
             "quantity": 1,
             "price_data": {
                 "currency": "usd",
-                "unit_amount": cents,
+                "unit_amount": room_cents,
                 "product_data": {
                     "name": f"{hotel_name} · {room_name}",
                     "description": f"{booking['check_in']} to {booking['check_out']} · {booking['nights']} nights",
                 },
             },
-        }],
+        }] + tax_lines,
     })
+
+
+def _tax_name(line: dict) -> str:
+    """'Tourism tax (3%)' or 'Stay tax (1,500 XOF a night)': a tax line on Stripe's page, in English."""
+    if line.get("rate") is not None:
+        return f"{line['name']} ({float(line['rate']):g}%)"
+    if line.get("unit_local"):
+        return f"{line['name']} ({int(float(line['unit_local'])):,} {line['local_currency']} a night)"
+    return line["name"]
 
 
 def fetch_checkout(session_id: str) -> dict:
