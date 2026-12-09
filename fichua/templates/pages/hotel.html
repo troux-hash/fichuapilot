@@ -5,7 +5,6 @@
 {% block title %}{{ hotel.name }}{% if hotel.country %}, {{ ui.place_where(hotel) }}{% endif %} · {{ app_name }}{% endblock %}
 {% block meta %}
 <meta name="description" content="{{ summary }}">
-<link rel="canonical" href="{{ canonical }}">
 <meta property="og:site_name" content="{{ app_name }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ canonical }}">

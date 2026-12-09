@@ -108,7 +108,8 @@ def test_ask_the_host_first_then_whatsapp_with_the_question_in_their_language():
 
 
 def test_english_and_french_with_a_remembered_choice():
-    assert "Quel type de séjour cherchez-vous" in guest.get("/?lang=fr").text
+    # A fresh client: a language in the address is remembered since 9 Dec 2026, and `guest` stays English.
+    assert "Quel type de séjour cherchez-vous" in TestClient(app).get("/?lang=fr").text
     browser = TestClient(app)
     r = browser.get("/lang/fr", params={"next": "/where?kind=water"}, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/where?kind=water" and "lang=fr" in r.headers["set-cookie"]

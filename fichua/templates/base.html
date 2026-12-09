@@ -18,6 +18,12 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   {% endblock %}
+  {# Search engines and AI assistants (9 Dec 2026): the page's canonical address and, where the page is translated, the
+     same page in each language (services/seo.py). The home page also says who Fichua is. #}
+  {% for link in seo_links or [] %}
+  <link rel="{{ link.rel }}"{% if link.hreflang %} hreflang="{{ link.hreflang }}"{% endif %} href="{{ link.href }}">
+  {% endfor %}
+  {% if site_data %}<script type="application/ld+json">{{ site_data|tojson }}</script>{% endif %}
   <meta name="theme-color" content="{% block theme_color %}#F5F0E7{% endblock %}">
   <script>document.documentElement.classList.add("js")</script>
   {# The new icon (5 Dec 2026): the sand "f" and its dot on forest, full bleed; phones round the corners themselves. #}

@@ -13,7 +13,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import i18n
 from .config import settings
-from .services import analytics, currency, kinds, mailer, pawapay, payments, taxes
+from .services import analytics, currency, kinds, mailer, pawapay, payments, seo, taxes
 
 templates = Jinja2Templates(directory=str(Path(__file__).with_name("templates")))
 
@@ -296,4 +296,16 @@ def render(request: Request, name: str, status_code: int = 200, **context):
     context["lang"] = i18n.use(context.get("lang") or i18n.lang_of(request))
     # Where the visitor is (Vercel's own header; ?visitor=RW to try it locally): prices in their currency first.
     i18n.set_visitor(request.headers.get("x-vercel-ip-country") or request.query_params.get("visitor"))
-    return templates.TemplateResponse(request, name, context, status_code=status_code)
+    if status_code == 200:  # for search engines and AI assistants: one address per page and language (9 Dec 2026)
+        base = base_url(request)
+        context.setdefault("seo_links", seo.head_links(request, base, context.get("canonical")))
+        if request.url.path == "/":
+            context.setdefault("site_data", seo.site(base, i18n.t(
+                "Book small, independent hotels and lodges in Rwanda, Benin and Côte d’Ivoire. Talk to your host on "
+                "WhatsApp, pay securely, see every fee."), i18n.t("Our currency is trust.")))
+    response = templates.TemplateResponse(request, name, context, status_code=status_code)
+    asked = request.query_params.get("lang")
+    if asked == context["lang"] and asked != request.cookies.get("lang"):
+        # A language in the address (a search result's ?lang=fr) carries on to the next page, like the switch.
+        response.set_cookie("lang", asked, max_age=365 * 86400, samesite="lax")
+    return response
