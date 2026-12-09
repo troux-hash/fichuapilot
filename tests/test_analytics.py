@@ -8,6 +8,7 @@ import dataclasses
 import pytest
 from fastapi.testclient import TestClient
 
+from fichua.config import ROOT_DIR
 from fichua.db import db
 from fichua.main import app
 from fichua.services import analytics, catalog
@@ -88,3 +89,11 @@ def test_pages_without_analytics_pass_on_only_the_site_address():
         assert guest.get(path, follow_redirects=False).headers.get("referrer-policy") == "strict-origin", path
     for path in ("/", "/stays", "/privacy"):
         assert "referrer-policy" not in guest.get(path).headers, path
+
+
+def test_the_trimmed_address_is_set_before_googles_tag_starts():
+    """Google's tag for the real property starts as it loads and ignores a later "config": the trimmed address must be
+    "set" before "js", and no second page view is sent by hand."""
+    js = (ROOT_DIR / "public" / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    assert js.index('gtag("set", fields)') < js.index('gtag("js", new Date())') < js.index('gtag("config", id, fields)')
+    assert "page_view" not in js
