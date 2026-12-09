@@ -34,7 +34,6 @@ _PT: dict[str, str] = {
     'We vet the host, handle the booking, secure your payment and show where the money goes.': 'Verificamos o anfitrião, cuidamos da reserva, protegemos seu pagamento e mostramos para onde vai o dinheiro.',
     'When and where': 'Quando e onde',
     'Where': 'Onde',
-    'Destinations with a match, and how many places each has.': 'Só aparecem destinos com opções para você, com o número de acomodações de cada um.',
     'When': 'Quando',
     'Check-in': 'Check-in',
     'Check-out': 'Check-out',
@@ -694,6 +693,10 @@ _PT: dict[str, str] = {
     'Hotel with 3 stars or more': 'Hotel com 3 estrelas ou mais',
     'Furnished residence in Abidjan or a town of over 20,000 people': 'Residência mobiliada em Abidjã ou numa cidade com mais de 20 mil habitantes',
     'Furnished residence in a town of 20,000 people or fewer': 'Residência mobiliada numa cidade com até 20 mil habitantes',
+    # Countries' status and the motto under the logo (8 Dec 2026)
+    'Each destination, with how many places match.': 'Cada destino, com quantas acomodações combinam com a sua busca.',
+    'Currently onboarding': 'Em fase de abertura',
+    'Our currency is trust.': 'Nossa moeda é a confiança.',
 }
 
 PT: dict[str, str] = dict(_PT)

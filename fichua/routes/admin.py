@@ -93,10 +93,10 @@ def _stats(conn) -> dict:
         "questions": conn.scalar("SELECT COUNT(*) FROM enquiries WHERE created_at >= :s", {"s": start}) or 0,
         "verified": sum(1 for h in live if len(checks.get(h["id"], {})) == len(kinds.CHECKS)),
         "depth": kinds.depth(live),
-        "live_hotels": conn.scalar("SELECT COUNT(*) FROM hotels WHERE is_active = TRUE"),
+        "live_hotels": conn.scalar(f"SELECT COUNT(*) FROM hotels h WHERE {catalog.LISTED}"),  # what travellers see
         "pending": _pending_count(conn),
         "rooms": conn.scalar("SELECT COALESCE(SUM(total_rooms), 0) FROM room_types rt JOIN hotels h "
-                             "ON h.id = rt.hotel_id WHERE h.is_active = TRUE"),
+                             f"ON h.id = rt.hotel_id WHERE {catalog.LISTED}"),
         "month": month,
         "payouts_due": len(finance.payouts_due(conn)),
     }

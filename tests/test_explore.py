@@ -148,9 +148,13 @@ def test_the_search_leads_with_the_type_of_stay_then_the_dates():
 def test_explore_shows_the_three_countries_with_real_counts_only():
     page = guest.get("/destinations").text
     assert "Three countries. Endless reasons to go." in page and 'aria-current="page"' in page
-    for c in destinations.COUNTRIES:
-        assert f'href="/destinations/{c["slug"]}"' in page and c["line"] in page
+    for c in destinations.COUNTRIES:  # Benin is coming soon (8 Dec 2026): greyed out, and not a link
+        assert c["line"] in page and (f'href="/destinations/{c["slug"]}"' in page) is not bool(c.get("soon"))
+    benin = page.split('country-card--soon">', 1)[1].split("</div>", 1)[0]
+    assert "Benin" in benin and "Coming soon" in benin and "Explore" not in benin and "See the places" not in benin
     rwanda = page.split('href="/destinations/rwanda"', 1)[1].split("</a>", 1)[0]
+    ivory = page.split('href="/destinations/cote-d-ivoire"', 1)[1].split("</a>", 1)[0]
+    assert "Currently onboarding" in rwanda and "Currently onboarding" in ivory
     n = _real_count("Rwanda")
     assert n and ("Explore 1 place" if n == 1 else f"Explore {n} places") in rwanda
     with _demo("Rwanda"):  # demo places are never counted
@@ -181,7 +185,12 @@ def test_a_country_has_its_line_places_and_the_facts_we_can_stand_behind():
         assert fact in benin, fact
     ivory = guest.get("/destinations/cote-d-ivoire").text
     assert "Côte d’Ivoire" in ivory and "UTC+0, all year round" in ivory and "+225" in ivory
-    assert 'href="/destinations/rwanda"' in ivory and 'href="/destinations/benin"' in ivory  # the other two
+    assert 'href="/destinations/rwanda"' in ivory and "Currently onboarding" in ivory  # the other two: Benin greyed out
+    others = ivory.split('class="place-section country-others"', 1)[1]
+    assert 'href="/destinations/benin"' not in others and 'class="option option--soon"' in others
+    hero = benin.split('class="country-hero', 1)[1].split("</section>", 1)[0]  # coming soon: nothing to explore yet
+    assert "Coming soon" in hero and "Currently onboarding" not in hero and "btn-book" not in hero
+    assert "Currently onboarding" in page.split('class="country-hero', 1)[1].split("</section>", 1)[0]
     # One address per country; nothing for a country Fichua doesn't cover.
     r = guest.get("/destinations/Rwanda", follow_redirects=False)
     assert r.status_code == 301 and r.headers["location"] == "/destinations/rwanda"

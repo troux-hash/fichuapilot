@@ -24,6 +24,9 @@ from .dates import Stay
 TAX_FIELDS = "h.country, h.star_rating, h.property_type, h.vat_registered, h.tax_class"
 
 PLACEHOLDER_IMAGE = "/static/img/placeholder.svg"
+# The places travellers see (8 Dec 2026): approved by the team (status 'live' is set only by an approval or the
+# team's own import) and not hidden, never a demo place. The admin and each host's portal still see every place.
+LISTED = "h.is_active = TRUE AND h.status = 'live' AND COALESCE(h.is_demo, FALSE) = FALSE"
 WEEKEND = (4, 5)  # Friday and Saturday nights
 
 
@@ -50,7 +53,7 @@ def hotel_path(hotel: dict) -> str:
 def hotel_by_slug(conn: Connection, slug: str) -> dict | None:
     """The live hotel a readable address points to: the one whose id ends the slug."""
     slug = slug.lower()
-    ids = [r["id"] for r in conn.all("SELECT id FROM hotels WHERE is_active = TRUE")]
+    ids = [r["id"] for r in conn.all(f"SELECT h.id FROM hotels h WHERE {LISTED}")]
     matches = [i for i in ids if slugify(i) and (slug == slugify(i) or slug.endswith("-" + slugify(i)))]
     return get_hotel(conn, max(matches, key=len)) if matches else None
 
@@ -220,7 +223,7 @@ def availability(conn: Connection, stay: Stay, *, destination: str | None = None
     params: dict = {"guests": stay.guests, "rooms": stay.rooms}
     where = ["rt.max_guests * :rooms >= :guests"]
     if not include_inactive:
-        where.append("h.is_active = TRUE")
+        where.append(LISTED)
     if destination:
         where.append("(LOWER(h.city) LIKE :q OR LOWER(h.country) LIKE :q OR LOWER(h.name) LIKE :q)")
         params["q"] = f"%{destination.strip().lower()}%"
@@ -257,7 +260,7 @@ def availability(conn: Connection, stay: Stay, *, destination: str | None = None
 def largest_room(conn: Connection, destination: str | None = None) -> int:
     """How many guests the biggest live room sleeps, in a destination or anywhere (0 if none)."""
     params: dict = {}
-    where = ["h.is_active = TRUE"]
+    where = [LISTED]
     if destination:
         where.append("(LOWER(h.city) LIKE :q OR LOWER(h.country) LIKE :q OR LOWER(h.name) LIKE :q)")
         params["q"] = f"%{destination.strip().lower()}%"
@@ -284,7 +287,7 @@ def rooms_by_ids(conn: Connection, ids: list[str]) -> dict[str, dict]:
 
 
 def get_hotel(conn: Connection, hotel_id: str, include_inactive: bool = False) -> dict | None:
-    sql = "SELECT * FROM hotels WHERE id = :id" + ("" if include_inactive else " AND is_active = TRUE")
+    sql = "SELECT * FROM hotels h WHERE h.id = :id" + ("" if include_inactive else f" AND {LISTED}")
     row = conn.one(sql, {"id": hotel_id})
     if not row:
         return None
@@ -320,8 +323,8 @@ def hotel_rooms(conn: Connection, hotel_id: str, stay: Stay) -> list[dict]:
 
 
 def live_hotels(conn: Connection) -> list[dict]:
-    """Every live place, hydrated (kind, tags, photos), in name order."""
-    rows = conn.all("SELECT * FROM hotels WHERE is_active = TRUE ORDER BY name")
+    """Every listed place (approved, shown, not a demo), hydrated (kind, tags, photos), in name order."""
+    rows = conn.all(f"SELECT * FROM hotels h WHERE {LISTED} ORDER BY h.name")
     ids = [r["id"] for r in rows]
     photos, faces = media_urls(conn, "hotel", ids), media_urls(conn, "host", ids)
     hotels = [hydrate_hotel(r, photos.get(r["id"])) for r in rows]
@@ -360,7 +363,7 @@ def similar(conn: Connection, hotel: dict, limit: int = 3) -> list[dict]:
 
 def destinations(conn: Connection) -> list[dict]:
     """Cities with live hotels, most hotels first, each with a cover image."""
-    rows = conn.all("SELECT id, city, country, image_urls FROM hotels WHERE is_active = TRUE "
+    rows = conn.all(f"SELECT id, city, country, image_urls FROM hotels h WHERE {LISTED} "
                     "ORDER BY COALESCE(star_rating, 0) DESC, name")
     photos = media_urls(conn, "hotel", [r["id"] for r in rows])
     cities: dict[tuple, dict] = {}

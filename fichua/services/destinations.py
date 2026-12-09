@@ -15,7 +15,10 @@ COUNTRIES = [  # in the brief's order for the home page; "Côte d'Ivoire" as sto
     # whole ("au Rwanda", "en Côte d’Ivoire", "na Costa do Marfim"), since the word before a country changes with it
     {"name": "Rwanda", "slug": "rwanda", "within": "in Rwanda", "line": "Reconnect with what matters.",
      "languages": ["Kinyarwanda", "English", "French", "Swahili"]},
-    {"name": "Benin", "slug": "benin", "within": "in Benin", "line": "Come closer to your roots.", "languages": ["French"]},
+    # Benin is coming soon (8 Dec 2026): greyed out wherever countries are offered, and never a link or a choice
+    # until it opens; Rwanda and Côte d'Ivoire say they are onboarding their first hosts.
+    {"name": "Benin", "slug": "benin", "within": "in Benin", "line": "Come closer to your roots.", "languages": ["French"],
+     "soon": True},
     {"name": "Côte d'Ivoire", "slug": "cote-d-ivoire", "within": "in Côte d’Ivoire", "line": "Life is better together.",
      "languages": ["French"]},
 ]
@@ -60,7 +63,7 @@ def public_hosts(hotels: list[dict]) -> list[dict]:
 
 def count_hosts(conn: Connection) -> int:
     """How many hosts have a public page: the Connect pillar appears once there is one."""
-    return conn.scalar("SELECT COUNT(*) FROM hotels WHERE is_active = TRUE AND COALESCE(is_demo, FALSE) = FALSE "
+    return conn.scalar(f"SELECT COUNT(*) FROM hotels h WHERE {catalog.LISTED} "
                        "AND host_consent_at IS NOT NULL AND TRIM(COALESCE(host_name, '')) <> ''") or 0
 
 

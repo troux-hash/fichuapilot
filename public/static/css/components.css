@@ -638,6 +638,8 @@ input[type="range"] { width: 100%; accent-color: var(--color-primary); }
 .option:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .option__count { flex: none; font-size: var(--text-xs); font-weight: var(--weight-heavy); color: var(--color-success); }
 .option__stack { display: grid; gap: 1px; }
+.option--soon { background: var(--color-surface-2); color: var(--color-muted); cursor: default; }
+.option--soon .option__count { color: var(--color-muted); }
 .check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 600; }
 .check input { width: 22px; height: 22px; accent-color: var(--color-ink); }
 .who-row { display: flex; justify-content: space-between; align-items: center; min-height: 52px; font-weight: 600; }
@@ -1026,6 +1028,17 @@ html:lang(zh) .country-card__line { font-style: normal; }
 .country-card--1 .country-card__go { color: var(--sand-light); }
 .country-card--3 .country-card__go { color: var(--sand); }
 .country-card--2 .country-card__go { color: var(--color-primary); }
+/* A country's status (8 Dec 2026): "Currently onboarding" under Rwanda and Côte d'Ivoire, "Coming soon" under Benin,
+   which is greyed out and leads nowhere until it opens. */
+.status-pill { display: inline-flex; align-items: center; justify-self: start; width: fit-content; padding: 2px var(--space-3);
+  border: 1px solid currentColor; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--text-xs);
+  font-style: normal; font-weight: var(--weight-heavy); letter-spacing: 0.12em; line-height: 1.6; text-transform: uppercase; }
+html:lang(zh) .status-pill { letter-spacing: 0.04em; }
+.country-card--1 .status-pill, .country-hero--rwanda .status-pill { color: var(--sand-light); }
+.country-card--3 .status-pill, .country-hero--cote-d-ivoire .status-pill { color: var(--sand); }
+.country-card--soon { background: var(--color-surface-2); color: var(--color-muted); border: 1px solid var(--color-border); cursor: default; }
+.country-card--soon:hover { transform: none; box-shadow: none; }
+.country-card--soon .status-pill, .country-hero--benin .status-pill { color: var(--color-muted); }
 
 /* 08 · Our Story, on forest: the mark, the brief's manifesto, the founder's words */
 .story {

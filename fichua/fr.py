@@ -43,7 +43,6 @@ _FR: dict[str, str] = {
     # When and where
     "When and where": "Quand et où",
     "Where": "Où",
-    "Destinations with a match, and how many places each has.": "Les destinations où un lieu correspond, et combien chacune en compte.",
     "When": "Quand",
     "Check-in": "Arrivée",
     "Check-out": "Départ",
@@ -719,6 +718,10 @@ _FR: dict[str, str] = {
     'Hotel with 3 stars or more': 'Hôtel de 3 étoiles ou plus',
     'Furnished residence in Abidjan or a town of over 20,000 people': 'Résidence meublée à Abidjan ou dans une ville de plus de 20 000 habitants',
     'Furnished residence in a town of 20,000 people or fewer': 'Résidence meublée dans une ville de 20 000 habitants ou moins',
+    # Countries' status and the motto under the logo (8 Dec 2026)
+    "Each destination, with how many places match.": "Chaque destination, avec le nombre de lieux qui correspondent.",
+    "Currently onboarding": "Ouverture en cours",
+    "Our currency is trust.": "Notre monnaie, c’est la confiance.",
 }
 
 

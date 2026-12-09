@@ -373,3 +373,22 @@
   <p class="trust-band__close">{{ t("Built on trust: verified hosts rank first, and no one can pay to rank higher.") }}</p>
 </section>
 {% endmacro %}
+
+{# A country on the home page and Destinations (8 Dec 2026): Rwanda and Côte d'Ivoire say "Currently onboarding" under
+   their name; Benin is greyed out, "Coming soon", and leads nowhere until it opens. The count counts real places. #}
+{% macro country_card(c, index, count) -%}
+{% if c.soon %}
+<div class="country-card country-card--{{ index }} country-card--soon">
+  <span class="country-card__name">{{ t(c.name)|replace("'", "’") }}</span>
+  <span class="status-pill">{{ t("Coming soon") }}</span>
+  <span class="country-card__line">{{ t(c.line) }}</span>
+</div>
+{% else %}
+<a class="country-card country-card--{{ index }}" href="{{ c.path }}">
+  <span class="country-card__name">{{ t(c.name)|replace("'", "’") }}</span>
+  <span class="status-pill">{{ t("Currently onboarding") }}</span>
+  <span class="country-card__line">{{ t(c.line) }}</span>
+  <span class="country-card__go">{% if count %}{{ tn(count, "Explore 1 place", "Explore {n} places") }}{% else %}{{ t("See the places") }}{% endif %}<span aria-hidden="true"> →</span></span>
+</a>
+{% endif %}
+{%- endmacro %}

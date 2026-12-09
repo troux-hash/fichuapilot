@@ -168,6 +168,8 @@
   --container: 1200px;
   --container-wide: 1320px;
   --header-h: 72px;
+  --motto-fg: var(--forest);                  /* the motto under the logo, on light grounds: 7.2:1 on linen */
+  --motto-fg-reverse: var(--sand-light);      /* the motto on the footer, the sidebar and other dark grounds */
   --logo-h: 34px;                              /* the two-colour wordmark is 97 px wide here (its minimum is 96) */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --speed: 180ms;

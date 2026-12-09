@@ -46,13 +46,13 @@
 
   <section class="form-section" aria-labelledby="where-label">
     <h2 class="label-caps" id="where-label">{{ t("Where") }}</h2>
-    <p class="muted small">{{ t("Destinations with a match, and how many places each has.") }}</p>
+    <p class="muted small">{{ t("Each destination, with how many places match.") }}</p>
     <div class="options" role="radiogroup" aria-labelledby="where-label">
       {% for o in options %}
-      <label class="option option--level{{ o.level }}">
-        <input type="radio" name="where" value="{{ o.value }}" {% if o.value == chosen %}checked{% endif %}>
+      <label class="option option--level{{ o.level }}{% if o.soon %} option--soon{% endif %}">
+        <input type="radio" name="where" value="{{ o.value }}" {% if o.soon %}disabled{% elif o.value == chosen %}checked{% endif %}>
         <span>{% if o.level == 0 %}{{ t("Anywhere") }}{% else %}{{ t(o.country)|replace("'", "’") }}{% endif %}</span>
-        <span class="option__count">{{ o.count }}</span>
+        <span class="option__count">{% if o.soon %}{{ t("Coming soon") }}{% else %}{{ o.count }}{% endif %}</span>
       </label>
       {% endfor %}
     </div>

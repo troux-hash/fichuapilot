@@ -9,7 +9,7 @@
 <div class="app-shell">
   <aside class="sidebar">
     <div class="sidebar__brand">
-      <a class="logo" href="{% block home_href %}/{% endblock %}"><img src="{{ asset('/static/img/brand/wordmark-reverse.png') }}" width="97" height="34" alt="{{ app_name }}"></a>
+      <a class="logo logo--motto logo--reverse" href="{% block home_href %}/{% endblock %}"><img src="{{ asset('/static/img/brand/wordmark-reverse.png') }}" width="97" height="34" alt="{{ app_name }}"><span class="logo__motto">{{ t("Our currency is trust.") }}</span></a>
       <span class="sidebar__tag">{% block tag %}{% endblock %}</span>
     </div>
     <nav class="sidebar__nav" aria-label="Main">{% block sidebar %}{% endblock %}</nav>

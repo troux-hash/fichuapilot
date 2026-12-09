@@ -1,0 +1,98 @@
+"""What travellers see (8 Dec 2026): only places the team approved, never a demo place; Benin greyed out as
+"Coming soon" while Rwanda and Côte d'Ivoire onboard their first hosts; the motto under the logo on every page."""
+from __future__ import annotations
+
+import re
+
+from fastapi.testclient import TestClient
+
+from fichua.db import db
+from fichua.main import app
+from fichua.services import catalog, search
+
+MOTTO = {"en": "Our currency is trust.", "fr": "Notre monnaie, c’est la confiance.", "zh": "信任，是我们的货币。",
+         "pt": "Nossa moeda é a confiança."}
+
+
+def _client() -> TestClient:
+    return TestClient(app)
+
+
+def _listed() -> list[dict]:
+    with db.connect() as conn:
+        return catalog.live_hotels(conn)
+
+
+def test_only_places_the_team_approved_are_listed():
+    guest = _client()
+    hotel = _listed()[0]
+    assert hotel["name"] in guest.get("/stays").text
+    with db.connect() as conn:  # sent back for changes, but still switched on: not approved, so not listed
+        conn.run("UPDATE hotels SET status = 'changes' WHERE id = :id", {"id": hotel["id"]})
+    try:
+        assert hotel["id"] not in {h["id"] for h in _listed()}
+        assert hotel["name"] not in guest.get("/stays").text
+        assert guest.get(f"/hotels/{hotel['id']}").status_code == 404
+        with db.connect() as conn:  # the team and the host still see it
+            assert catalog.get_hotel(conn, hotel["id"], include_inactive=True)
+    finally:
+        with db.connect() as conn:
+            conn.run("UPDATE hotels SET status = 'live' WHERE id = :id", {"id": hotel["id"]})
+
+
+def test_the_admin_counts_the_places_travellers_see(admin):
+    def live() -> int:
+        return int(re.search(r"<span>Live hotels</span><strong>(\d+)</strong>", admin.get("/admin").text).group(1))
+
+    before, hotel = live(), _listed()[0]
+    assert before == len(_listed())
+    with db.connect() as conn:
+        conn.run("UPDATE hotels SET is_demo = TRUE WHERE id = :id", {"id": hotel["id"]})
+    try:
+        assert live() == before - 1
+    finally:
+        with db.connect() as conn:
+            conn.run("UPDATE hotels SET is_demo = FALSE WHERE id = :id", {"id": hotel["id"]})
+
+
+def test_benin_is_coming_soon_in_the_search():
+    guest = _client()
+    select = guest.get("/").text.split('id="find-where"', 1)[1].split("</select>", 1)[0]
+    assert '<option value="country:Benin" disabled>Benin · Coming soon</option>' in select
+    names = re.findall(r'<option value="country:([^"]+)"', select)  # the brief's order, every country shown
+    assert names == ["Rwanda", "Benin", "Côte d&#39;Ivoire"]
+    # A link that asks for Benin keeps Anywhere chosen; Benin can't be picked until it opens.
+    select = guest.get("/", params={"where": "country:Benin"}).text.split('id="find-where"', 1)[1]
+    assert '<option value="all" selected>' in select.split("</select>", 1)[0]
+    where = guest.get("/where").text
+    benin = where.split('option--soon">', 1)[1].split("</label>", 1)[0]
+    assert 'value="country:Benin" disabled' in benin and "Coming soon" in benin
+    assert "Each destination, with how many places match." in where
+    with db.connect() as conn:
+        options = search.where_options(conn, [])
+        assert search.where_choice(conn, "country:Benin", options) == "all"
+        assert search.where_choice(conn, "country:Rwanda", options) == "country:Rwanda"
+
+
+def test_the_countries_status_reads_in_four_languages():
+    guest = _client()
+    words = {"fr": ("Ouverture en cours", "Bientôt"), "zh": ("房东入驻中", "即将推出"),
+             "pt": ("Em fase de abertura", "Em breve")}
+    for lang, (onboarding, soon) in words.items():
+        page = guest.get("/destinations", params={"lang": lang}).text
+        assert page.count(onboarding) == 2 and soon in page.split('country-card--soon">', 1)[1].split("</div>", 1)[0]
+
+
+def test_the_motto_sits_under_the_logo_on_every_page(admin):
+    guest = _client()
+    for lang, motto in MOTTO.items():
+        home = guest.get("/", params={"lang": lang}).text
+        header = home.split('<header class="site-header">', 1)[1].split("</header>", 1)[0]
+        footer = home.split('<footer class="site-footer">', 1)[1]
+        assert f'<span class="logo__motto">{motto}</span>' in header and f'<span class="logo__motto">{motto}</span>' in footer
+    hotel = _listed()[0]
+    for path in ("/stays", "/destinations", "/destinations/benin", "/taxes", "/terms", hotel["path"], "/partners",
+                 "/admin/login"):
+        assert '<span class="logo__motto">Our currency is trust.</span>' in guest.get(path, params={"lang": "en"}).text, path
+    sidebar = admin.get("/admin").text.split('class="sidebar__brand"', 1)[1].split("</div>", 1)[0]
+    assert '<span class="logo__motto">Our currency is trust.</span>' in sidebar

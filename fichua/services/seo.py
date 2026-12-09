@@ -61,10 +61,10 @@ def lodging(hotel: dict, rooms: list[dict], url: str, base: str) -> dict:
 
 
 def sitemap(conn: Connection, base: str) -> str:
-    rows = conn.all("SELECT id, name, city, country, updated_at FROM hotels WHERE is_active = TRUE ORDER BY id")
+    rows = conn.all(f"SELECT id, name, city, country, updated_at FROM hotels h WHERE {catalog.LISTED} ORDER BY id")
     urls = [(base + path, None) for path in PUBLIC_PAGES]
     urls += [(base + catalog.hotel_path(r), str(r.get("updated_at") or "")[:10] or None) for r in rows]
-    hosts = conn.all("SELECT id, host_name FROM hotels WHERE is_active = TRUE AND COALESCE(is_demo, FALSE) = FALSE "
+    hosts = conn.all(f"SELECT id, host_name FROM hotels h WHERE {catalog.LISTED} "
                      "AND host_consent_at IS NOT NULL AND TRIM(COALESCE(host_name, '')) <> '' ORDER BY id")
     if hosts:  # Meet the hosts and each host's page, only once a host has chosen to be seen
         urls.append((base + "/hosts", None))

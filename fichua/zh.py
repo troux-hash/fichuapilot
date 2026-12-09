@@ -34,7 +34,6 @@ _ZH: dict[str, str] = {
     'We vet the host, handle the booking, secure your payment and show where the money goes.': '我们核实房东、处理预订、保障您的付款，并说明每一笔钱的去向。',
     'When and where': '时间和地点',
     'Where': '地点',
-    'Destinations with a match, and how many places each has.': '只列出有合适住处的目的地，并注明各有几处。',
     'When': '时间',
     'Check-in': '入住',
     'Check-out': '退房',
@@ -694,6 +693,10 @@ _ZH: dict[str, str] = {
     'Hotel with 3 stars or more': '三星级及以上酒店',
     'Furnished residence in Abidjan or a town of over 20,000 people': '位于阿比让或 2 万人以上城镇的带家具公寓',
     'Furnished residence in a town of 20,000 people or fewer': '位于 2 万人及以下城镇的带家具公寓',
+    # Countries' status and the motto under the logo (8 Dec 2026)
+    'Each destination, with how many places match.': '每个目的地，以及其中符合条件的住处数量。',
+    'Currently onboarding': '房东入驻中',
+    'Our currency is trust.': '信任，是我们的货币。',
 }
 
 ZH: dict[str, str] = dict(_ZH)

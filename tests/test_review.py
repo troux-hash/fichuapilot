@@ -24,21 +24,21 @@ def _live(country: str | None = None) -> list[dict]:
     return rows
 
 
-def c_demo(card: str) -> bool:
-    return "place-card--demo" in card and "Demo place" in card and "Inspected in person" not in card
-
-
-def test_demo_place_is_labelled_and_never_called_verified():
+def test_a_demo_place_is_never_listed():
+    """Only places the team approved are listed (8 Dec 2026): a demo place leaves the results, the API and the
+    sitemap, and its page is gone."""
+    from fichua.services import catalog
     hotel = _live()[0]
+    assert hotel["name"] in guest.get("/stays", params={"where": "all", **STAY}).text
     with db.connect() as conn:
         conn.run("UPDATE hotels SET is_demo = TRUE WHERE id = :id", {"id": hotel["id"]})
     try:
-        page = guest.get(f"/hotels/{hotel['id']}", params=STAY).text
-        assert "Demo place" in page and "not a real listing" in page
-        assert "Fichua Verified" not in page and "seal--demo" in page
-        results = guest.get("/search", params={"where": "all", **STAY}).text
-        card = next(c for c in results.split('<article class="place-card')[1:] if hotel["name"] in c)
-        assert c_demo(card)
+        assert guest.get(f"/hotels/{hotel['id']}", params=STAY).status_code == 404
+        results = guest.get("/stays", params={"where": "all", **STAY}).text
+        assert hotel["name"] not in results and "Demo place" not in results
+        found = guest.get("/api/search", params={"destination": hotel["country"], **STAY}).json()["results"]
+        assert found and hotel["id"] not in {r["hotel"]["id"] for r in found}
+        assert catalog.slugify(hotel["id"]) + "</loc>" not in guest.get("/sitemap.xml").text
     finally:
         with db.connect() as conn:
             conn.run("UPDATE hotels SET is_demo = FALSE WHERE id = :id", {"id": hotel["id"]})
@@ -234,14 +234,14 @@ def test_demo_places_never_take_real_money(monkeypatch):
     try:
         monkeypatch.setattr(payments, "settings", dataclasses.replace(payments.settings, stripe_secret_key="sk_live_x"))
         with db.connect() as conn:
-            if catalog.availability(conn, stay, room_type_id=room):
-                with pytest.raises(bookings.BookingError, match="demo place"):
-                    bookings.create_booking(conn, stay, room, guest_name="Test Guest", guest_email="t@example.com",
-                                            guest_phone="+250788000111")
-                conn.raw.rollback()
+            assert not catalog.availability(conn, stay, room_type_id=room)  # never listed, so never offered
+            with pytest.raises(bookings.BookingError, match="demo place"):
+                bookings.create_booking(conn, stay, room, guest_name="Test Guest", guest_email="t@example.com",
+                                        guest_phone="+250788000111")
+            conn.raw.rollback()
         page = guest.get(f"/hotels/{hotel['id']}", params={"check_in": stay.check_in.isoformat(),
-                                                          "check_out": stay.check_out.isoformat(), "guests": 1}).text
-        assert "Demo place: not bookable" in page and "pilot-strip" not in page
+                                                          "check_out": stay.check_out.isoformat(), "guests": 1})
+        assert page.status_code == 404 and "pilot-strip" not in page.text
     finally:
         with db.connect() as conn:
             conn.run("UPDATE hotels SET is_demo = FALSE WHERE id = :id", {"id": hotel["id"]})

@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from ..db import Connection
-from . import catalog, enquiries, kinds, policies
+from . import catalog, destinations, enquiries, kinds, policies
 from .dates import Stay
 
 # No "Top rated" sort or rating filter: imported guest ratings are not shown or used (Brief 2 allows only
@@ -141,13 +141,14 @@ def in_where(hotel: dict, where: str | None) -> bool:
 
 
 def where_options(conn: Connection, picked: list[str]) -> list[dict]:
-    """Anywhere, then every country with a matching live place, with how many there are. Destinations are offered by
-    country only (the founder's call, 5 Dec 2026); a place's own card and page still say its town."""
+    """Anywhere, then the three countries in the brief's order, each with how many matching places it lists. A country
+    still coming soon (Benin, 8 Dec 2026) is shown greyed out and can't be chosen. Destinations are offered by country
+    only (the founder's call, 5 Dec 2026); a place's own card and page still say its town."""
     hotels = [h for h in catalog.live_hotels(conn) if not picked or kinds.matches(h, picked)]
-    options = [{"value": "all", "country": None, "count": len(hotels), "level": 0}]
-    for country in sorted({h["country"] for h in hotels if h.get("country")}):
-        options.append({"value": f"country:{country}", "country": country,
-                        "count": sum(1 for h in hotels if h.get("country") == country), "level": 1})
+    options = [{"value": "all", "country": None, "count": len(hotels), "level": 0, "soon": False}]
+    for c in destinations.COUNTRIES:
+        options.append({"value": f"country:{c['name']}", "country": c["name"], "level": 1, "soon": bool(c.get("soon")),
+                        "count": sum(1 for h in hotels if h.get("country") == c["name"])})
     return options
 
 
@@ -165,7 +166,7 @@ def by_country(conn: Connection, where: str | None) -> str | None:
 def where_choice(conn: Connection, value: str | None, options: list[dict]) -> str:
     """The destination to show as chosen in the search: one of the options, a city's country, or Anywhere."""
     value = by_country(conn, value)
-    return value if value in {o["value"] for o in options} else "all"
+    return value if value in {o["value"] for o in options if not o["soon"]} else "all"
 
 
 def _rank(item: dict, picked: list[str]) -> tuple:

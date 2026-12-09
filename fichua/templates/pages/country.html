@@ -23,8 +23,9 @@
   <div class="container container--wide country-hero__inner">
     <a class="country-hero__back" href="/destinations">← {{ t("Destinations") }}</a>
     <h1 id="country-title" class="country-hero__name">{{ cname }}</h1>
+    <span class="status-pill">{{ t("Coming soon") if country.soon else t("Currently onboarding") }}</span>
     <p class="country-hero__line">{{ t(country.line) }}</p>
-    <a class="btn btn-book" href="/stays?{{ qs({'where': where}) }}">{% if real %}{{ tn(real, "Explore 1 place", "Explore {n} places") }}{% else %}{{ t("See the places") }}{% endif %}</a>
+    {% if not country.soon %}<a class="btn btn-book" href="/stays?{{ qs({'where': where}) }}">{% if real %}{{ tn(real, "Explore 1 place", "Explore {n} places") }}{% else %}{{ t("See the places") }}{% endif %}</a>{% endif %}
   </div>
 </section>
 
@@ -73,7 +74,7 @@
   <nav class="place-section country-others" aria-label="{{ t('Other destinations') }}">
     <h2>{{ t("Other destinations") }}</h2>
     <div class="options">
-      {% for o in others %}<a class="option" href="/destinations/{{ o.slug }}"><span class="option__stack"><span>{{ t(o.name)|replace("'", "’") }}</span><span class="muted small">{{ t(o.line) }}</span></span><span aria-hidden="true">→</span></a>{% endfor %}
+      {% for o in others %}{% if o.soon %}<div class="option option--soon"><span class="option__stack"><span>{{ t(o.name)|replace("'", "’") }}</span><span class="small">{{ t(o.line) }}</span></span><span class="option__count">{{ t("Coming soon") }}</span></div>{% else %}<a class="option" href="/destinations/{{ o.slug }}"><span class="option__stack"><span>{{ t(o.name)|replace("'", "’") }}</span><span class="muted small">{{ t(o.line) }}</span></span><span aria-hidden="true">→</span></a>{% endif %}{% endfor %}
     </div>
   </nav>
 </div>

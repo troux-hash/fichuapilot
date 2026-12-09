@@ -68,7 +68,7 @@
       <div class="find__field find__field--where">
         <label for="find-where">{{ t("Where") }}</label>
         <select id="find-where" name="where">
-          {% for o in options %}<option value="{{ o.value }}"{% if o.value == chosen %} selected{% endif %}>{% if o.level == 0 %}{{ t("Anywhere") }}{% else %}{{ t(o.country)|replace("'", "’") }}{% endif %}</option>{% endfor %}
+          {% for o in options %}<option value="{{ o.value }}"{% if o.soon %} disabled{% elif o.value == chosen %} selected{% endif %}>{% if o.level == 0 %}{{ t("Anywhere") }}{% else %}{{ t(o.country)|replace("'", "’") }}{% endif %}{% if o.soon %} · {{ t("Coming soon") }}{% endif %}</option>{% endfor %}
         </select>
       </div>
       {% if stay.rooms > 1 %}<input type="hidden" name="rooms" value="{{ stay.rooms }}">{% endif %}
@@ -102,13 +102,7 @@
       <h2 id="destinations-title">{{ t("Three countries. Endless reasons to go.") }}</h2>
     </header>
     <div class="country-grid">
-      {% for c in countries %}
-      <a class="country-card country-card--{{ loop.index }}" href="{{ c.path }}">
-        <span class="country-card__name">{{ t(c.name)|replace("'", "’") }}</span>
-        <span class="country-card__line">{{ t(c.line) }}</span>
-        <span class="country-card__go">{% if c.count %}{{ tn(c.count, "Explore 1 place", "Explore {n} places") }}{% else %}{{ t("See the places") }}{% endif %}<span aria-hidden="true"> →</span></span>
-      </a>
-      {% endfor %}
+      {% for c in countries %}{{ ui.country_card(c, loop.index, c.count) }}{% endfor %}
     </div>
   </div>
 </section>
