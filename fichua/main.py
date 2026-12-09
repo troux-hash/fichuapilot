@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .config import ROOT_DIR, settings
 from .db import db
 from .routes import admin, api, partners, public
+from .services import analytics
 from .web import render
 
 log = logging.getLogger("fichua")
@@ -42,6 +43,15 @@ def create_app() -> FastAPI:
     app.include_router(partners.router)
     app.include_router(admin.router)
     app.include_router(api.router)
+
+    @app.middleware("http")
+    async def private_addresses(request: Request, call_next):
+        """Booking links carry private keys (?t=…). A page where analytics doesn't run passes on only the site's address
+        as the previous page, even to our own pages, so a key never reaches the next page or Google Analytics there."""
+        response = await call_next(request)
+        if not analytics.counts(request.url.path):
+            response.headers.setdefault("Referrer-Policy", "strict-origin")
+        return response
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):

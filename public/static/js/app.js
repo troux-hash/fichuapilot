@@ -332,8 +332,12 @@
       const gtag = (window.gtag = function gtag() { window.dataLayer.push(arguments); });
       gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" });
       gtag("js", new Date());
-      gtag("config", id, { page_location: clean(location.href), page_referrer: document.referrer ? clean(document.referrer, true) : "",
-        allow_google_signals: false, allow_ad_personalization_signals: false });
+      // Google's tag ignores a page address given only in "config", so it is set for every event on the page, and the
+      // page view is sent here with it.
+      const page = { page_location: clean(location.href), page_referrer: document.referrer ? clean(document.referrer, true) : "" };
+      gtag("set", page);
+      gtag("config", id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+      gtag("event", "page_view", page);
       const tag = document.createElement("script");
       tag.async = true;
       tag.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;

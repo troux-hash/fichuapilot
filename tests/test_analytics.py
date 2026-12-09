@@ -79,3 +79,12 @@ def test_the_privacy_policy_names_it_while_it_is_on(ga_on):
     assert 'id="analytics"' in privacy and "Google (Google Analytics)" in privacy
     assert "Google's advertising features are off" in privacy and "Analytics cookies rely only on your consent" in privacy
     assert "Last updated 9 December 2026" in privacy
+
+
+def test_pages_without_analytics_pass_on_only_the_site_address():
+    """A booking page's address carries its key: the next page (and Google Analytics there) gets only the site's."""
+    guest = TestClient(app)
+    for path in ("/bookings/FCH-NOPE00?t=secret", "/manage", "/partners", "/admin/login"):
+        assert guest.get(path, follow_redirects=False).headers.get("referrer-policy") == "strict-origin", path
+    for path in ("/", "/stays", "/privacy"):
+        assert "referrer-policy" not in guest.get(path).headers, path
