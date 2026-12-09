@@ -13,7 +13,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import i18n
 from .config import settings
-from .services import currency, kinds, mailer, pawapay, payments, taxes
+from .services import analytics, currency, kinds, mailer, pawapay, payments, taxes
 
 templates = Jinja2Templates(directory=str(Path(__file__).with_name("templates")))
 
@@ -269,6 +269,8 @@ templates.env.globals["help_link"] = help_link
 templates.env.globals["hosts_shown"] = hosts_shown
 templates.env.globals["email_ready"] = mailer.configured
 templates.env.globals["mobile_money_on"] = pawapay.configured
+templates.env.globals["analytics_on"] = analytics.configured
+templates.env.globals["analytics_id"] = analytics.for_request
 templates.env.globals["base_url"] = base_url
 templates.env.globals["asset"] = asset
 templates.env.globals["trust_partners"] = trust_partners

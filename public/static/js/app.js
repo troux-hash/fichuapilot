@@ -303,4 +303,60 @@
         .observe(findForm);
     } else if (findBar) findBar.classList.add("is-shown");
   }
+
+  // Google Analytics (9 Dec 2026): only where the page carries an ID (public pages), and only after "Accept". Google
+  // gets each address cut to its path and campaign tags, since booking links carry private keys, and its ad features
+  // stay off. "Decline" is remembered as long as "Accept"; "Cookie settings" in the footer asks again.
+  const gaMeta = $('meta[name="fichua-analytics"]');
+  const consent = $("#consent");
+  if (gaMeta && consent) {
+    const id = gaMeta.content;
+    const choice = () => (document.cookie.match(/(?:^|;\s*)fichua_analytics=(yes|no)/) || [])[1];
+    const remember = (v) => {
+      document.cookie = `fichua_analytics=${v}; Max-Age=${180 * 86400}; Path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+    };
+    const PRIVATE = /^\/(bookings|book|pay|my-bookings|manage|partners|admin|api)(\/|$)/;
+    const clean = (url, referrer) => {
+      let u;
+      try { u = new URL(url); } catch { return ""; }
+      if (referrer && u.origin === location.origin && PRIVATE.test(u.pathname)) return `${u.origin}/`;
+      const keep = new URLSearchParams();
+      if (!referrer) u.searchParams.forEach((v, k) => { if (k.startsWith("utm_")) keep.append(k, v); });
+      const q = keep.toString();
+      return u.origin + u.pathname + (q ? `?${q}` : "");
+    };
+    const start = () => {
+      window[`ga-disable-${id}`] = false;
+      if (window.gtag) return;
+      window.dataLayer = window.dataLayer || [];
+      const gtag = (window.gtag = function gtag() { window.dataLayer.push(arguments); });
+      gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" });
+      gtag("js", new Date());
+      gtag("config", id, { page_location: clean(location.href), page_referrer: document.referrer ? clean(document.referrer, true) : "",
+        allow_google_signals: false, allow_ad_personalization_signals: false });
+      const tag = document.createElement("script");
+      tag.async = true;
+      tag.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+      document.head.append(tag);
+    };
+    const stop = () => {  // switch it off on this page and remove Google's cookies
+      window[`ga-disable-${id}`] = true;
+      const root = location.hostname.split(".").slice(-2).join(".");
+      document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter((n) => n.startsWith("_ga")).forEach((n) => {
+        ["", location.hostname, `.${root}`].forEach((d) => { document.cookie = `${n}=; Max-Age=0; Path=/${d ? `; Domain=${d}` : ""}`; });
+      });
+    };
+    if (choice() === "yes") start();
+    else if (!choice()) consent.hidden = false;
+    $$("[data-consent]", consent).forEach((b) => b.addEventListener("click", () => {
+      const yes = b.dataset.consent === "yes";
+      remember(yes ? "yes" : "no");
+      consent.hidden = true;
+      if (yes) start(); else stop();
+    }));
+    $$("[data-consent-open]").forEach((b) => b.addEventListener("click", () => {
+      consent.hidden = false;
+      $("button", consent).focus();
+    }));
+  }
 })();

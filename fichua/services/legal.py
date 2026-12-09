@@ -5,10 +5,12 @@ from __future__ import annotations
 from datetime import date
 
 from ..db import Connection
-from . import app_settings
+from . import analytics, app_settings
 from .partners import POLICIES
 
 LAST_UPDATED = date(2026, 12, 8)  # taxes on stays
+# The privacy policy names Google Analytics while it is on: the day it was switched on.
+ANALYTICS_ADDED = date(2026, 12, 9)
 
 
 def facts(conn: Connection) -> dict:
@@ -20,5 +22,5 @@ def facts(conn: Connection) -> dict:
         "commission": s.get("commission_pct") or app_settings.DEFAULTS["commission_pct"],
         "hold_minutes": s.get("hold_minutes") or app_settings.DEFAULTS["hold_minutes"],
         "policies": POLICIES,
-        "updated": LAST_UPDATED,
+        "updated": ANALYTICS_ADDED if analytics.configured() else LAST_UPDATED,
     }

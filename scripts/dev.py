@@ -2,6 +2,7 @@
 
     python scripts/dev.py          # uses the local SQLite copy (data/fichua.db) — safe for test bookings
     python scripts/dev.py --prod   # uses DATABASE_URL from .env, i.e. the LIVE database (read carefully)
+    python scripts/dev.py --ga=G-…  # shows the analytics consent banner, with a test property's ID
 
 .env holds the production DATABASE_URL (for scripts/import_excel.py and Vercel parity), so
 without this launcher a local preview would read and write live data.
@@ -28,6 +29,9 @@ if "--prod" not in sys.argv:
     # … or email real people: messages are printed in this console instead (the mailer's memory mode).
     os.environ["SMTP_URL"] = os.getenv("LOCAL_SMTP_URL", "memory://")
     os.environ.setdefault("MAIL_FROM", "Fichua <bookings@fichua.co>")
+    # … or count visits in the real Google Analytics property, unless asked to (--ga=G-…, a test property).
+    os.environ["GA_MEASUREMENT_ID"] = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--ga=")),
+                                           os.getenv("LOCAL_GA_MEASUREMENT_ID", ""))
 
 if __name__ == "__main__":
     os.chdir(ROOT)

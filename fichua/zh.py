@@ -693,6 +693,12 @@ _ZH: dict[str, str] = {
     'Hotel with 3 stars or more': '三星级及以上酒店',
     'Furnished residence in Abidjan or a town of over 20,000 people': '位于阿比让或 2 万人以上城镇的带家具公寓',
     'Furnished residence in a town of 20,000 people or fewer': '位于 2 万人及以下城镇的带家具公寓',
+    # Google Analytics consent (9 Dec 2026)
+    'May we use analytics cookies? With Google Analytics, they show us which pages help travellers. No advertising, and never on booking or payment pages.': '我们可以使用分析 Cookie 吗？借助 Google Analytics，它们能告诉我们哪些页面对旅行者有帮助。不用于广告，也绝不在预订或付款页面上使用。',
+    'Accept': '接受',
+    'Decline': '拒绝',
+    'Cookie settings': 'Cookie 设置',
+    'Cookies': 'Cookie',
     # Countries' status and the motto under the logo (8 Dec 2026)
     'Each destination, with how many places match.': '每个目的地，以及其中符合条件的住处数量。',
     'Currently onboarding': '房东入驻中',

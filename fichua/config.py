@@ -57,6 +57,7 @@ class Settings:
     cron_secret: str
     smtp_url: str
     mail_from: str
+    ga_measurement_id: str
 
 
 def _default_database_url(is_production: bool) -> str:
@@ -102,6 +103,8 @@ def load_settings() -> Settings:
         # smtp://user:password@host:587 for STARTTLS. Without both, nothing is emailed and the form stays hidden.
         smtp_url=os.getenv("SMTP_URL", "").strip(),
         mail_from=os.getenv("MAIL_FROM", "").strip(),
+        # Google Analytics 4 ("G-…"): off when empty; public pages only, after consent (services/analytics.py).
+        ga_measurement_id=os.getenv("GA_MEASUREMENT_ID", "").strip(),
     )
 
 

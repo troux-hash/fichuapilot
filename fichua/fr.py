@@ -718,6 +718,12 @@ _FR: dict[str, str] = {
     'Hotel with 3 stars or more': 'Hôtel de 3 étoiles ou plus',
     'Furnished residence in Abidjan or a town of over 20,000 people': 'Résidence meublée à Abidjan ou dans une ville de plus de 20 000 habitants',
     'Furnished residence in a town of 20,000 people or fewer': 'Résidence meublée dans une ville de 20 000 habitants ou moins',
+    # Google Analytics consent (9 Dec 2026)
+    "May we use analytics cookies? With Google Analytics, they show us which pages help travellers. No advertising, and never on booking or payment pages.": "Pouvons-nous utiliser des cookies de mesure d’audience ? Avec Google Analytics, ils nous montrent quelles pages aident les voyageurs. Aucune publicité, et jamais sur les pages de réservation ou de paiement.",
+    "Accept": "Accepter",
+    "Decline": "Refuser",
+    "Cookie settings": "Paramètres des cookies",
+    "Cookies": "Cookies",
     # Countries' status and the motto under the logo (8 Dec 2026)
     "Each destination, with how many places match.": "Chaque destination, avec le nombre de lieux qui correspondent.",
     "Currently onboarding": "Ouverture en cours",

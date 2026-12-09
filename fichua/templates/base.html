@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="{{ asset('/static/css/base.css') }}">
   <link rel="stylesheet" href="{{ asset('/static/css/components.css') }}">
   {% block head %}{% endblock %}
+  {% if analytics_id(request) %}<meta name="fichua-analytics" content="{{ analytics_id(request) }}">{% endif %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="sr-only" href="#main">{{ t("Skip to content") }}</a>
@@ -123,6 +124,7 @@
               <li><a href="/#why-fichua">{{ t("Why Fichua?") }}</a></li>
               <li><a href="/terms">{{ t("Terms") }}</a></li>
               <li><a href="/privacy">{{ t("Privacy") }}</a></li>
+              {% if analytics_id(request) %}<li><button type="button" class="consent-open" data-consent-open>{{ t("Cookie settings") }}</button></li>{% endif %}
             </ul>
           </div>
         </nav>
@@ -134,6 +136,16 @@
     </div>
   </footer>
   {% endblock %}
+  {# Google Analytics asks first (9 Dec 2026): app.js shows this until the visitor chooses; both answers weigh the same. #}
+  {% if analytics_id(request) %}
+  <section class="consent" id="consent" aria-label="{{ t('Cookies') }}" hidden>
+    <p>{{ t("May we use analytics cookies? With Google Analytics, they show us which pages help travellers. No advertising, and never on booking or payment pages.") }} <a href="/privacy#analytics">{{ t("Privacy") }}</a></p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn-secondary" data-consent="no">{{ t("Decline") }}</button>
+      <button type="button" class="btn btn-secondary" data-consent="yes">{{ t("Accept") }}</button>
+    </div>
+  </section>
+  {% endif %}
   <script src="{{ asset('/static/js/app.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>

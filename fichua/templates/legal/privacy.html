@@ -12,6 +12,7 @@
     <li><strong>Payment:</strong> Stripe collects your card details. We receive the payment result and a reference, never your full card number.{% if mobile_money_on() %} If you pay by mobile money, PawaPay receives your mobile money number and the amount, and passes them to your network (MTN, Airtel, Moov, Orange or Wave) so you can approve the payment.{% endif %}</li>
     <li><strong>Hotels:</strong> the name, email, phone and WhatsApp numbers of the people who manage the hotel, the hotel's details and photos, and the bank or mobile-money account we pay into, which we confirm with you after approval.</li>
     <li><strong>Technical data:</strong> our servers log IP addresses and browser details to keep the service secure. Hotels and Fichua staff who sign in get a sign-in cookie. Guests don't need an account, and we use no advertising cookies.</li>
+    {% if analytics_on() %}<li id="analytics"><strong>Analytics, only if you accept:</strong> Google Analytics sets cookies to count visits to our public pages: the pages you see, the site that sent you, your device and browser, and your approximate location. It never runs on booking, payment, partner or admin pages, and we remove private details from page addresses before anything is sent. Google's advertising features are off, and Google keeps this data for up to 14 months. You can change your choice at any time with “Cookie settings” at the bottom of the page.</li>{% endif %}
   </ul>
 </section>
 <section id="why" class="legal__section">
@@ -21,8 +22,9 @@
     <li>To send booking messages by WhatsApp to the guest, the hotel and Fichua.</li>
     <li>To pay hotels and keep accounting records.</li>
     <li>To check new hotels before they go live, and to prevent fraud and misuse.</li>
+    {% if analytics_on() %}<li>To see which pages help travellers, if you accept analytics cookies.</li>{% endif %}
   </ul>
-  <p>We use your data because we need it to give you the booking you asked for, because the law requires some records, and because we have a legitimate interest in running a safe service.</p>
+  <p>We use your data because we need it to give you the booking you asked for, because the law requires some records, and because we have a legitimate interest in running a safe service.{% if analytics_on() %} Analytics cookies rely only on your consent, which you can withdraw at any time.{% endif %}</p>
 </section>
 <section id="share" class="legal__section">
   <h2>3. Who we share it with</h2>
@@ -31,6 +33,7 @@
     <li><strong>Stripe:</strong> to take payments and make refunds.</li>
     {% if mobile_money_on() %}<li><strong>PawaPay:</strong> to take mobile money payments, make refunds and pay hotels by mobile money.</li>{% endif %}
     <li><strong>Meta (WhatsApp Business):</strong> to deliver messages.</li>
+    {% if analytics_on() %}<li><strong>Google (Google Analytics):</strong> to count visits to our public pages, only if you accept analytics cookies.</li>{% endif %}
     {% if email_ready() %}<li><strong>Our email service:</strong> to send the link to your bookings when you ask for it.</li>{% endif %}
     <li><strong>Tax authorities:</strong> the amounts, dates and nights of the stays we pay taxes on (see <a href="/taxes">Taxes by country</a>). Your name and contact details only if the law requires them.</li>
     <li><strong>Vercel and Supabase:</strong> the hosting and database services that run Fichua.</li>
