@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 {% import "components/ui.html" as ui with context %}
-{% block title %}{{ t("Destinations") }}: {{ t("Rwanda") }}, {{ t("Benin") }}, {{ t("Côte d'Ivoire")|replace("'", "’") }} · {{ app_name }}{% endblock %}
+{% block title %}{{ t("Destinations") }}: {{ t("Rwanda") }}, {{ t("Benin") }}, {{ t("Côte d'Ivoire")|replace("'", "’") }}, {{ t("Botswana") }} · {{ app_name }}{% endblock %}
 {% block meta %}
-<meta name="description" content="{{ t('Three countries. Endless reasons to go.') }} {{ t('Independent hotels and lodges in Rwanda, Benin and Côte d’Ivoire, checked by our team.') }}">
+<meta name="description" content="{{ t('Four countries. Endless reasons to go.') }} {{ t('Independent hotels and lodges in Rwanda, Benin and Côte d’Ivoire, checked by our team.') }}">
 <meta property="og:site_name" content="{{ app_name }}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ t('Destinations') }} · {{ app_name }}">
-<meta property="og:description" content="{{ t('Three countries. Endless reasons to go.') }}">
+<meta property="og:description" content="{{ t('Four countries. Endless reasons to go.') }}">
 <meta property="og:image" content="{{ base_url(request) }}/static/img/brand/share.png">
 {% endblock %}
 
-{# Explore · Destinations (step 2 of the December brief, 5 Dec 2026): the three countries with the brief's line for
+{# Explore · Destinations (step 2 of the December brief, 5 Dec 2026): the countries with the brief's line for
    each, in the home page's colours. A count shows only when real places are there (never demo places). #}
 {% block content %}
 <div class="container container--wide explore-page">
   <header class="explore-page__head">
     <p class="eyebrow">{{ t("Explore") }}</p>
-    <h1 class="page-title">{{ t("Three countries. Endless reasons to go.") }}</h1>
+    <h1 class="page-title">{{ t("Four countries. Endless reasons to go.") }}</h1>
   </header>
   <div class="country-grid">
     {% for c in countries %}{{ ui.country_card(c, loop.index, c.real) }}{% endfor %}

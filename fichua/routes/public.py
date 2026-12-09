@@ -54,7 +54,7 @@ def _dated(request: Request) -> bool:
 @router.get("/")
 def home(request: Request):
     """The home page in the brief's order (December 2026), search first: the search, the trust strip, the five types of
-    stay, the three countries, Our Story, Why Fichua. Sections without real content (hosts, collections, stories,
+    stay, the countries, Our Story, Why Fichua. Sections without real content (hosts, collections, stories,
     press) wait for it. Counts come from live places that are not demo places, or don't show (no dummy counts)."""
     i18n.use(i18n.lang_of(request))
     q = request.query_params
@@ -241,7 +241,7 @@ def hotel_page(request: Request, country: str, city: str, slug: str):
 
 @router.get("/destinations")
 def destinations_page(request: Request):
-    """Explore · Destinations: the three countries, each with the brief's line and its real places counted."""
+    """Explore · Destinations: the countries, each with its line and its real places counted."""
     with db.connect() as conn:
         hotels = catalog.live_hotels(conn)
     countries = [{**c, "path": destinations.path(c), **destinations.overview(c, hotels)} for c in destinations.COUNTRIES]

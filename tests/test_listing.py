@@ -1,5 +1,6 @@
-"""What travellers see (8 Dec 2026): only places the team approved, never a demo place; Benin greyed out as
-"Coming soon" while Rwanda and Côte d'Ivoire onboard their first hosts; the motto under the logo on every page."""
+"""What travellers see (8 Dec 2026): only places the team approved, never a demo place; Benin (and Botswana since
+9 Dec) greyed out as "Coming soon" while Rwanda and Côte d'Ivoire onboard their first hosts; the motto under the logo
+on every page."""
 from __future__ import annotations
 
 import re
@@ -8,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from fichua.db import db
 from fichua.main import app
-from fichua.services import catalog, search
+from fichua.services import catalog, currency, search
 
 MOTTO = {"en": "Our currency is trust.", "fr": "Notre monnaie, c’est la confiance.", "zh": "信任，是我们的货币。",
          "pt": "Nossa moeda é a confiança."}
@@ -60,7 +61,7 @@ def test_benin_is_coming_soon_in_the_search():
     select = guest.get("/").text.split('id="find-where"', 1)[1].split("</select>", 1)[0]
     assert '<option value="country:Benin" disabled>Benin · Coming soon</option>' in select
     names = re.findall(r'<option value="country:([^"]+)"', select)  # the brief's order, every country shown
-    assert names == ["Rwanda", "Benin", "Côte d&#39;Ivoire"]
+    assert names == ["Rwanda", "Benin", "Côte d&#39;Ivoire", "Botswana"]
     # A link that asks for Benin keeps Anywhere chosen; Benin can't be picked until it opens.
     select = guest.get("/", params={"where": "country:Benin"}).text.split('id="find-where"', 1)[1]
     assert '<option value="all" selected>' in select.split("</select>", 1)[0]
@@ -72,6 +73,34 @@ def test_benin_is_coming_soon_in_the_search():
         options = search.where_options(conn, [])
         assert search.where_choice(conn, "country:Benin", options) == "all"
         assert search.where_choice(conn, "country:Rwanda", options) == "country:Rwanda"
+
+
+def test_botswana_is_coming_soon_too():
+    """Botswana joins as coming soon (9 Dec 2026): shown like Benin, never a link or a choice, not open to hosts yet."""
+    guest = _client()
+    for path in ("/", "/destinations"):
+        page = guest.get(path).text
+        cards = [c.split("</div>", 1)[0] for c in page.split('country-card--soon">')[1:]]
+        botswana = next(c for c in cards if "Botswana" in c)
+        assert "Coming soon" in botswana and "Let the wild set the pace." in botswana, path
+        assert 'href="/destinations/botswana"' not in page, path
+    select = guest.get("/").text.split('id="find-where"', 1)[1].split("</select>", 1)[0]
+    assert '<option value="country:Botswana" disabled>Botswana · Coming soon</option>' in select
+    assert 'value="country:Botswana" disabled' in guest.get("/where").text
+    with db.connect() as conn:
+        assert search.where_choice(conn, "country:Botswana", search.where_options(conn, [])) == "all"
+    page = guest.get("/destinations/botswana").text
+    hero = page.split('class="country-hero', 1)[1].split("</section>", 1)[0]
+    assert "Coming soon" in hero and "btn-book" not in hero
+    facts = page.split('class="facts"', 1)[1].split("</dl>", 1)[0]
+    for fact in ("Botswana pula (BWP)", "UTC+2, all year round", "+267", "Official language<", "English"):
+        assert fact in facts, fact
+    assert currency.MARKETS == ["Rwanda", "Benin", "Côte d'Ivoire"]  # hosts can't sign up there yet
+    words = {"fr": ("au Botswana", "Vivez au rythme de la nature sauvage."), "zh": ("博茨瓦纳", "让荒野定下您的节奏。"),
+             "pt": ("em Botsuana", "Deixe a natureza selvagem ditar o ritmo.")}
+    for lang, (within, line) in words.items():
+        page = guest.get("/destinations/botswana", params={"lang": lang}).text
+        assert within in page and line in page, lang
 
 
 def test_the_countries_status_reads_in_four_languages():

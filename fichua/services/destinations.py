@@ -1,4 +1,4 @@
-"""Explore and Connect (step 2 of the December 2026 brief): the three countries and the hosts who chose to be seen.
+"""Explore and Connect (step 2 of the December 2026 brief): the countries and the hosts who chose to be seen.
 
 Countries carry the brief's line and only the practical facts Fichua can stand behind: the local currency, the time,
 the dialling code and the official languages. Events, visas and travel advice wait until the team has verified them
@@ -21,8 +21,12 @@ COUNTRIES = [  # in the brief's order for the home page; "Côte d'Ivoire" as sto
      "soon": True},
     {"name": "Côte d'Ivoire", "slug": "cote-d-ivoire", "within": "in Côte d’Ivoire", "line": "Life is better together.",
      "languages": ["French"]},
+    # Botswana is coming soon too (9 Dec 2026), shown like Benin; the line is ours, not the brief's. English is its only
+    # official language; Setswana is the national one (Botswana Tourism Organisation, Accommodation Directory 2024-25).
+    {"name": "Botswana", "slug": "botswana", "within": "in Botswana", "line": "Let the wild set the pace.",
+     "languages": ["English"], "soon": True},
 ]
-CURRENCY_NAMES = {"RWF": "Rwandan franc (RWF)", "XOF": "West African CFA franc (FCFA)"}
+CURRENCY_NAMES = {"RWF": "Rwandan franc (RWF)", "XOF": "West African CFA franc (FCFA)", "BWP": "Botswana pula (BWP)"}
 
 
 def country(slug: str) -> dict | None:

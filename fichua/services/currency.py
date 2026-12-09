@@ -7,15 +7,20 @@ from __future__ import annotations
 import re
 
 # Country (as stored on hotels) → ISO code, local currency, label, WhatsApp language, dialling code,
-# and UTC offset in hours (none of the three changes clocks in summer).
+# and UTC offset in hours (none of them changes clocks in summer).
 COUNTRIES = {
     "Rwanda": {"iso": "RW", "currency": "RWF", "label": "RWF", "lang": "en", "dial": "250", "utc_offset": 2},
     "Benin": {"iso": "BJ", "currency": "XOF", "label": "FCFA", "lang": "fr", "dial": "229", "utc_offset": 1},
     "Côte d'Ivoire": {"iso": "CI", "currency": "XOF", "label": "FCFA", "lang": "fr", "dial": "225", "utc_offset": 0},
+    # Coming soon (9 Dec 2026): its facts for its destination page. No rate is set for the pula, so no local amounts.
+    "Botswana": {"iso": "BW", "currency": "BWP", "label": "BWP", "lang": "en", "dial": "267", "utc_offset": 2},
 }
 ALIASES = {"cote d'ivoire": "Côte d'Ivoire", "côte d’ivoire": "Côte d'Ivoire", "ivory coast": "Côte d'Ivoire",
-           "bénin": "Benin", "rwanda": "Rwanda", "benin": "Benin", "côte d'ivoire": "Côte d'Ivoire"}
-MARKETS = list(COUNTRIES)  # countries partners can register in
+           "bénin": "Benin", "rwanda": "Rwanda", "benin": "Benin", "côte d'ivoire": "Côte d'Ivoire",
+           "botswana": "Botswana"}
+# Countries partners can register in. Not Botswana: it is only coming soon (9 Dec 2026), and hosts there would
+# first need its taxes, payouts and the legal review.
+MARKETS = ["Rwanda", "Benin", "Côte d'Ivoire"]
 
 
 def normalize_country(name: str | None) -> str | None:

@@ -145,10 +145,10 @@ def test_the_search_leads_with_the_type_of_stay_then_the_dates():
     assert len(labels) == 4 and labels[1] == title[2].strip() and "2 guests" in labels[2] and "Rwanda" in labels[3]
 
 
-def test_explore_shows_the_three_countries_with_real_counts_only():
+def test_explore_shows_every_country_with_real_counts_only():
     page = guest.get("/destinations").text
-    assert "Three countries. Endless reasons to go." in page and 'aria-current="page"' in page
-    for c in destinations.COUNTRIES:  # Benin is coming soon (8 Dec 2026): greyed out, and not a link
+    assert "Four countries. Endless reasons to go." in page and 'aria-current="page"' in page
+    for c in destinations.COUNTRIES:  # Benin and Botswana are coming soon: greyed out, not links
         assert c["line"] in page and (f'href="/destinations/{c["slug"]}"' in page) is not bool(c.get("soon"))
     benin = page.split('country-card--soon">', 1)[1].split("</div>", 1)[0]
     assert "Benin" in benin and "Coming soon" in benin and "Explore" not in benin and "See the places" not in benin

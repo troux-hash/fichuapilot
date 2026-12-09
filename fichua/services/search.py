@@ -141,8 +141,8 @@ def in_where(hotel: dict, where: str | None) -> bool:
 
 
 def where_options(conn: Connection, picked: list[str]) -> list[dict]:
-    """Anywhere, then the three countries in the brief's order, each with how many matching places it lists. A country
-    still coming soon (Benin, 8 Dec 2026) is shown greyed out and can't be chosen. Destinations are offered by country
+    """Anywhere, then the countries in the brief's order, each with how many matching places it lists. A country
+    still coming soon (Benin since 8 Dec 2026, Botswana since 9 Dec) is shown greyed out and can't be chosen. Destinations are offered by country
     only (the founder's call, 5 Dec 2026); a place's own card and page still say its town."""
     hotels = [h for h in catalog.live_hotels(conn) if not picked or kinds.matches(h, picked)]
     options = [{"value": "all", "country": None, "count": len(hotels), "level": 0, "soon": False}]

@@ -95,11 +95,11 @@
   </ul>
 </section>
 
-{# 05 · Three countries, with the brief's line for each. #}
+{# 05 · The countries, with the brief's line for each (Botswana's, since 9 Dec 2026, is ours). #}
 <section class="home-section home-section--band" id="destinations" aria-labelledby="destinations-title">
   <div class="container container--wide">
     <header class="home-section__head">
-      <h2 id="destinations-title">{{ t("Three countries. Endless reasons to go.") }}</h2>
+      <h2 id="destinations-title">{{ t("Four countries. Endless reasons to go.") }}</h2>
     </header>
     <div class="country-grid">
       {% for c in countries %}{{ ui.country_card(c, loop.index, c.count) }}{% endfor %}
