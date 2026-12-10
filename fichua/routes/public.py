@@ -163,7 +163,20 @@ def results(request: Request):
         base["dates"] = "any"
     return render(request, "pages/results.html", picked=picked, where=where_value, stay=stay, dated=dated,
                   base=base, widen=widen, fichua_wa=fichua_wa, commission=commission, largest_room=largest,
-                  rooms_hint=rooms_hint, date_note=_date_note(request, stay) if dated else None, **data)
+                  rooms_hint=rooms_hint, date_note=_date_note(request, stay) if dated else None,
+                  listed=_listed(data), **data)
+
+
+def _listed(data: dict) -> list[tuple[str, str]]:
+    """The real places a search shows, in its order, for search engines and AI assistants (seo.item_list). Demo places
+    explain Fichua and aren't listings."""
+    return [(i["hotel"]["name"], i["hotel"]["path"]) for g in data["groups"] for i in g["places"]
+            if not i["hotel"].get("demo")]
+
+
+def _country_name(c: dict) -> str:
+    """A country's name as its page shows it, in the page's language ("Côte d’Ivoire")."""
+    return i18n.t(c["name"]).replace("'", "’")
 
 
 @router.get("/compare")
@@ -229,12 +242,17 @@ def hotel_page(request: Request, country: str, city: str, slug: str):
     base = base_url(request)
     canonical = base + h["path"]  # one address per hotel, whatever dates are in the link
     back = {"kind": picked, "where": request.query_params.get("where"), **stay.as_params()}
+    country = destinations.country_of(h)
+    i18n.use(i18n.lang_of(request))  # the names below are in the page's language
+    # Breadcrumbs by country, never by town (5 Dec 2026): Destinations, the country, the place.
+    trail = (seo.section("/destinations") + [(_country_name(country), destinations.path(country))] if country
+             else seo.section("/stays")) + [(h["name"], h["path"])]
     return render(request, "pages/hotel.html", hotel=h, rooms=rooms, stay=stay, cheapest=cheapest, rules=rules,
                   can_ask=bool(enquiries.hotel_number(h)), canonical=canonical, summary=seo.summary(h),
                   share_image=seo.absolute((h.get("images") or [None])[0], base),
                   structured=seo.lodging(h, rooms, canonical, base), verification=verification,
                   similar=similar, commission=commission, picked=picked, dated=_dated(request), tips=tips,
-                  country=destinations.country_of(h),
+                  country=country, trail=trail,
                   policy=policies.POLICIES.get(h.get("cancellation_policy") or "flexible", policies.POLICIES["flexible"]),
                   back_qs=qs(back), date_note=_date_note(request, stay))
 
@@ -245,7 +263,9 @@ def destinations_page(request: Request):
     with db.connect() as conn:
         hotels = catalog.live_hotels(conn)
     countries = [{**c, "path": destinations.path(c), **destinations.overview(c, hotels)} for c in destinations.COUNTRIES]
-    return render(request, "pages/destinations.html", countries=countries)
+    i18n.use(i18n.lang_of(request))  # the names below are in the page's language
+    return render(request, "pages/destinations.html", countries=countries,
+                  listed=[(_country_name(c), c["path"]) for c in countries if not c.get("soon")])  # soon: no link yet
 
 
 @router.get("/destinations/{slug}")
@@ -264,9 +284,11 @@ def country_page(request: Request, slug: str):
         commission = app_settings.get_float(conn, "commission_pct")
     base = {"where": f"country:{c['name']}", "guests": stay.guests, "rooms": stay.rooms, "dates": "any"}
     places = [i for g in data["groups"] for i in g["places"]]
+    i18n.use(i18n.lang_of(request))  # the names below are in the page's language
     return render(request, "pages/country.html", country=c, facts=destinations.facts(c), stay=stay, base=base,
                   places=places, commission=commission, **destinations.overview(c, hotels),
-                  others=[o for o in destinations.COUNTRIES if o is not c], canonical=base_url(request) + destinations.path(c))
+                  others=[o for o in destinations.COUNTRIES if o is not c], canonical=base_url(request) + destinations.path(c),
+                  trail=seo.section("/destinations") + [(_country_name(c), destinations.path(c))], listed=_listed(data))
 
 
 @router.get("/hosts")
@@ -296,9 +318,10 @@ def host_page(request: Request, slug: str):
     base = base_url(request)
     photo = h["host"].get("photo")
     share = seo.absolute(f"{photo}?size=card" if photo else (h.get("images") or [None])[0], base)
+    i18n.use(i18n.lang_of(request))  # the step's name below is in the page's language
     return render(request, "pages/host.html", hotel=h, host=h["host"], tips=tips, verification=verification,
                   stay=stay, can_ask=bool(enquiries.hotel_number(h)), country=c, share_image=share,
-                  canonical=base + path)
+                  canonical=base + path, trail=seo.section("/hosts") + [(h["host"]["name"], path)])
 
 
 @router.get("/sitemap.xml")

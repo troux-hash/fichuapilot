@@ -52,7 +52,8 @@ def test_home_in_chinese_and_portuguese():
 def test_the_switcher_offers_four_languages_in_their_own_words():
     page = client("en").get("/").text
     for code, name in (("en", "English"), ("fr", "Français"), ("zh", "中文"), ("pt", "Português")):
-        assert f'href="/lang/{code}?' in page and f">{name}</a>" in page
+        assert f'href="/?lang={code}"' in page and f">{name}</a>" in page  # straight to the address (10 Dec 2026)
+    # Old switch links still work.
     r = TestClient(app).get("/lang/zh", params={"next": "/where?kind=water"}, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/where?kind=water" and "lang=zh" in r.headers["set-cookie"]
 

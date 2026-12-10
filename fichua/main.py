@@ -5,7 +5,7 @@ import logging
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -52,6 +52,16 @@ def create_app() -> FastAPI:
         if not analytics.counts(request.url.path):
             response.headers.setdefault("Referrer-Policy", "strict-origin")
         return response
+
+    @app.middleware("http")
+    async def one_address(request: Request, call_next):
+        """An address ending in a slash moves for good to the one without (/stays/ to /stays, 10 Dec 2026), so search
+        engines keep one address per page; Starlette's own move is temporary (307). The new address is absolute, on
+        this site, so a path like //elsewhere/ can't send anyone off it."""
+        path = request.url.path
+        if path != "/" and path.endswith("/"):
+            return RedirectResponse(str(request.url.replace(path="/" + path.strip("/"))), status_code=308)
+        return await call_next(request)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):

@@ -22,6 +22,9 @@ PRIVATE_PATHS = ["/admin", "/partners/", "/book", "/pay/", "/bookings/", "/manag
 ENGLISH_ONLY = ("/partners", "/terms", "/privacy", "/partners/terms")
 INDEXED = ("/", "/stays", "/destinations", "/help", "/taxes", "/hosts", *ENGLISH_ONLY)
 INDEXED_SECTIONS = ("/stays/", "/destinations/", "/hosts/")
+# The pages one step below the home page, by the name the header or the footer gives them (10 Dec 2026).
+SECTIONS = {"/stays": "Hotels & stays", "/destinations": "Destinations", "/hosts": "Meet the hosts",
+            "/help": "Help & contact", "/taxes": "Taxes by country"}
 
 
 def absolute(url: str | None, base: str) -> str | None:
@@ -82,20 +85,49 @@ def in_language(url: str, code: str) -> str:
     return url if code == "en" else f"{url}?lang={code}"
 
 
-def head_links(request, base: str, canonical: str | None = None) -> list[dict]:
-    """The page's canonical address (its own language's) and, on translated pages, the same page in each language with
-    hreflang. A page that sets its canonical address (places, hosts, countries) keeps its path; any other page is its
-    own path without the query, so filtered lists count as the one page."""
+def address(base: str, path: str, lang: str) -> str:
+    """A page's address in the language it is shown in: its own in that language if the page is translated, else its
+    only one."""
+    return in_language(base + path, lang) if translated(path) else base + path
+
+
+def head_links(request, base: str, lang: str, canonical: str | None = None) -> list[dict]:
+    """The page's canonical address and, on translated pages, the same page in each language with hreflang. The
+    canonical is the address of the language the page is shown in: the plain address follows the visitor's choice or
+    browser, so French shown there names the French address (10 Dec 2026), while search engines, which send neither,
+    get English. A page that sets its canonical address (places, hosts, countries) keeps its path; any other page is
+    its own path without the query, so filtered lists count as the one page."""
     path = urlsplit(canonical).path if canonical else request.url.path
     if not indexed(path):
         return []
     url = base + path
     if not translated(path):
         return [{"rel": "canonical", "href": url}]
-    asked = request.query_params.get("lang")
-    links = [{"rel": "canonical", "href": in_language(url, asked if asked in i18n.LANGS else "en")}]
+    links = [{"rel": "canonical", "href": in_language(url, lang)}]
     links += [{"rel": "alternate", "hreflang": i18n.HTML_LANG[c], "href": in_language(url, c)} for c in i18n.LANGS]
     return links + [{"rel": "alternate", "hreflang": "x-default", "href": url}]
+
+
+def section(path: str) -> list[tuple[str, str]]:
+    """Where a page one step below the home page sits, for breadcrumbs: its name, in the page's language."""
+    return [(i18n.t(SECTIONS[path]), path)] if path in SECTIONS else []
+
+
+def breadcrumbs(base: str, lang: str, trail: list[tuple[str, str]]) -> dict:
+    """The way down to a page from the home page (BreadcrumbList), as search results show it, each step at its address
+    in the page's language. `trail` is the steps after the home page: (name, path)."""
+    steps = [(settings.app_name, "/"), *trail]
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": n, "name": name, "item": address(base, path, lang)}
+        for n, (name, path) in enumerate(steps, 1)]}
+
+
+def item_list(base: str, lang: str, items: list[tuple[str, str]]) -> dict:
+    """What a list page shows, in its order (ItemList): the places on a search or a country, the countries open on
+    Destinations. `items` are (name, path)."""
+    return {"@context": "https://schema.org", "@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
+        {"@type": "ListItem", "position": n, "name": name, "url": address(base, path, lang)}
+        for n, (name, path) in enumerate(items, 1)]}
 
 
 def site(base: str, description: str, slogan: str) -> dict:
@@ -140,6 +172,8 @@ def sitemap(conn: Connection, base: str) -> str:
 
 def robots(base: str) -> str:
     """Crawlers and assistants welcome on public pages; bookings, payments and the portals stay out. The partner terms
-    are public, so they're allowed inside /partners/ (the longest matching rule wins)."""
-    lines = ["User-agent: *", "Allow: /", "Allow: /partners/terms"] + [f"Disallow: {p}" for p in PRIVATE_PATHS]
+    are public, so they're allowed inside /partners/. The narrowest rules come first and "Allow: /" last (10 Dec 2026):
+    readers that take the longest matching rule (Google, Bing, the standard) and those that take the first (Python's
+    robotparser, which many small agents use) then read the same thing."""
+    lines = ["User-agent: *", "Allow: /partners/terms", *(f"Disallow: {p}" for p in PRIVATE_PATHS), "Allow: /"]
     return "\n".join(lines + [f"Sitemap: {base}/sitemap.xml", ""])

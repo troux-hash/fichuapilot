@@ -2,6 +2,16 @@
 {% import "components/icons.html" as i %}
 {% import "components/ui.html" as ui with context %}
 
+{# Help's answers are also given to search engines and AI assistants as questions and answers (FAQPage, 10 Dec 2026),
+   word for word as the page shows them: each answer is written once, inside a qa() call. #}
+{% macro qa(faq, question) -%}
+{%- set answer = caller() -%}
+{%- set faq.items = faq.items + [{"@type": "Question", "name": question,
+                                  "acceptedAnswer": {"@type": "Answer", "text": answer|striptags|replace(" →", "")}}] -%}
+<details class="faq__item" data-faq-item><summary>{{ question }}</summary>
+      {{ answer }}</details>
+{%- endmacro %}
+
 {% block title %}{{ t("Help & contact") }} · {{ app_name }}{% endblock %}
 {% block meta %}
 <meta name="description" content="{{ t('Answers on booking, changes, payment and cancelling, what we check and how, and how to reach our team.') }}">
@@ -18,6 +28,7 @@
    or reply times until the team confirms them. The answers are folded, so the page works without JavaScript; with
    it, a search box filters them. Ask Fichua, the AI helper, joins in step 4. #}
 {% block content %}
+{% set faq = namespace(items=[]) %}
 {% set help = help_link() %}
 {% set reachable = help or legal.email %}
 <div class="container help">
@@ -41,58 +52,58 @@
 
   <section class="faq" id="booking" data-faq-group aria-labelledby="faq-booking">
     <h2 id="faq-booking">{{ t("Booking") }}</h2>
-    <details class="faq__item" data-faq-item><summary>{{ t("Do I need an account to book?") }}</summary>
-      <div class="faq__answer"><p>{{ t("No. You book with your name, email and WhatsApp number, and you get your booking page and your Fichua reference straight away.") }}</p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("How do I find my booking again?") }}</summary>
+    {% call qa(faq, t("Do I need an account to book?")) %}
+      <div class="faq__answer"><p>{{ t("No. You book with your name, email and WhatsApp number, and you get your booking page and your Fichua reference straight away.") }}</p></div>{% endcall %}
+    {% call qa(faq, t("How do I find my booking again?")) %}
       <div class="faq__answer"><p>{{ t("Open Manage booking and enter your Fichua reference, which starts with FCH and is in your WhatsApp confirmation, and the email you booked with.") }}</p>
-        <p><a href="/manage">{{ t("Find your booking") }} <span aria-hidden="true">→</span></a></p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("When is my booking confirmed?") }}</summary>
-      <div class="faq__answer"><p>{{ t("As soon as your payment succeeds. While you pay, we hold the room for {n} minutes. Then you get your booking page, and the confirmation on WhatsApp.", n=legal.hold_minutes) }}</p></div></details>
+        <p><a href="/manage">{{ t("Find your booking") }} <span aria-hidden="true">→</span></a></p></div>{% endcall %}
+    {% call qa(faq, t("When is my booking confirmed?")) %}
+      <div class="faq__answer"><p>{{ t("As soon as your payment succeeds. While you pay, we hold the room for {n} minutes. Then you get your booking page, and the confirmation on WhatsApp.", n=legal.hold_minutes) }}</p></div>{% endcall %}
   </section>
 
   <section class="faq" id="changes" data-faq-group aria-labelledby="faq-changes">
     <h2 id="faq-changes">{{ t("Changes and cancelling") }}</h2>
-    <details class="faq__item" data-faq-item><summary>{{ t("How do I cancel?") }}</summary>
-      <div class="faq__answer"><p>{{ t("Open your booking and choose Cancel and refund. If you cancel in time, we refund the full amount to the card you paid with. Banks usually take 5 to 10 working days to show it.") }}{% if mobile_money_on() %} {{ t("Paid by mobile money? The refund goes back to the same account, usually within minutes.") }}{% endif %}</p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("Can I change my dates?") }}</summary>
-      <div class="faq__answer"><p>{{ t("To change dates, cancel (if your policy allows it) and book again. Once free cancellation has ended, contact your host from your booking page.") }}</p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("What do the cancellation policies mean?") }}</summary>
+    {% call qa(faq, t("How do I cancel?")) %}
+      <div class="faq__answer"><p>{{ t("Open your booking and choose Cancel and refund. If you cancel in time, we refund the full amount to the card you paid with. Banks usually take 5 to 10 working days to show it.") }}{% if mobile_money_on() %} {{ t("Paid by mobile money? The refund goes back to the same account, usually within minutes.") }}{% endif %}</p></div>{% endcall %}
+    {% call qa(faq, t("Can I change my dates?")) %}
+      <div class="faq__answer"><p>{{ t("To change dates, cancel (if your policy allows it) and book again. Once free cancellation has ended, contact your host from your booking page.") }}</p></div>{% endcall %}
+    {% call qa(faq, t("What do the cancellation policies mean?")) %}
       <div class="faq__answer"><p>{{ t("Each room shows its policy, and the last day to cancel for free, before you pay:") }}</p>
         <ul>{% for key, item in policy_rows.items() %}<li><strong>{{ t(item[0]) }}:</strong> {{ t(item[1]) }}</li>{% endfor %}</ul>
-        <p>{{ t("If you don’t arrive and didn’t cancel in time, there is no refund.") }}</p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("What if the place can’t host me?") }}</summary>
-      <div class="faq__answer"><p>{{ t("If the place cancels or can’t give you the room you booked, we refund you in full and, where we can, help you find a similar stay nearby.") }}</p></div></details>
+        <p>{{ t("If you don’t arrive and didn’t cancel in time, there is no refund.") }}</p></div>{% endcall %}
+    {% call qa(faq, t("What if the place can’t host me?")) %}
+      <div class="faq__answer"><p>{{ t("If the place cancels or can’t give you the room you booked, we refund you in full and, where we can, help you find a similar stay nearby.") }}</p></div>{% endcall %}
   </section>
 
   <section class="faq" id="payment" data-faq-group aria-labelledby="faq-payment">
     <h2 id="faq-payment">{{ t("Payment and prices") }}</h2>
-    <details class="faq__item" data-faq-item><summary>{{ t("What does the price include?") }}</summary>
+    {% call qa(faq, t("What does the price include?")) %}
       <div class="faq__answer"><p>{{ t("The price is the total for your stay, in US dollars, and nothing more is due for the room when you arrive.") }} {{ t("Your host pays Fichua’s fee. It’s never added to your price.") }}</p>
-        <p>{{ t("Extras you buy at the place, such as drinks or meals not included, are paid to the place.") }}</p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("Are taxes included?") }}</summary>
+        <p>{{ t("Extras you buy at the place, such as drinks or meals not included, are paid to the place.") }}</p></div>{% endcall %}
+    {% call qa(faq, t("Are taxes included?")) %}
       <div class="faq__answer"><p>{{ t("Yes. Every price includes the taxes due on the stay, such as Rwanda’s tourism tax. You see each tax before you pay. Fichua collects it with your payment and pays it directly to the authority named, and your booking page shows when it was paid.") }}</p>
-        <p><a href="/taxes">{{ t("Taxes by country") }} <span aria-hidden="true">→</span></a></p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("How do I pay?") }}</summary>
+        <p><a href="/taxes">{{ t("Taxes by country") }} <span aria-hidden="true">→</span></a></p></div>{% endcall %}
+    {% call qa(faq, t("How do I pay?")) %}
       <div class="faq__answer"><p>{{ t("Pay in full when you book, through Fichua.") }} {{ ui.pay_methods(sentence=true) }}</p>
         <p>{{ t("Your card is charged in US dollars, and your bank may add a currency conversion fee.") }}</p>
-        {% if mobile_money_on() %}<p>{{ t("With mobile money, you pay the amount shown in Rwandan francs or CFA francs, and approve it on your phone.") }}</p>{% endif %}</div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("Is my card safe?") }}</summary>
-      <div class="faq__answer"><p>{{ t("Payments are processed by Stripe. Fichua never sees or stores your full card number.") }}{% if mobile_money_on() %} {{ t("Mobile money payments are processed by PawaPay, and you approve each one on your own phone.") }}{% endif %}</p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("Why do I see francs as well as dollars?") }}</summary>
-      <div class="faq__answer"><p>{% if mobile_money_on() %}{{ t("By card, the amount in Rwandan francs or CFA francs is only an estimate at today’s rate: you pay in US dollars. By mobile money, you pay that amount in francs exactly.") }}{% else %}{{ t("The amount in Rwandan francs or CFA francs is only an estimate at today’s rate. You pay the amount in US dollars.") }}{% endif %}</p></div></details>
+        {% if mobile_money_on() %}<p>{{ t("With mobile money, you pay the amount shown in Rwandan francs or CFA francs, and approve it on your phone.") }}</p>{% endif %}</div>{% endcall %}
+    {% call qa(faq, t("Is my card safe?")) %}
+      <div class="faq__answer"><p>{{ t("Payments are processed by Stripe. Fichua never sees or stores your full card number.") }}{% if mobile_money_on() %} {{ t("Mobile money payments are processed by PawaPay, and you approve each one on your own phone.") }}{% endif %}</p></div>{% endcall %}
+    {% call qa(faq, t("Why do I see francs as well as dollars?")) %}
+      <div class="faq__answer"><p>{% if mobile_money_on() %}{{ t("By card, the amount in Rwandan francs or CFA francs is only an estimate at today’s rate: you pay in US dollars. By mobile money, you pay that amount in francs exactly.") }}{% else %}{{ t("The amount in Rwandan francs or CFA francs is only an estimate at today’s rate. You pay the amount in US dollars.") }}{% endif %}</p></div>{% endcall %}
   </section>
 
   <section class="faq" id="stay" data-faq-group aria-labelledby="faq-stay">
     <h2 id="faq-stay">{{ t("Your host and your stay") }}</h2>
-    <details class="faq__item" data-faq-item><summary>{{ t("Can I ask the host something before I book?") }}</summary>
+    {% call qa(faq, t("Can I ask the host something before I book?")) %}
       <div class="faq__answer"><p>{{ t("Yes, where a place’s page shows Ask on WhatsApp: your message goes to the place with your dates and a Fichua reference.") }}</p>
-        <p><strong>{{ t("Closer to your host. Backed by Fichua.") }}</strong></p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("Can I book with the host directly?") }}</summary>
+        <p><strong>{{ t("Closer to your host. Backed by Fichua.") }}</strong></p></div>{% endcall %}
+    {% call qa(faq, t("Can I book with the host directly?")) %}
       <div class="faq__answer"><p>{{ t("Book and pay here to stay covered: a booking made outside Fichua has none of our protection.") }}</p>
-        <p>{{ t("Your host has the same reference, so there’s nothing to arrange on the side.") }}</p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("What happens when I arrive?") }}</summary>
+        <p>{{ t("Your host has the same reference, so there’s nothing to arrange on the side.") }}</p></div>{% endcall %}
+    {% call qa(faq, t("What happens when I arrive?")) %}
       <div class="faq__answer"><p>{{ t("Check-in and check-out times and house rules are on the place’s page and on your booking. On your booking page, Show at the door puts your booking on one screen.") }}</p>
-        <p>{{ t("The place may ask for identification at check-in, as the law requires.") }}</p></div></details>
+        <p>{{ t("The place may ask for identification at check-in, as the law requires.") }}</p></div>{% endcall %}
   </section>
 
   {# The Fichua Standard stays open: stay pages link here ("What we check, and how"). #}
@@ -117,11 +128,11 @@
           <dd>{{ t("Shown to explain how Fichua works. It is not a real listing, and nothing here has been checked.") }}</dd></div>
       </dl>
     </div>
-    <details class="faq__item" data-faq-item><summary>{{ t("Can a place pay to be shown first?") }}</summary>
-      <div class="faq__answer"><p>{{ t("Best match first, then the most checked. No one can pay to rank higher.") }}</p></div></details>
-    <details class="faq__item" data-faq-item><summary>{{ t("Something went wrong with my stay. What now?") }}</summary>
+    {% call qa(faq, t("Can a place pay to be shown first?")) %}
+      <div class="faq__answer"><p>{{ t("Best match first, then the most checked. No one can pay to rank higher.") }}</p></div>{% endcall %}
+    {% call qa(faq, t("Something went wrong with my stay. What now?")) %}
       <div class="faq__answer"><p>{{ t("If the place cancels or can’t give you the room you booked, we refund you in full and, where we can, help you find a similar stay nearby.") }}</p>
-        {% if reachable %}<p>{{ t("For anything else, talk to our team and give your Fichua reference.") }} <a href="#contact">{{ t("Talk to our team") }} <span aria-hidden="true">→</span></a></p>{% endif %}</div></details>
+        {% if reachable %}<p>{{ t("For anything else, talk to our team and give your Fichua reference.") }} <a href="#contact">{{ t("Talk to our team") }} <span aria-hidden="true">→</span></a></p>{% endif %}</div>{% endcall %}
   </section>
 
   {# Only the ways to reach the team that are set in Admin → Settings; until one is, the booking's own page. #}
@@ -142,4 +153,5 @@
 
   <p class="help__terms small muted">{{ t("The full rules are in our terms.") }} <a href="/terms">{{ t("Terms") }}</a> · <a href="/privacy">{{ t("Privacy") }}</a></p>
 </div>
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faq.items}|tojson }}</script>
 {% endblock %}

@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{# Shared frame for the terms, privacy and partner-terms pages. `legal` comes from services/legal.py. #}
+{# Shared frame for the terms, privacy and partner-terms pages. `legal` comes from services/legal.py. The texts are in
+   English only, so they say so (lang="en") inside a page whose menus may be in the visitor's language. #}
 {% block title %}{% block ltitle %}{% endblock %} · {{ app_name }}{% endblock %}
 {% block content %}
-<article class="container legal">
+<article class="container legal" lang="en">
   <p class="legal__eyebrow">{% block eyebrow %}Legal{% endblock %}</p>
   <h1 class="page-title">{{ self.ltitle() }}</h1>
   <p class="muted small" style="margin:0">Last updated {{ legal.updated|nice_date('%d %B %Y') }} · {{ legal.company }}</p>

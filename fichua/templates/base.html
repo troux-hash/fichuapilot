@@ -19,11 +19,12 @@
   <meta name="twitter:card" content="summary_large_image">
   {% endblock %}
   {# Search engines and AI assistants (9 Dec 2026): the page's canonical address and, where the page is translated, the
-     same page in each language (services/seo.py). The home page also says who Fichua is. #}
+     same page in each language (services/seo.py). Then schema.org data (web.structured_data): who Fichua is on the home
+     page, the breadcrumbs to the page, and what a list page lists. #}
   {% for link in seo_links or [] %}
   <link rel="{{ link.rel }}"{% if link.hreflang %} hreflang="{{ link.hreflang }}"{% endif %} href="{{ link.href }}">
   {% endfor %}
-  {% if site_data %}<script type="application/ld+json">{{ site_data|tojson }}</script>{% endif %}
+  {% for data in structured_data or [] %}<script type="application/ld+json">{{ data|tojson }}</script>{% endfor %}
   <meta name="theme-color" content="{% block theme_color %}#F5F0E7{% endblock %}">
   <script>document.documentElement.classList.add("js")</script>
   {# The new icon (5 Dec 2026): the sand "f" and its dot on forest, full bleed; phones round the corners themselves. #}
@@ -66,11 +67,12 @@
       <div class="utils">
         <a class="util util--help" href="/help"{% if request.url.path == '/help' %} aria-current="page"{% endif %}>{{ icons.icon('help', 18) }}<span>{{ t("Help & contact") }}</span></a>
         <a class="util util--manage" href="/manage">{{ t("Manage booking") }}</a>
-        {# Four languages since 29 Nov 2026, each named in its own words; a list rather than a row, to fit a phone. #}
+        {# Four languages since 29 Nov 2026, each named in its own words; a list rather than a row, to fit a phone. Each
+           links straight to this page's address in that language (web.lang_href, 10 Dec 2026). #}
         <details class="lang-menu">
           <summary aria-label="{{ t('Language') }}: {{ lang_names.get(lang, 'English') }}"><span lang="{{ html_langs.get(lang, 'en') }}">{{ lang_short.get(lang, 'EN') }}</span></summary>
           <div class="lang-menu__panel">
-            {% for code in langs %}<a href="/lang/{{ code }}?{{ qs({'next': here(request)}) }}" hreflang="{{ html_langs[code] }}" lang="{{ html_langs[code] }}"{% if code == lang %} aria-current="true"{% endif %}>{{ lang_names[code] }}</a>{% endfor %}
+            {% for code in langs %}<a href="{{ lang_href(request, code) }}" hreflang="{{ html_langs[code] }}" lang="{{ html_langs[code] }}"{% if code == lang %} aria-current="true"{% endif %}>{{ lang_names[code] }}</a>{% endfor %}
           </div>
         </details>
         {# Phones and tablets: the pillars first, then the service links; owners still find "List your place" (F08). #}

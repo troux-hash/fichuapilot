@@ -22,6 +22,7 @@ NAMES = {"en": "English", "fr": "Français", "zh": "中文", "pt": "Português"}
 SHORT = {"en": "EN", "fr": "FR", "zh": "中文", "pt": "PT"}
 HTML_LANG = {"en": "en", "fr": "fr", "zh": "zh-Hans", "pt": "pt-BR"}
 TABLES = {"fr": FR, "zh": ZH, "pt": PT}
+ENGLISH_PATHS = ("/partners", "/admin")  # the partner portal and admin: English, whatever the visitor chose
 _current: ContextVar[str] = ContextVar("lang", default="en")
 
 _MONTHS = {"en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -47,9 +48,15 @@ _DAYS_LONG = {"en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Sa
 NBSP = " "  # thin no-break space before French ; : ! ? and %
 
 
+def from_address(request) -> bool:
+    """Whether the address alone sets the page's language (a ?lang= Fichua speaks, or an English-only portal), so the
+    address shows everyone the same page; otherwise the page follows the visitor's cookie or browser."""
+    return request.url.path.startswith(ENGLISH_PATHS) or request.query_params.get("lang") in LANGS
+
+
 def lang_of(request) -> str:
     path = request.url.path
-    if path.startswith(("/partners", "/admin")):
+    if path.startswith(ENGLISH_PATHS):
         return "en"
     asked = request.query_params.get("lang")
     if asked in LANGS:

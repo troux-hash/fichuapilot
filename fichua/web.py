@@ -264,7 +264,18 @@ def here(request: Request) -> str:
     return request.url.path + (("?" + urlencode(items)) if items else "")
 
 
+def lang_href(request: Request, code: str) -> str:
+    """This page in another language, for the language menu (10 Dec 2026): its own address with ?lang=, which shows the
+    page in that language and remembers the choice (render), so the switch needs no redirect and crawlers reach every
+    language's address from any page. The English-only portals go through /lang/, which remembers the choice."""
+    page = here(request)
+    if request.url.path.startswith(i18n.ENGLISH_PATHS):
+        return f"/lang/{code}?" + urlencode({"next": page})
+    return f"{page}{'&' if '?' in page else '?'}lang={code}"
+
+
 templates.env.globals["here"] = here
+templates.env.globals["lang_href"] = lang_href
 templates.env.globals["help_link"] = help_link
 templates.env.globals["hosts_shown"] = hosts_shown
 templates.env.globals["email_ready"] = mailer.configured
@@ -291,6 +302,28 @@ templates.env.globals["qs"] = qs
 templates.env.globals["app_name"] = settings.app_name
 
 
+def structured_data(request: Request, base: str, context: dict) -> list[dict]:
+    """schema.org data for search engines and AI assistants (10 Dec 2026): who Fichua is on the home page, the way down
+    to every other page that has a place in the site, and what a list page lists. A route gives its own `trail` (the
+    steps after the home page) and `listed` (the (name, path) of what it shows); pages one step down get their step
+    from seo.SECTIONS. Places add their own description (pages/hotel.html), and Help its answers (pages/help.html)."""
+    path = request.url.path
+    if not seo.indexed(path):
+        return []
+    lang = context["lang"]
+    data = []
+    if path == "/":
+        data.append(seo.site(base, i18n.t(
+            "Book small, independent hotels and lodges in Rwanda, Benin and Côte d’Ivoire. Talk to your host on "
+            "WhatsApp, pay securely, see every fee."), i18n.t("Our currency is trust.")))
+    trail = context.get("trail") or seo.section(path)
+    if trail:
+        data.append(seo.breadcrumbs(base, lang, trail))
+    if context.get("listed"):
+        data.append(seo.item_list(base, lang, context["listed"]))
+    return data
+
+
 def render(request: Request, name: str, status_code: int = 200, **context):
     # Templates render right here, so every t() in them (and in their macros) sees this page's language.
     context["lang"] = i18n.use(context.get("lang") or i18n.lang_of(request))
@@ -298,14 +331,16 @@ def render(request: Request, name: str, status_code: int = 200, **context):
     i18n.set_visitor(request.headers.get("x-vercel-ip-country") or request.query_params.get("visitor"))
     if status_code == 200:  # for search engines and AI assistants: one address per page and language (9 Dec 2026)
         base = base_url(request)
-        context.setdefault("seo_links", seo.head_links(request, base, context.get("canonical")))
-        if request.url.path == "/":
-            context.setdefault("site_data", seo.site(base, i18n.t(
-                "Book small, independent hotels and lodges in Rwanda, Benin and Côte d’Ivoire. Talk to your host on "
-                "WhatsApp, pay securely, see every fee."), i18n.t("Our currency is trust.")))
+        context.setdefault("seo_links", seo.head_links(request, base, context["lang"], context.get("canonical")))
+        context.setdefault("structured_data", structured_data(request, base, context))
     response = templates.TemplateResponse(request, name, context, status_code=status_code)
     asked = request.query_params.get("lang")
     if asked == context["lang"] and asked != request.cookies.get("lang"):
         # A language in the address (a search result's ?lang=fr) carries on to the next page, like the switch.
         response.set_cookie("lang", asked, max_age=365 * 86400, samesite="lax")
+    # The page's language, and, where the visitor's cookie or browser chose it, that the same address differs by visitor,
+    # so no cache hands one visitor's language to another (10 Dec 2026).
+    response.headers["Content-Language"] = i18n.HTML_LANG[context["lang"]]
+    if not i18n.from_address(request):
+        response.headers["Vary"] = "Accept-Language, Cookie"
     return response
