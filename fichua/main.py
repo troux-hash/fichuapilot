@@ -7,12 +7,13 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import ROOT_DIR, settings
 from .db import db
 from .routes import admin, api, partners, public
-from .services import analytics
+from .services import analytics, indexnow
 from .web import render
 
 log = logging.getLogger("fichua")
@@ -62,6 +63,17 @@ def create_app() -> FastAPI:
         if path != "/" and path.endswith("/"):
             return RedirectResponse(str(request.url.replace(path="/" + path.strip("/"))), status_code=308)
         return await call_next(request)
+
+    @app.middleware("http")
+    async def tell_search_engines(request: Request, call_next):
+        """Once the team or a host has changed something, IndexNow hears which public pages are new, changed or gone,
+        so Bing reads them within minutes (13 Dec 2026; services/indexnow.py, on the live site only). The change is
+        saved before this runs; it costs a query when nothing public moved."""
+        response = await call_next(request)
+        if (request.method == "POST" and response.status_code < 400 and indexnow.enabled()
+                and request.url.path.startswith(("/admin/", "/partners/"))):
+            await run_in_threadpool(indexnow.sync)
+        return response
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):

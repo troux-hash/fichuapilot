@@ -143,28 +143,38 @@ def _attr(text: str) -> str:
     return escape(text, {'"': "&quot;"})
 
 
-def sitemap(conn: Connection, base: str) -> str:
-    """Every public page, place and host who chose to be seen. A translated page is listed in each language, each entry
-    naming all four (and English as the default), as search engines ask."""
+def entries(conn: Connection) -> list[tuple[str, str | None]]:
+    """Every public page, place and host who chose to be seen, with when a place last changed (for the sitemap's
+    lastmod, and for IndexNow to see what changed: services/indexnow.py)."""
     rows = conn.all(f"SELECT id, name, city, country, updated_at FROM hotels h WHERE {catalog.LISTED} ORDER BY id")
     urls = [(path, None) for path in PUBLIC_PAGES]
-    urls += [(catalog.hotel_path(r), str(r.get("updated_at") or "")[:10] or None) for r in rows]
+    urls += [(catalog.hotel_path(r), str(r.get("updated_at") or "") or None) for r in rows]
     hosts = conn.all(f"SELECT id, host_name FROM hotels h WHERE {catalog.LISTED} "
                      "AND host_consent_at IS NOT NULL AND TRIM(COALESCE(host_name, '')) <> '' ORDER BY id")
     if hosts:  # Meet the hosts and each host's page, only once a host has chosen to be seen
         urls.append(("/hosts", None))
         urls += [(destinations.host_path({"id": r["id"], "host": {"name": r["host_name"]}}), None) for r in hosts]
+    return urls
+
+
+def addresses(base: str, path: str) -> list[str]:
+    """Where a page is read: once in each language when it's translated (English at the plain address), else once."""
+    return [in_language(base + path, c) for c in i18n.LANGS] if translated(path) else [base + path]
+
+
+def sitemap(conn: Connection, base: str) -> str:
+    """Every public page (entries()). A translated page is listed in each language, each entry naming all four (and
+    English as the default), as search engines ask."""
     items = []
-    for path, modified in urls:
-        lastmod = f"<lastmod>{modified}</lastmod>" if modified else ""
+    for path, modified in entries(conn):
+        lastmod = f"<lastmod>{modified[:10]}</lastmod>" if modified else ""
         if not translated(path):
             items.append(f"<url><loc>{escape(base + path)}</loc>{lastmod}</url>")
             continue
         alternates = "".join(f'<xhtml:link rel="alternate" hreflang="{i18n.HTML_LANG[c]}" '
                              f'href="{_attr(in_language(base + path, c))}"/>' for c in i18n.LANGS)
         alternates += f'<xhtml:link rel="alternate" hreflang="x-default" href="{_attr(base + path)}"/>'
-        items += [f"<url><loc>{escape(in_language(base + path, c))}</loc>{lastmod}{alternates}</url>"
-                  for c in i18n.LANGS]
+        items += [f"<url><loc>{escape(url)}</loc>{lastmod}{alternates}</url>" for url in addresses(base, path)]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
             + "".join(items) + "</urlset>\n")

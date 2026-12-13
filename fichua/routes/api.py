@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from ..config import settings
 from ..db import db
-from ..services import bookings, catalog, dates, mobile_money, notify, pawapay, payments, payouts
+from ..services import bookings, catalog, dates, indexnow, mobile_money, notify, pawapay, payments, payouts
 from ..services.search import Filters, search
 
 router = APIRouter(prefix="/api")
@@ -88,7 +88,8 @@ async def pawapay_callback(request: Request):
 
 @router.get("/cron/payouts")
 def cron_payouts(request: Request):
-    """Called daily by Vercel Cron (Authorization: Bearer CRON_SECRET)."""
+    """Called daily by Vercel Cron (Authorization: Bearer CRON_SECRET). Also tells IndexNow about any public page that
+    changed without it hearing (services/indexnow.py)."""
     if settings.cron_secret and request.headers.get("authorization") != f"Bearer {settings.cron_secret}":
         return JSONResponse({"error": "unauthorized"}, status_code=401)
     with db.connect() as conn:
@@ -96,4 +97,5 @@ def cron_payouts(request: Request):
     with db.connect() as conn:
         released = payouts.process_due(conn)
         sent = notify.flush(conn)
-    return {"payouts_released": released, "messages_sent": sent, "mobile_money_checked": checked}
+    return {"payouts_released": released, "messages_sent": sent, "mobile_money_checked": checked,
+            "indexnow_sent": indexnow.sync()}

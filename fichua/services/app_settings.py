@@ -25,8 +25,9 @@ PAYOUT_TIMINGS = {
 
 
 def all_settings(conn: Connection) -> dict[str, str]:
+    """The settings, without the app's own memory: keys starting with "_", like IndexNow's last list."""
     values = dict(DEFAULTS)
-    for row in conn.all("SELECT key, value FROM settings"):
+    for row in conn.all("SELECT key, value FROM settings WHERE SUBSTR(key, 1, 1) <> '_'"):
         if row["value"] is not None:
             values[row["key"]] = row["value"]
     return values

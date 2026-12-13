@@ -9,9 +9,9 @@ from fastapi.responses import RedirectResponse, Response
 
 from .. import i18n
 from ..db import db
-from ..services import (app_settings, bookings, catalog, currency, dates, destinations, enquiries, kinds, legal, mailer,
-                        mobile_money, notify, partners, pawapay, payments, policies, ratelimit, seo, stay_calendar,
-                        taxes)
+from ..services import (app_settings, bookings, catalog, currency, dates, destinations, enquiries, indexnow, kinds, legal,
+                        mailer, mobile_money, notify, partners, pawapay, payments, policies, ratelimit, seo,
+                        stay_calendar, taxes)
 from ..services.search import by_country, discover, largest_room, where_choice, where_options
 from ..web import base_url, qs, render
 
@@ -334,6 +334,12 @@ def sitemap_xml(request: Request):
 @router.get("/robots.txt")
 def robots_txt(request: Request):
     return Response(seo.robots(base_url(request)), media_type="text/plain")
+
+
+@router.get(f"/{indexnow.key()}.txt", include_in_schema=False)
+def indexnow_key():
+    """IndexNow reads this to check that the pages Fichua tells it about are Fichua's (services/indexnow.py)."""
+    return Response(indexnow.key(), media_type="text/plain")
 
 
 @router.get("/hotels/{hotel_id}/ask")

@@ -58,6 +58,7 @@ class Settings:
     smtp_url: str
     mail_from: str
     ga_measurement_id: str
+    vercel_env: str
 
 
 def _default_database_url(is_production: bool) -> str:
@@ -105,6 +106,9 @@ def load_settings() -> Settings:
         mail_from=os.getenv("MAIL_FROM", "").strip(),
         # Google Analytics 4 ("G-…"): off when empty; public pages only, after consent (services/analytics.py).
         ga_measurement_id=os.getenv("GA_MEASUREMENT_ID", "").strip(),
+        # Set by Vercel: "production" on the live site, "preview" on previews, empty locally. Only the live site tells
+        # IndexNow about its pages (services/indexnow.py).
+        vercel_env=os.getenv("VERCEL_ENV", "").strip(),
     )
 
 
