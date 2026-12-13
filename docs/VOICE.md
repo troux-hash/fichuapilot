@@ -67,6 +67,13 @@ Page titles lead with what people type into a search engine: "Independent hotels
 Benin and Côte d’Ivoire"; a place is "Name, City"; results are "Type of stay · Where". The description
 under a search result names the benefit in one line: talk to your host, pay securely, see every fee.
 
+The five types of stay use the words travellers search (13 Dec 2026): Urban oasis & boutique hotels, Farm stays &
+agro-tourism, History & heritage, Wild nature & community, Beach, lakes & lagoons. No bare green claim ("eco",
+"green", "eco-friendly", "sustainable" as a label: EU rules since 27 Sep 2026); say what the team saw instead,
+and call a place an ecolodge only on its own page, when it holds a recognised eco-label or shows its evidence.
+French uses the words French speakers search: « nature », « déconnexion », « séjour à la ferme », « lodges
+communautaires »; never « hôtel de charme » (the founder, 13 Dec 2026).
+
 ## Change with care
 
 - **WhatsApp messages are Meta-approved templates** (`fichua/services/whatsapp_templates.py`). New wording

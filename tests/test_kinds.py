@@ -146,3 +146,19 @@ def test_owners_pick_a_kind_and_see_their_home(admin):
     assert row["good_for"].split(",") == ["family", "culture", "slow"]  # three at most
     home = p.get("/partners/home").text
     assert "so far" in home and "Questions from travellers" in home and "Every Fichua booking is paid on Fichua" in home
+
+
+def test_type_labels_make_no_bare_green_claim_and_french_skips_hotel_de_charme():
+    """13 Dec 2026: "eco" and "green" are claims (EU rules since 27 Sep 2026), and to travellers an ecolodge is a lodge
+    in nature, so no type's label says them; French speaks of nature and déconnexion, never « hôtel de charme »."""
+    claim = re.compile(r"\beco|écolo|green|\bverts?\b|\bverdes?\b|生态|绿色", re.I)
+    for k in kinds.KINDS:
+        for field in ("name", "short", "plural"):
+            for lang, words in k[field].items():
+                assert not claim.search(words), (k["id"], field, lang, words)
+        assert not any("charme" in k[f]["fr"] for f in ("name", "short", "line", "reason", "plural")), k["id"]
+    assert kinds.guess_kind({"name": "Kinigi Eco Lodge", "property_type": "Lodge"}) == "wild"
+    assert kinds.guess_kind({"name": "Gisovu Tea Farm", "property_type": "Guesthouse"}) == "eco"
+    home = guest.get("/", params={"lang": "fr"}).text
+    assert "Séjours à la ferme et agrotourisme" in home and "Au bord de l’eau, pour déconnecter" in home
+    assert "Farm stays &amp; agro-tourism" in guest.get("/", params={"lang": "en"}).text  # and back to English

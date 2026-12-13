@@ -13,38 +13,40 @@ from ..db import Connection
 
 # Each kind's "photo" is a free picture (Unsplash or Wikimedia Commons, chosen with the founder on 27 Nov 2026),
 # credited under the tiles and shown until a fully checked real place of that kind has its own photo
-# (routes/public.py: home).
+# (routes/public.py: home). The words follow what travellers search (13 Dec 2026, the founder's "change"): to
+# travellers an ecolodge is a lodge in nature, so the farms are no longer "eco"; no label makes a bare green claim
+# ("eco", "green": EU rules since 27 Sep 2026); French never says « hôtel de charme ». Ids never change.
 KINDS = [
     {"id": "urban",
      "photo": "https://images.unsplash.com/photo-1522798514-97ceb8c4f1c8?auto=format&fit=crop&w=1200&q=70",
      "photo_credit": {"by": "Eddi Aguirre", "url": "https://unsplash.com/photos/ZAVHbpOn4Jk", "source": "Unsplash", "license": ""},
      "short": {"en": "Small, calm hotels in the city", "fr": "Petits hôtels calmes en ville",
                "zh": "城市里安静的小酒店", "pt": "Hotéis pequenos e tranquilos na cidade"},
-     "name": {"en": "Urban oasis & city boutique", "fr": "Oasis urbaine et boutique-hôtel",
-              "zh": "都市绿洲与精品酒店", "pt": "Oásis urbano e hotel-boutique"},
+     "name": {"en": "Urban oasis & boutique hotels", "fr": "Oasis urbaine et boutiques-hôtels",
+              "zh": "都市绿洲与精品酒店", "pt": "Oásis urbano e hotéis-boutique"},
      "line": {"en": "A small, design-led hotel in the city, calm and local.",
               "fr": "Un petit hôtel de caractère en ville, calme et ancré dans son quartier.",
               "zh": "城市中一家有设计感的小酒店，安静而地道。", "pt": "Um hotel pequeno e cheio de estilo na cidade, tranquilo e com alma local."},
      "reason": {"en": "The reason to stay is the city, in a place that feels local.",
                 "fr": "On y vient pour la ville, dans un lieu qui a l’âme du quartier.",
                 "zh": "来这里，是为了这座城市，住进一个有当地气息的地方。", "pt": "Aqui, o que atrai é a cidade, num lugar com alma local."},
-     "plural": {"en": "city boutiques", "fr": "boutiques-hôtels en ville",
+     "plural": {"en": "boutique hotels", "fr": "boutiques-hôtels en ville",
                 "zh": "城市精品酒店", "pt": "hotéis-boutique na cidade"}},
     {"id": "eco",
      "photo": "https://images.unsplash.com/photo-1692019007242-36158877ec96?auto=format&fit=crop&w=1200&q=70",
      "photo_credit": {"by": "Mad Knoxx Deluxe", "url": "https://unsplash.com/photos/ZD6EipK6iOY", "source": "Unsplash", "license": ""},
-     "short": {"en": "Farms, gardens and green lodges", "fr": "Fermes, jardins et lodges verts",
-               "zh": "农场、花园与绿色民宿", "pt": "Fazendas, jardins e lodges verdes"},
-     "name": {"en": "Ecolodges & agro-tourism", "fr": "Écolodges et agrotourisme",
-              "zh": "生态民宿与农庄", "pt": "Ecolodges e agroturismo"},
+     "short": {"en": "Farms and gardens, and the food they grow", "fr": "Fermes et jardins, et ce qu’on y cultive",
+               "zh": "农场与菜园，以及那里种出的食物", "pt": "Fazendas e hortas, e a comida que elas produzem"},
+     "name": {"en": "Farm stays & agro-tourism", "fr": "Séjours à la ferme et agrotourisme",
+              "zh": "农庄住宿与农业旅游", "pt": "Fazendas e agroturismo"},
      "line": {"en": "A stay on working land, run with care for people, place and money.",
               "fr": "Un séjour sur une terre cultivée, tenu avec soin pour les gens, le lieu et l’argent.",
               "zh": "住在仍在耕作的土地上，对人、对土地、对经营都用心。", "pt": "Uma estadia numa terra cultivada, cuidada com atenção às pessoas, ao lugar e ao dinheiro."},
      "reason": {"en": "The reason to stay is the land, the food and the way it is run.",
                 "fr": "On y vient pour la terre, la table et la façon de faire.",
                 "zh": "来这里，是为了这片土地、这里的食物和这里的经营方式。", "pt": "Aqui, o que atrai é a terra, a comida e o jeito de fazer as coisas."},
-     "plural": {"en": "ecolodges and farm stays", "fr": "écolodges et séjours à la ferme",
-                "zh": "生态民宿与农庄住宿", "pt": "ecolodges e estadias em fazendas"}},
+     "plural": {"en": "farm stays", "fr": "séjours nature à la ferme",
+                "zh": "农庄住宿", "pt": "estadias em fazendas"}},
     {"id": "heritage",
      "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Abomey-H%C3%B4tel_Chez_Monique_%281%29.jpg/960px-Abomey-H%C3%B4tel_Chez_Monique_%281%29.jpg",
      "photo_credit": {"by": "Ji-Elle", "url": "https://commons.wikimedia.org/wiki/File:Abomey-H%C3%B4tel_Chez_Monique_(1).jpg", "source": "Wikimedia Commons", "license": "CC BY-SA 4.0"},
@@ -61,12 +63,13 @@ KINDS = [
      "plural": {"en": "heritage stays", "fr": "séjours patrimoine",
                 "zh": "历史遗产住宿", "pt": "estadias históricas"}},
     {"id": "wild",
-     "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Cocotiers_sur_la_plage_de_Jacqueville%2C_C%C3%B4te_d%27Ivoire%2C_en_1973.jpg/960px-Cocotiers_sur_la_plage_de_Jacqueville%2C_C%C3%B4te_d%27Ivoire%2C_en_1973.jpg",
-     "photo_credit": {"by": "Gilles Mairet", "url": "https://commons.wikimedia.org/wiki/File:Cocotiers_sur_la_plage_de_Jacqueville,_C%C3%B4te_d%27Ivoire,_en_1973.jpg", "source": "Wikimedia Commons", "license": "public domain"},
-     "short": {"en": "Parks, forests and local communities", "fr": "Parcs, forêts et communautés locales",
-               "zh": "公园、森林与当地社区", "pt": "Parques, florestas e comunidades locais"},
-     "name": {"en": "Wild, nature & community", "fr": "Nature sauvage et communauté",
-              "zh": "荒野、自然与社区", "pt": "Natureza selvagem e comunidade"},
+     # Nyungwe's rainforest after the rain (13 Dec 2026; the Jacqueville beach read as a second water tile)
+     "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/NYUNGWE_CLOUDS.jpg/1280px-NYUNGWE_CLOUDS.jpg",
+     "photo_credit": {"by": "Dpiskho", "url": "https://commons.wikimedia.org/wiki/File:NYUNGWE_CLOUDS.jpg", "source": "Wikimedia Commons", "license": "CC BY-SA 4.0"},
+     "short": {"en": "Parks, forests and community-run lodges", "fr": "Parcs, forêts et lodges communautaires",
+               "zh": "公园、森林与社区经营的住处", "pt": "Parques, florestas e lodges comunitários"},
+     "name": {"en": "Wild nature & community", "fr": "Nature sauvage et communauté",
+              "zh": "荒野自然与社区", "pt": "Natureza selvagem e comunidade"},
      "line": {"en": "A lodge beside a park or forest, or run with the local community.",
               "fr": "Un lodge au bord d’un parc ou d’une forêt, ou tenu avec la communauté locale.",
               "zh": "一处紧邻公园或森林的住处，或由当地社区共同经营。", "pt": "Um lodge ao lado de um parque ou floresta, ou administrado com a comunidade local."},
@@ -78,7 +81,7 @@ KINDS = [
     {"id": "water",
      "photo": "https://images.unsplash.com/photo-1514548383638-cef9251a73ec?auto=format&fit=crop&w=1200&q=70",
      "photo_credit": {"by": "Serrah Galos", "url": "https://unsplash.com/photos/bVMnhNOfFCo", "source": "Unsplash", "license": ""},
-     "short": {"en": "By the water, at a slow pace", "fr": "Au bord de l’eau, sans se presser",
+     "short": {"en": "By the water, at a slow pace", "fr": "Au bord de l’eau, pour déconnecter",
                "zh": "临水而居，慢慢生活", "pt": "À beira d’água, sem pressa"},
      "name": {"en": "Beach, lakes & lagoons", "fr": "Plages, lacs et lagunes",
               "zh": "海滩、湖泊与潟湖", "pt": "Praias, lagos e lagoas"},
@@ -87,7 +90,7 @@ KINDS = [
               "zh": "住在水边，跟随水的节奏慢下来。", "pt": "Uma estadia à beira d’água, no ritmo lento da água."},
      "reason": {"en": "The reason to stay is the water.", "fr": "On y vient pour l’eau.",
                 "zh": "来这里，是为了水。", "pt": "Aqui, o que atrai é a água."},
-     "plural": {"en": "stays by the water", "fr": "séjours au bord de l’eau",
+     "plural": {"en": "beach, lake and lagoon hotels", "fr": "séjours au bord de l’eau",
                 "zh": "水边住宿", "pt": "estadias à beira d’água"}},
 ]
 KIND_IDS = [k["id"] for k in KINDS]
@@ -179,10 +182,11 @@ def guess_kind(hotel: dict) -> str:
     ptype = (hotel.get("property_type") or "").lower()
     if "heritage" in text or "historic" in text:
         return "heritage"
-    if " eco " in name or "eco lodge" in text or "ecolodge" in text or " farm" in name:
+    if " farm" in name:
         return "eco"
     water = any(w in name for w in _WATER_WORDS)
-    if ptype in ("lodge", "resort", "camp", "bungalow") or (water and ptype not in ("hotel", "apartment")):
+    ecolodge = " eco " in name or "eco lodge" in text or "ecolodge" in text  # to travellers, a lodge in nature
+    if ecolodge or ptype in ("lodge", "resort", "camp", "bungalow") or (water and ptype not in ("hotel", "apartment")):
         return "water" if water else "wild"
     if (hotel.get("city") or "").lower() in ("ouidah", "nyanza") and ptype in ("guesthouse", "boutique"):
         return "heritage"
