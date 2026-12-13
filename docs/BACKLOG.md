@@ -1,7 +1,22 @@
 # Fichua Product Backlog
 
 Prioritisation: P1 = now, P2 = later. Each item is written so it can become a GitHub Issue.
-Markets: Rwanda, Benin, Côte d'Ivoire. Master currency USD (RWF / CFA shown alongside).
+Markets: Rwanda and Côte d'Ivoire open; Benin and Botswana coming soon. Master currency USD (RWF / CFA shown alongside).
+
+## 🚦 Go-live: the 7 critical items for the next 48 hours (13 Dec 2026)
+
+Round 10 (below) found the product working end to end on what is live. What stands between Fichua and its first real
+booking is setup, money and law, in this order:
+
+| # | Item | Why it's critical (13 Dec) | Who | Done when |
+|---|---|---|---|---|
+| 1 | Gate 0: legal and tax sign-off | The legal risk assessment (29 Nov) puts exposure at high from the first real payment. Open: the terms and privacy policy name only "Fichua", with no company details; traveller money would sit in Fichua's own Stripe balance rather than a marketplace set-up such as Stripe Connect (R2); the 10 tax-adviser questions in [TAXES.md](TAXES.md); data-protection filings (NCSA, ARTCI, APDP) | Founder, with counsel | Counsel's written go, or the list of what must change first |
+| 2 | The founding places, live | fichua.co lists 0 places: nothing can be booked, and search engines and AI assistants have no place to show | Founder and team, in Admin | Each founding place approved with its five dated checks, real photos, rooms and rates, tax settings and payout details |
+| 3 | Fichua's contact details | Admin → Settings on the live site has no WhatsApp number and no contact email, so no page tells a traveller how to reach Fichua (Help, the terms and the privacy policy included) and payment alerts go nowhere. Still open from P1 #26: support hours, and a complaint and escalation process | Founder (Admin → Settings, a few minutes) | Help shows how to reach the team, and a test alert arrives |
+| 4 | WhatsApp on Fichua's own number | Messages go out from Meta's test number, which reaches at most 5 phones: real guests and hosts would get no confirmation. Replies to Fichua's messages reach nobody (the site has no inbound handling), and the token shared in chat on 26 Nov should be replaced if it hasn't been | Founder (the number, Meta's checks); Claude (the switch, tests) | A confirmation reaches a phone outside the test list, and replies have an owner |
+| 5 | Live payments, once item 1 allows | Stripe runs on a test key, so every page says "Test mode" | Founder (Stripe activation for the LLC, live keys); Claude (live webhook, deploy, checks) | One small real booking and its refund on fichua.co; "Test mode" gone |
+| 6 | A safety net: backups and an alert | On Supabase's free plan the database has no automatic backups, and nothing tells anyone when the site fails | Claude (a nightly copy kept off Supabase, a health check that alerts); founder (where the copy lives, or Supabase Pro with 7 days of daily backups) | Last night's copy restores, and a failed health check sends an alert |
+| 7 | Email confirmations | Production has no email service (no `SMTP_URL`): no emailed confirmation or receipt, and "email me my bookings" stays hidden. Travellers in mainland China can't use WhatsApp, so the booking page is all they get | Founder (an SMTP service, its DNS records in Lovable); Claude (settings, tests) | A booking's confirmation arrives by email |
 
 ## ✅ Shipped
 
@@ -55,6 +70,36 @@ Markets: Rwanda, Benin, Côte d'Ivoire. Master currency USD (RWF / CFA shown alo
 | Guest site | Search engines and AI assistants, 9 Dec 2026 (the founder's "Yes, fix them" after the SEO and GEO check): each language has its own address (French, Chinese and Portuguese at `?lang=fr`, `zh`, `pt`, which the site reads first), and every translated public page names its canonical address and the same page in each language (hreflang, English as the default), as does the sitemap. A language in the address carries on to the next page. Filtered lists count as their one page. The home page says who Fichua is (schema.org Organization and WebSite: name, logo, motto, languages). The sitemap adds the taxes page, and robots.txt now lets crawlers read the partner terms it listed. The legal texts and the partner page stay English only. An SEO expert may still recommend /fr/-style folders |
 | Guest site | Open to search engines and AI assistants, 10 Dec 2026 (the founder's "Yes, fix them" after the bot check, in which all 16 search and AI crawlers tried got the real pages): robots.txt lists its narrowest rules first, so readers that take the first matching rule keep out of bookings, payments and the portals too. A page shown in the visitor's language at its plain address names that language's address as canonical, and says its language (Content-Language) and that it differs by visitor (Vary). The language menu links straight to each language's address. An address ending in a slash moves for good (308). Schema.org breadcrumbs on every page below the home page (a place sits under its country, never its town), the places a search or a country shows, the countries open on Destinations, and Help's answers as questions and answers. The legal texts say they are in English. Done since: the www address in DNS (10 Dec), Google Search Console (12 Dec) and Bing Webmaster Tools (13 Dec) |
 | Guest site | IndexNow, 13 Dec 2026 (the founder's "Yes, add it"): when the team approves, hides or shows a place, a host edits theirs or chooses to be seen, or a place leaves, Bing and the engines that share IndexNow hear within minutes which pages are new, changed or gone, in every language, with the pages that list them; a daily check catches anything missed. Only the live site sends; Google keeps reading the sitemap. `scripts/indexnow.py` sends the whole sitemap at once |
+| Reliability | Start-up schema updates, 13 Dec 2026 (the founder's "Yes, fix them" after the bot check, in which 3 of 120 crawler fetches hit a server error): each new server used to rerun the whole schema, and two starting together could block each other until the database cancelled one. Now the database keeps the schema's fingerprint, so the work runs only when the schema changed, one server at a time; requests wait for it, and a failed one is tried again. Right after the deploy, 180 of 180 requests on fresh servers were fine (OPS-01, R10-03) |
+
+## 🧪 QA findings — round 10, end-to-end before going live (13 Dec 2026)
+
+Run on what is live (commit 889dd7c): a clean copy of it served locally on its own port with a throw-away copy of the
+local database (test checkout; WhatsApp, email and analytics held back), while unsaved edits from 9 Dec sit in the
+project folder. Tools, logs and screenshots are in `qa/2026-12-13-round10/` (kept out of git).
+
+| Run | Scope | Result |
+|---|---|---|
+| Tests | 214 unit and flow tests | All pass |
+| `e2e.py` | 74 steps: admin 14, owner 22, traveller 38. Sign-up and listing, approval with the five checks, every language, search, the stay page, asking the host, booking with the test payment, the door card and receipt, finding and cancelling a booking, compare, Explore, Connect, Help, the owner's portal, admin | 53 of 54 checks pass; no script errors, failed requests or sideways scrolling. The one failure was the test's: it still expected three open countries, and Benin and Botswana are "Coming soon" by design. Corrected for the next run |
+| `crawl.py` (local) | Public pages, the partner portal and admin, signed in, on a phone and a laptop | 186 page views, no problems |
+| `prod_crawl.py` (fichua.co, read-only) | 50 pages at both widths, then 59 more same-site links | No real problems. Two flags, both checked: an old Kigali address whose language links keep its old query (the page itself shows Anywhere), and the language links on the crawler's own 404 test pages |
+| Live security | Headers, cookies, private pages, webhooks | Private pages ask to sign in; the payment webhook and the daily job refuse unsigned calls; no secret file is reachable; sign-in cookies are Secure, HttpOnly and SameSite; sign-ins, sign-up codes, checkouts, asks and the My Bookings link are rate-limited. Missing: the headers that stop other sites framing Fichua's pages and browsers guessing file types (R10-01) |
+| Go-live settings (read-only) | Vercel's settings and the live pages | Stripe on a test key; WhatsApp from Meta's test number; no email service; mobile money off; no team WhatsApp number or contact email; 0 places live (go-live items 2 to 7) |
+| Search and analytics | Google, Bing, GA4 | The home page and Rwanda's page are indexed in Google and Bing, and Côte d'Ivoire's in Google; the sitemap's 40 addresses were read. GA4 has counted visits since 9 Dec, none from search yet |
+
+Not checked: counts in the live database (places waiting for approval, WhatsApp messages that failed). They need a
+look in Admin by the founder, or the founder's OK for a read-only query.
+
+Other findings, after the seven above:
+
+| ID | Priority | Finding | Fix | Status |
+|---|---|---|---|---|
+| R10-01 | P1 | No security headers: another site could show Fichua's pages in a frame (clickjacking, admin and checkout included), and browsers may guess file types | `X-Frame-Options: DENY` (or `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `Permissions-Policy` on every response | Open (Claude, about an hour) |
+| R10-02 | P1 | Unsaved edits from 9 Dec sit in the project folder: room editing in admin, the stay and checkout pages, the schema, translations and styles. They are untested and not live | Finish, test and ship them, or set them aside, so the go-live build is the tested one | Founder's call |
+| R10-03 | P1 | Cold starts could clash over schema updates and fail a request (3 of 120 crawler fetches on 13 Dec) | Schema updates run once per version, one server at a time (889dd7c) | ✅ Fixed 13 Dec |
+| R10-04 | P2 | The home page title is 75 characters (Bing flags over 70) and names Benin, which is "Coming soon" | A shorter title in the four languages | Open |
+| R10-05 | P2 | Seven home photos have empty descriptions (a Bing notice) | Describe the photos that carry meaning | Open |
 
 ## 🧪 QA findings — end-to-end test, 21 Nov 2026
 
@@ -344,12 +389,12 @@ founder decisions above, and real photos and host stories for the founding prope
 
 | # | Feature | Needs |
 |---|---|---|
-| 1 | Switch Stripe from test mode to live (test mode is connected and working) | US company, Stripe account activation, `sk_live_` key |
-| 2 | Connect WhatsApp: connected 26 Nov 2026 on Meta's test number (a first test message reached the founder's phone); 19 template versions sent to Meta for approval. Next: add Fichua's real number, verify it and switch to it (+1 201-435-6758 was added by mistake and removed) | A real number for Fichua |
+| 1 | Switch Stripe from test mode to live (test mode is connected and working). Go-live item 5 (13 Dec 2026), after Gate 0 | US company, Stripe account activation, `sk_live_` key |
+| 2 | Connect WhatsApp: connected 26 Nov 2026 on Meta's test number (a first test message reached the founder's phone); 19 template versions sent to Meta for approval. Next: add Fichua's real number, verify it and switch to it (+1 201-435-6758 was added by mistake and removed). Go-live item 4 (13 Dec 2026): still on the test number, and replies reach nobody | A real number for Fichua |
 | 3 | French for the partner portal and guest site (Benin, Côte d'Ivoire) | — |
 | 4 | Automatic payouts to hotel bank accounts (Stripe Global Payouts: Benin + CI; Rwanda on request) | Stripe access |
 | 5 | Map view on the guest results page (hotels already have pins) | — |
-| 6 | Email confirmations (needs a verified domain) | An email-sending service, its records added in Lovable beside Forward Email's (fichua.co is live since 3 Dec 2026, #25) |
+| 6 | Email confirmations (needs a verified domain). Go-live item 7 (13 Dec 2026): production has no email service | An email-sending service, its records added in Lovable beside Forward Email's (fichua.co is live since 3 Dec 2026, #25) |
 | 7 | ✅ Done 26 Nov 2026: MIT's written OK arrived and the three logos show (mit.png rebuilt from MIT's official black lock-up; `MIT_LOGOS_APPROVED=0` turns them off). Swap in official SVG files if MIT sends them | ([guide](BRAND_ASSETS.md)) |
 | 18 | Paradise Camp (Jacqueville) photos for the "Wild, nature & community" tile: its photos online are copyrighted, so ask the owner for written permission, or invite Paradise Camp to join (a fully checked place's own photo replaces the tile picture automatically) | The owner's OK |
 | 21 | WhatsApp messages in Chinese and Portuguese for travellers who book in those languages: new template versions need Meta's approval; until then they choose English or French at checkout | Meta approval |
@@ -359,7 +404,7 @@ founder decisions above, and real photos and host stories for the founding prope
 | 24 | WeChat for Chinese travellers: WhatsApp is blocked in mainland China, so "ask your host" and confirmations need another channel for them | Decision on channel |
 | 20 | Owner pricing (decided 29 Nov 2026): ✅ the owners' page shows it since 29 Nov ("We grow with you": a monthly subscription equal to one night's rate, plus 7% commission; pilot: no fees for the first 3 months and until the first 10 bookings; a hotel manager built in). Decided 29 Nov: during the pilot the founder sets each pilot partner's commission to 0% by hand (Admin → the place's review page → Commission for this hotel), and back to 7% once both conditions are met; not the default commission in Settings, which the owners' page shows. Still to do: bill the subscription after the pilot (P2 #10, Admin → Settings has a Hotel Manager fee) and give 30 days' notice as partner terms §6 require | — |
 | 19 | WhatsApp messages in the voice of [VOICE.md](VOICE.md): the next template version can shorten them; keep "Manage booking" (the menu says it too) | Meta re-approval |
-| 26 | The December brief, steps 2 to 4 (design canvas of 5 Dec 2026): 2 book with confidence (part A shipped 5 Dec: Help & contact, the seal that says how, the stay page host first; part B shipped 5 Dec: results at /stays, Explore with the three country pages, Meet the hosts and a page per host; part C, My Bookings by email link, built 5 Dec and waiting for an email service: an SMTP account for fichua.co (for example bookings@fichua.co), its SPF and DKIM records in Lovable's DNS, SMTP_URL and MAIL_FROM on Vercel, and the service named in the privacy policy). Country pages: events, visas, travel advice and practical tips once the team has verified them; no host has ticked the box in production yet, so Connect is not in the header. Before real bookings: Fichua's WhatsApp number and email in Admin → Settings (production has neither, so "Talk to our team" stays hidden), confirmed support hours, and a published complaint and escalation process. "Verified remotely" can't appear yet: two of the five checks are the visit and photos taken on site, so remote versions of them would be needed (the founder's call); 3 reasons to go (Special offers, collections, Compass), 4 belong (hosts' stories, True Connections, My Fichua accounts). Each pillar joins the header once its page exists. The home page's hosts (03, 06), True Connections (07), collections and press wait for real content; a desktop search bar that stays at the top is still to build | Host portraits and stories with consent; a go-ahead for each step |
+| 26 | The December brief, steps 2 to 4 (design canvas of 5 Dec 2026): 2 book with confidence (part A shipped 5 Dec: Help & contact, the seal that says how, the stay page host first; part B shipped 5 Dec: results at /stays, Explore with the three country pages, Meet the hosts and a page per host; part C, My Bookings by email link, built 5 Dec and waiting for an email service: an SMTP account for fichua.co (for example bookings@fichua.co), its SPF and DKIM records in Lovable's DNS, SMTP_URL and MAIL_FROM on Vercel, and the service named in the privacy policy). Country pages: events, visas, travel advice and practical tips once the team has verified them; no host has ticked the box in production yet, so Connect is not in the header. Before real bookings: Fichua's WhatsApp number and email in Admin → Settings (production still had neither on 13 Dec 2026, go-live item 3, so "Talk to our team" stays hidden), confirmed support hours, and a published complaint and escalation process. "Verified remotely" can't appear yet: two of the five checks are the visit and photos taken on site, so remote versions of them would be needed (the founder's call); 3 reasons to go (Special offers, collections, Compass), 4 belong (hosts' stories, True Connections, My Fichua accounts). Each pillar joins the header once its page exists. The home page's hosts (03, 06), True Connections (07), collections and press wait for real content; a desktop search bar that stays at the top is still to build | Host portraits and stories with consent; a go-ahead for each step |
 | 28 | Mobile money through PawaPay (built 8 Dec 2026, see Shipped): connect the sandbox (a sandbox API token in `.env` and on Vercel; `https://fichua.co/api/pawapay/callback` for Checkouts, Deposits, Refunds and Payouts in PawaPay's dashboard), test with PawaPay's test numbers ([DEPLOYMENT.md](DEPLOYMENT.md#mobile-money-pawapay)), and record each host's mobile money number in Admin. The sandbox is its own PawaPay account (sign-up at dashboard.sandbox.pawapay.io/#/merchant-signup); tokens from dashboard.pawapay.io are live ones, refused by the sandbox. Live only after Gate 0: PawaPay's production account (active since 8 Dec 2026, deposits and refunds only: no payouts in our three countries, no Wave), a fresh production token and `PAWAPAY_ENVIRONMENT=live`. Payouts by PawaPay pay real money only once cards are live too. 8 Dec: a request PawaPay turns away with an HTTP error now counts as refused, so a payout it won't make goes back to the team instead of staying at "Sending" | A sandbox token (the separate sandbox account); PawaPay to enable payouts on the live account; Gate 0 before live |
 | 27 | Logo: vector masters (SVG) of the wordmark and the icon, to replace the PNGs traced from the logo pictures (same names, no code change, [BRAND_ASSETS.md](BRAND_ASSETS.md#the-fichua-logo)); set the new WhatsApp profile picture (`design/brand/whatsapp-profile-640.png`) on Fichua's WhatsApp Business account | SVG files from the designer; an OK to change the WhatsApp profile |
 
@@ -373,16 +418,18 @@ founder decisions above, and real photos and host stories for the founding prope
 | 11 | Several users per hotel; one login for hotel groups |
 | 12 | Rate options: non-refundable discount, minimum stay, promotions |
 | 13 | Calendar sync with Booking.com / Airbnb (iCal) |
-| 14 | Reviews after stay, wishlists, guest accounts |
+| 14 | Reviews after stay, wishlists, guest accounts. Reviews were designed on 13 Dec 2026 and parked (the founder's "Not now"): one review per paid, completed stay, asked on WhatsApp the morning after check-out, covering the place, the host's welcome and booking with Fichua; shown from 3 reviews, never refused for being negative, and added to the place's search data; built in three steps once real stays exist |
 | 15 | Request-to-book for hotels with unreliable calendars |
 | 16 | Photos to object storage (Supabase Storage / S3) instead of the database |
 | 17 | Password reset by email / WhatsApp code; Google sign-in |
 
 ## Tech debt / ops
 
-- OPS-01 (P1): right after the 26 Nov deploy the first place page took 193 s; later ones took 0.3 to 0.8 s.
-  Schema changes run on every cold start and can wait on database locks: run them once per deploy instead,
-  and time the first request after each deploy until then.
-- Rate-limit login, join and booking endpoints.
-- Automated database backups (Supabase free tier has none): nightly `pg_dump` via GitHub Actions.
-- Browser end-to-end tests (Playwright) for the booking and onboarding funnels.
+- ✅ OPS-01, fixed 13 Dec 2026 (889dd7c): schema changes ran on every cold start and could wait on database locks
+  (the first place page after the 26 Nov deploy took 193 s). They now run once per schema version, one server at a
+  time (R10-03).
+- ✅ Rate limits on admin and partner sign-ins, sign-up codes, checkouts, asks and the My Bookings link (checked
+  13 Dec 2026).
+- Automated database backups (Supabase free tier has none): nightly `pg_dump` via GitHub Actions. Go-live item 6.
+- Browser end-to-end tests for the booking and onboarding funnels: the headless-Edge runs in `qa/` (round 10,
+  13 Dec 2026) cover them locally, but nothing runs them on each push.
