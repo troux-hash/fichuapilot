@@ -11,6 +11,7 @@
 | Payments | Stripe, **test mode** (US account, USD). Webhook `https://fichua.co/api/stripe/webhook` (checkout.session.completed / async_payment_succeeded; moved from fichuapilot.vercel.app on 3 Dec 2026, same endpoint and secret), created through the API; its signing secret is `STRIPE_WEBHOOK_SECRET` |
 | Mobile money | PawaPay, **built 8 Dec 2026, not connected yet**: checkout says "Coming soon" until `PAWAPAY_API_TOKEN` is set ([set-up below](#mobile-money-pawapay)) |
 | Analytics | Google Analytics 4, **on since 9 Dec 2026**: `GA_MEASUREMENT_ID` = `G-RF0EC78XSH` on Vercel, Production only (previews don't count visits). To switch it off, delete the variable and redeploy. Public pages only, after the visitor accepts; the privacy policy names it and is dated `ANALYTICS_ADDED` (services/legal.py). In the property (Admin → Data collection and modification), keep Google signals, ad personalisation and user-provided data collection off, and data retention at 14 months at most. Google's tag for the property starts by itself as it loads and ignores a later `config`, so `app.js` sets the trimmed address before `js`; the test ID of the local launch config `fichua-ga` doesn't behave like that, so check analytics changes on fichua.co too (with Google's requests stubbed in the page, nothing is sent) |
+| Search engines | Google Search Console, **verified 12 Dec 2026**: Domain property `fichua.co`, proven by the CNAME `7vj2dkzggkwk` in fichua.co's DNS ([below](#own-address-fichuaco)); removing that record un-verifies it. Sitemap `https://fichua.co/sitemap.xml` submitted 12 Dec (40 pages, read the same day). Owners and other users: Search Console → Settings → Users and permissions. Bing Webmaster Tools: not set up yet (it can import the site from Search Console) |
 | WhatsApp | Connected (26 Nov 2026) through the Cloud API with Meta's test number +1 555-422-4130, which only reaches the up to 5 numbers listed under "To" on the app's API Setup page. Messages are sent as approved **templates** (`fichua/services/whatsapp_templates.py`, English + French): `python scripts/whatsapp_templates.py list` shows their approval. Settings: `WHATSAPP_TOKEN` (system user Fichua-api), `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_BUSINESS_ACCOUNT_ID` in `.env` and on Vercel. To move to the real number: verify it in WhatsApp Manager, register it for the Cloud API, then change `WHATSAPP_PHONE_NUMBER_ID` and redeploy. `WHATSAPP_SEND_MODE=text` sends free text instead (only reaches people who wrote to you in the last 24 h) |
 | Admin sign-in | Named accounts with optional two-step login (Admin → Team). The shared `ADMIN_PASSWORD` signs in only until the first account exists. Locked out: `python scripts/admin_users.py reset <email>` (uses the live `DATABASE_URL`). Failed sign-ins, wrong access codes and checkouts are rate-limited per IP (`fichua/services/ratelimit.py`) |
 | Legal pages | `/terms`, `/privacy`, `/partners/terms`. Fill in the legal company name and contact email in Admin → Settings, and have a lawyer review the text before taking real bookings |
@@ -41,17 +42,25 @@ Where the records are set:
 | fichua.co | A | @ (the bare domain) | 216.198.79.1 |
 | fichua.co | A | @ (the bare domain) | 64.29.17.1 |
 | fichua.co | CNAME | www | a20ac913658ebfff.vercel-dns-017.com |
+| fichua.co | CNAME | 7vj2dkzggkwk | gv-djcnaocf7n5hne.dv.googlehosted.com (Google Search Console: keep it) |
 | fichuabooking.com | A | @ (the bare domain) | 216.198.79.1 |
 | fichuabooking.com | A | @ (the bare domain) | 64.29.17.1 |
 | fichuabooking.com | CNAME | www | a20ac913658ebfff.vercel-dns-017.com |
 
-- Leave fichua.co's MX and TXT records alone: they deliver its email through Forward Email. Don't change the
-  nameservers (Lovable: Advanced → Nameservers): moving them takes the email offline until every record is recreated.
+- Leave fichua.co's MX and TXT records alone: they deliver its email through Forward Email. Also leave the records
+  Lovable created itself: `support` and `email.support` (Mailgun) and `notify` (NS to Lovable's servers, locked).
+  Don't change the nameservers (Lovable: Advanced → Nameservers): moving them takes the email offline until every
+  record is recreated.
+- Keep the CNAME `7vj2dkzggkwk`: it proves to Google Search Console that Fichua owns fichua.co (verified 12 Dec 2026).
+- Lovable's form cut a TXT value typed into it right after its first "=" (Google's TXT code, 10–12 Dec 2026). After
+  adding a TXT record there, check what DNS serves (`Resolve-DnsName <name> -Type TXT -Server ns1hwy.name.com`), and
+  prefer a CNAME when a service offers one.
 - fichuabooking.com is on "client hold" at Name.com. Its record last changed on 20 Nov 2026, 15 days after it was
   registered, which is when a domain goes on hold if its owner's email address wasn't confirmed. It works once
   Name.com lifts the hold.
-- Status on 3 Dec 2026: fichua.co's two A records are in. Still to add: fichua.co's www CNAME (in Lovable), and
-  fichuabooking.com's three records once its hold is lifted.
+- Status on 12 Dec 2026: fichua.co's records are all in, www's since 10 Dec. Vercel didn't issue www's own certificate
+  by itself, so it was requested through its API on 12 Dec (what `vercel certs issue www.fichua.co` does); it renews
+  automatically. Still to add: fichuabooking.com's three records once its hold is lifted.
 - Done 3 Dec 2026: `PUBLIC_URL=https://fichua.co` on Vercel for production (invite and share links, canonical
   pages, the sitemap, calendar files and Stripe's return pages use it, whichever address a visitor came in by); the
   Stripe webhook moved to `https://fichua.co/api/stripe/webhook`; the smoke check in CLAUDE.md uses fichua.co.
