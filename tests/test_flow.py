@@ -67,8 +67,15 @@ def test_search_new_markets_in_usd_with_local_currency():
     assert all(o["room"]["max_guests"] >= 4 for o in four["results"])
 
 
+def _in_season(night: date) -> bool:
+    """The seed's Rates sheet prices 20 Dec – 3 Jan above the standing rule (scripts/generate_synthetic_data.py)."""
+    return (night.month, night.day) >= (12, 20) or (night.month, night.day) <= (1, 3)
+
+
 def test_weekend_and_season_prices():
     friday = date.today() + timedelta(days=(4 - date.today().weekday()) % 7 + 7)
+    while _in_season(friday - timedelta(days=3)) or _in_season(friday):  # both nights on the base and weekend prices
+        friday += timedelta(weeks=1)
     with db.connect() as conn:
         room = conn.one("SELECT * FROM room_types WHERE id = 'KGL-001-STA'")
         weekday = catalog.availability(conn, dates.Stay(friday - timedelta(days=3), friday - timedelta(days=2), 2),
