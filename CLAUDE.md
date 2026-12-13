@@ -5,7 +5,7 @@
 - Layering: routes (HTTP only) → services (rules) → `db.py` (SQL with `:name` params). Keep SQL portable Postgres; it must also run on SQLite.
 - Styling: never hard-code colours/fonts/radii in components — add or use tokens in `public/static/css/tokens.css`.
 - Keep dependencies minimal; justify any addition to `requirements.txt`.
-- Schema changes: edit `fichua/schema.sql` idempotently (`IF NOT EXISTS`); it runs on every cold start.
+- Schema changes: edit `fichua/schema.sql` idempotently (`IF NOT EXISTS`); it runs at the first cold start after it changes (`fichua/db.py` keeps its hash in settings, and on Postgres one start-up migrates at a time).
 - Product scope lives in `docs/BACKLOG.md` — update it when a backlog item ships.
 
 ## Shipping a change (the user wants this fully automated)

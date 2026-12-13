@@ -6,8 +6,10 @@ the same. No ORM on purpose: the schema in `schema.sql` is plain, portable Postg
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import sqlite3
+import threading
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -17,6 +19,8 @@ from typing import Any, Iterable, Iterator, Mapping
 from .config import settings
 
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
+SCHEMA_KEY = "_schema"  # settings row: the schema_version() the database last ran (an "_" key: off the Settings page)
+MIGRATION_LOCK = int.from_bytes(b"fichua", "big")  # Postgres advisory lock: one start-up migrates at a time
 _PARAM = re.compile(r"(?<![:\w]):([a-zA-Z_]\w*)")
 
 # Columns added after the first release. Postgres and SQLite differ in how "add if missing"
@@ -202,16 +206,24 @@ class Connection:
         return ", ".join(f":{k}" for k in params) or "NULL", params
 
 
+def schema_version(sql: str) -> str:
+    """Changes whenever schema.sql or the migrations above change."""
+    return hashlib.sha256((sql + repr(COLUMN_MIGRATIONS) + repr(DATA_MIGRATIONS)).encode()).hexdigest()[:16]
+
+
 class Database:
     def __init__(self, url: str):
         self.url = url
         self.dialect = "sqlite" if url.startswith("sqlite") else "postgres"
         self._migrated = not settings.auto_migrate
+        self._migrating = threading.Lock()
 
     def _open(self):
         if not self._migrated:
-            self._migrated = True  # set first: migrate() itself opens connections
-            self.migrate()
+            with self._migrating:  # requests arriving meanwhile wait for it; a failed one is tried again next time
+                if not self._migrated:
+                    self.migrate()  # opens its own connection (_open_raw), never this one
+                    self._migrated = True
         return self._open_raw()
 
     def _open_raw(self):
@@ -246,10 +258,29 @@ class Database:
         cur.execute("SELECT column_name FROM information_schema.columns WHERE table_name = %s", (table,))
         return {row[0] for row in cur.fetchall()}
 
+    def _stored_version(self, raw) -> str | None:
+        if self.dialect == "sqlite":
+            found = raw.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'settings'").fetchone()
+        else:
+            found = raw.execute("SELECT to_regclass('settings')").fetchone()[0]
+        row = raw.execute(f"SELECT value FROM settings WHERE key = '{SCHEMA_KEY}'").fetchone() if found else None
+        return row[0] if row else None
+
     def migrate(self) -> None:
+        """Bring the database up to schema.sql and the migrations above. It runs at each process's first connection
+        (each cold start on Vercel) but does the work only when they changed since the database last ran them, and on
+        Postgres one process at a time (13 Dec 2026). Two cold starts migrating at once can deadlock, the likely cause
+        of the occasional errors crawlers got that day: CREATE INDEX IF NOT EXISTS locks its table against writes even
+        when the index exists, and each then waits for the other to write to hotels (DATA_MIGRATIONS)."""
         sql = SCHEMA_PATH.read_text(encoding="utf-8")
+        version = schema_version(sql)
         raw = self._open_raw()
         try:
+            if self.dialect == "postgres":
+                raw.execute(f"SELECT pg_advisory_xact_lock({MIGRATION_LOCK})")  # held until commit or rollback
+            if self._stored_version(raw) == version:
+                raw.commit()
+                return
             if self.dialect == "sqlite":
                 raw.executescript(sql)
             else:
@@ -262,6 +293,8 @@ class Database:
                     cols.add(column)
             for statement in DATA_MIGRATIONS:
                 raw.execute(statement)
+            raw.execute(f"INSERT INTO settings (key, value) VALUES ('{SCHEMA_KEY}', '{version}') "
+                        "ON CONFLICT (key) DO UPDATE SET value = excluded.value")
             raw.commit()
         finally:
             raw.close()
