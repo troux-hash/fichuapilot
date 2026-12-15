@@ -81,7 +81,7 @@ def test_the_site_serves_its_key_where_indexnow_looks():
     r = TestClient(app).get(f"/{key}.txt")
     assert r.status_code == 200 and r.text == key and r.headers["content-type"].startswith("text/plain")
     assert TestClient(app).get(f"/{key[::-1]}.txt").status_code == 404
-    assert TestClient(app).get("/robots.txt").text.startswith("User-agent")
+    assert "\nUser-agent: *\n" in TestClient(app).get("/robots.txt").text
 
 
 def test_only_the_live_site_sends(monkeypatch):

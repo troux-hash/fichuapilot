@@ -14,17 +14,27 @@ from ..db import Connection
 from . import catalog, currency, destinations
 
 LODGING_TYPES = {"Hotel": "Hotel", "Boutique": "Hotel", "Resort": "Resort"}  # everything else: LodgingBusiness
-PUBLIC_PAGES = ["/", "/stays", "/destinations", *(destinations.path(c) for c in destinations.COUNTRIES), "/help",
-                "/taxes", "/partners", "/terms", "/privacy", "/partners/terms"]
+PUBLIC_PAGES = ["/", "/about", "/how-it-works", "/stays", "/destinations",
+                *(destinations.path(c) for c in destinations.COUNTRIES), "/help", "/taxes", "/partners", "/terms",
+                "/privacy", "/partners/terms", "/facts"]
 PRIVATE_PATHS = ["/admin", "/partners/", "/book", "/pay/", "/bookings/", "/manage", "/my-bookings", "/api/"]
 # What search engines and AI assistants index (9 Dec 2026): every page here is written in all four languages, except
-# the legal texts and the partner page, which are in English only. Places live under /stays/, hosts under /hosts/.
-ENGLISH_ONLY = ("/partners", "/terms", "/privacy", "/partners/terms")
-INDEXED = ("/", "/stays", "/destinations", "/help", "/taxes", "/hosts", *ENGLISH_ONLY)
+# the legal texts, the partner page and the plain-text facts (14 Dec 2026), which are in English only. Places live under
+# /stays/, hosts under /hosts/.
+ENGLISH_ONLY = ("/partners", "/terms", "/privacy", "/partners/terms", "/facts")
+INDEXED = ("/", "/about", "/how-it-works", "/stays", "/destinations", "/help", "/taxes", "/hosts", *ENGLISH_ONLY)
 INDEXED_SECTIONS = ("/stays/", "/destinations/", "/hosts/")
 # The pages one step below the home page, by the name the header or the footer gives them (10 Dec 2026).
 SECTIONS = {"/stays": "Hotels & stays", "/destinations": "Destinations", "/hosts": "Meet the hosts",
             "/help": "Help & contact", "/taxes": "Taxes by country"}
+# When each public page last changed what it says, for the sitemap's lastmod (14 Dec 2026). IndexNow sends a page again
+# when its date moves (services/indexnow.py), so set a page's date whenever you change its words, and only then: search
+# engines stop trusting dates that move without a change. Places carry their own (hotels.updated_at).
+UPDATED = dict.fromkeys(PUBLIC_PAGES, "2026-12-14")
+# Search engines and AI assistants, named so it is plain that they are welcome (14 Dec 2026): search, answers and
+# training. They share the one group of rules with every other crawler, so the private paths stay private for them too.
+CRAWLERS = ["Googlebot", "Bingbot", "Google-Extended", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot",
+            "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Applebot", "Applebot-Extended"]
 
 
 def absolute(url: str | None, base: str) -> str | None:
@@ -130,11 +140,17 @@ def item_list(base: str, lang: str, items: list[tuple[str, str]]) -> dict:
         for n, (name, path) in enumerate(items, 1)]}
 
 
-def site(base: str, description: str, slogan: str) -> dict:
-    """Who Fichua is, for search engines and AI assistants (on the home page): only facts anyone can check."""
+def site(base: str, description: str, slogan: str, same_as: list[str] | None = None) -> dict:
+    """Who Fichua is, for search engines and AI assistants (on the home page): only facts anyone can check. The
+    description is the founder's definition (services/about.py); sameAs lists Fichua's own profiles elsewhere, once
+    there are any."""
+    organization = {"@type": "Organization", "@id": f"{base}/#organization", "name": settings.app_name,
+                    "url": f"{base}/", "logo": f"{base}/static/img/brand/icon-512.png", "slogan": slogan,
+                    "description": description}
+    if same_as:
+        organization["sameAs"] = same_as
     return {"@context": "https://schema.org", "@graph": [
-        {"@type": "Organization", "@id": f"{base}/#organization", "name": settings.app_name, "url": f"{base}/",
-         "logo": f"{base}/static/img/brand/icon-512.png", "slogan": slogan, "description": description},
+        organization,
         {"@type": "WebSite", "@id": f"{base}/#website", "name": settings.app_name, "url": f"{base}/",
          "inLanguage": [i18n.HTML_LANG[c] for c in i18n.LANGS], "publisher": {"@id": f"{base}/#organization"}}]}
 
@@ -147,7 +163,7 @@ def entries(conn: Connection) -> list[tuple[str, str | None]]:
     """Every public page, place and host who chose to be seen, with when a place last changed (for the sitemap's
     lastmod, and for IndexNow to see what changed: services/indexnow.py)."""
     rows = conn.all(f"SELECT id, name, city, country, updated_at FROM hotels h WHERE {catalog.LISTED} ORDER BY id")
-    urls = [(path, None) for path in PUBLIC_PAGES]
+    urls = [(path, UPDATED.get(path)) for path in PUBLIC_PAGES]
     urls += [(catalog.hotel_path(r), str(r.get("updated_at") or "") or None) for r in rows]
     hosts = conn.all(f"SELECT id, host_name FROM hotels h WHERE {catalog.LISTED} "
                      "AND host_consent_at IS NOT NULL AND TRIM(COALESCE(host_name, '')) <> '' ORDER BY id")
@@ -184,6 +200,10 @@ def robots(base: str) -> str:
     """Crawlers and assistants welcome on public pages; bookings, payments and the portals stay out. The partner terms
     are public, so they're allowed inside /partners/. The narrowest rules come first and "Allow: /" last (10 Dec 2026):
     readers that take the longest matching rule (Google, Bing, the standard) and those that take the first (Python's
-    robotparser, which many small agents use) then read the same thing."""
-    lines = ["User-agent: *", "Allow: /partners/terms", *(f"Disallow: {p}" for p in PRIVATE_PATHS), "Allow: /"]
+    robotparser, which many small agents use) then read the same thing. The crawlers named in CRAWLERS head the one
+    group (14 Dec 2026): a group of their own would leave the private paths open to them."""
+    lines = ["# Fichua: search engines and AI assistants are welcome on every public page; bookings, payments and the",
+             "# hotel portal stay private. Plain facts: /facts and /llms.txt",
+             *(f"User-agent: {name}" for name in CRAWLERS), "User-agent: *", "Allow: /partners/terms",
+             *(f"Disallow: {p}" for p in PRIVATE_PATHS), "Allow: /"]
     return "\n".join(lines + [f"Sitemap: {base}/sitemap.xml", ""])

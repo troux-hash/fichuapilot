@@ -2,6 +2,7 @@
 {% import "components/ui.html" as ui with context %}
 {% import "components/icons.html" as i %}
 {% block title %}{{ ui.kinds_summary(picked) }} · {{ ui.where_label(where) }} · {{ app_name }}{% endblock %}
+{% block description %}{{ pick(about.STAYS_DESC) }}{% endblock %}
 
 {% block content %}
 {% set edit_where = '/where?' ~ qs(base) %}

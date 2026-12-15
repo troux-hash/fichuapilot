@@ -13,7 +13,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import i18n
 from .config import settings
-from .services import analytics, currency, kinds, mailer, pawapay, payments, seo, taxes
+from .services import about, analytics, currency, kinds, mailer, pawapay, payments, seo, taxes
 
 templates = Jinja2Templates(directory=str(Path(__file__).with_name("templates")))
 
@@ -290,7 +290,7 @@ templates.env.globals.update(
     number=i18n.number, pct=i18n.pct, join_words=i18n.join, local_price=local_price, local_money=local_money,
     money_split=money_split, tax_name=tax_name, tax_authority=tax_authority, tax_basis=tax_basis,
     money_pair=money_pair, img_srcset=img_srcset, is_pilot=is_pilot,
-    kinds=kinds, KINDS=kinds.KINDS, TAGS=kinds.TAGS,
+    kinds=kinds, KINDS=kinds.KINDS, TAGS=kinds.TAGS, about=about,
     langs=i18n.LANGS, lang_names=i18n.NAMES, lang_short=i18n.SHORT, html_langs=i18n.HTML_LANG,
     kind_name=lambda k: kinds.kind_name(k, i18n.current()), tag_name=lambda tg: kinds.tag_name(tg, i18n.current()))
 templates.env.filters["money"] = money
@@ -312,10 +312,8 @@ def structured_data(request: Request, base: str, context: dict) -> list[dict]:
         return []
     lang = context["lang"]
     data = []
-    if path == "/":
-        data.append(seo.site(base, i18n.t(
-            "Book small, independent hotels and lodges in Rwanda, Benin and Côte d’Ivoire. Talk to your host on "
-            "WhatsApp, pay securely, see every fee."), i18n.t("Our currency is trust.")))
+    if path == "/":  # the founder's definition (14 Dec 2026)
+        data.append(seo.site(base, i18n.pick(about.DEFINITION), i18n.t("Our currency is trust.")))
     trail = context.get("trail") or seo.section(path)
     if trail:
         data.append(seo.breadcrumbs(base, lang, trail))

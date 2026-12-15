@@ -63,9 +63,15 @@ cost, what do I keep control of, how much work is it.
 
 ## Search and sharing
 
-Page titles lead with what people type into a search engine: "Independent hotels & lodges in Rwanda,
-Benin and Côte d’Ivoire"; a place is "Name, City"; results are "Type of stay · Where". The description
-under a search result names the benefit in one line: talk to your host, pay securely, see every fee.
+Page titles lead with what people type into a search engine; a place is "Name, City"; results are "Type of stay ·
+Where". The home page puts the brand first, since people look for Fichua by name: "Fichua – Independent boutique
+hotels & lodges in Africa". Titles stay under 60 characters and descriptions under 160, in every language.
+
+**The definition** (the founder, 14 Dec 2026), word for word wherever Fichua says what it is (the home page, About,
+Help, the Organization data, /facts and /llms.txt; off-site profiles too): "Fichua is a safe, secure and transparent
+booking platform for small, independent hotels and lodges. Currently onboarding in Rwanda. Botswana, Benin and
+Côte d’Ivoire coming soon." Its four languages live in `fichua/services/about.py`; when a country opens, change its
+second half there and the country's "soon" in `services/destinations.py` (a test checks they agree).
 
 The five types of stay use the words travellers search (13 Dec 2026): Urban oasis & boutique hotels, Farm stays &
 agro-tourism, History & heritage, Wild nature & community, Beach, lakes & lagoons. No bare green claim ("eco",

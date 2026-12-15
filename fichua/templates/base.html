@@ -5,13 +5,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}{{ t("Independent hotels & lodges in Rwanda, Benin and Côte d’Ivoire") }} · {{ app_name }}{% endblock %}</title>
+  {# The home page's title and description (14 Dec 2026): the brand first, then what it is; the description is the
+     founder's definition, shortened (services/about.py). A page sets its own in "title" and "description". #}
+  <title>{% block title %}{{ pick(about.HOME_TITLE) }}{% endblock %}</title>
   {# Link previews (WhatsApp, social) and search snippets. Hotel pages add a canonical address and schema.org data. #}
   {% block meta %}
-  <meta name="description" content="{{ t('Book small, independent hotels and lodges in Rwanda, Benin and Côte d’Ivoire. Talk to your host on WhatsApp, pay securely, see every fee.') }}">
+  <meta name="description" content="{% block description %}{{ pick(about.SHORT) }}{% endblock %}">
   <meta property="og:site_name" content="{{ app_name }}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{{ app_name }}: {{ t('Independent hotels & lodges in Rwanda, Benin and Côte d’Ivoire') }}">
+  <meta property="og:title" content="{{ pick(about.HOME_TITLE) }}">
   <meta property="og:description" content="{{ t('Talk to your host directly. We take care of the rest.') }}">
   <meta property="og:image" content="{{ base_url(request) }}/static/img/brand/share.png">
   <meta property="og:image:width" content="1200">
@@ -103,7 +105,7 @@
       <div class="site-footer__top">
         <div class="site-footer__brand">
           {{ brand.logo(tone='reverse', h=40) }}
-          <p class="where-from"><span class="where-from__line">{{ t("Starting in Rwanda, Benin and Côte d’Ivoire") }}</span>
+          <p class="where-from"><span class="where-from__line">{{ pick(about.WHERE) }}</span>
             <span class="where-from__mit">{{ t("Built at MIT, for Africa first and the World") }}</span></p>
         </div>
         <nav class="site-footer__cols" aria-label="{{ t('More about Fichua') }}">
@@ -128,7 +130,8 @@
           <div>
             <h2 class="site-footer__title">{{ app_name }}</h2>
             <ul>
-              <li><a href="/#our-story">{{ t("Our story") }}</a></li>
+              <li><a href="/about">{{ pick(about.ABOUT_NAME) }}</a></li>
+              <li><a href="/how-it-works">{{ pick(about.HOW_NAME) }}</a></li>
               <li><a href="/#why-fichua">{{ t("Why Fichua?") }}</a></li>
               <li><a href="/terms">{{ t("Terms") }}</a></li>
               <li><a href="/privacy">{{ t("Privacy") }}</a></li>

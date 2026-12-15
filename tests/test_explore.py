@@ -148,13 +148,15 @@ def test_the_search_leads_with_the_type_of_stay_then_the_dates():
 def test_explore_shows_every_country_with_real_counts_only():
     page = guest.get("/destinations").text
     assert "Four countries. Endless reasons to go." in page and 'aria-current="page"' in page
-    for c in destinations.COUNTRIES:  # Benin and Botswana are coming soon: greyed out, not links
+    for c in destinations.COUNTRIES:  # Benin, Côte d'Ivoire and Botswana are coming soon: greyed out, not links
         assert c["line"] in page and (f'href="/destinations/{c["slug"]}"' in page) is not bool(c.get("soon"))
     benin = page.split('country-card--soon">', 1)[1].split("</div>", 1)[0]
     assert "Benin" in benin and "Coming soon" in benin and "Explore" not in benin and "See the places" not in benin
+    soon = [c.split("</div>", 1)[0] for c in page.split('country-card--soon">')[1:]]
+    ivory = next(c for c in soon if "Ivoire" in c)  # coming soon since 14 Dec 2026 (the founder's definition)
+    assert len(soon) == 3 and "Coming soon" in ivory and "Currently onboarding" not in ivory
     rwanda = page.split('href="/destinations/rwanda"', 1)[1].split("</a>", 1)[0]
-    ivory = page.split('href="/destinations/cote-d-ivoire"', 1)[1].split("</a>", 1)[0]
-    assert "Currently onboarding" in rwanda and "Currently onboarding" in ivory
+    assert "Currently onboarding" in rwanda
     n = _real_count("Rwanda")
     assert n and ("Explore 1 place" if n == 1 else f"Explore {n} places") in rwanda
     with _demo("Rwanda"):  # demo places are never counted
@@ -185,9 +187,11 @@ def test_a_country_has_its_line_places_and_the_facts_we_can_stand_behind():
         assert fact in benin, fact
     ivory = guest.get("/destinations/cote-d-ivoire").text
     assert "Côte d’Ivoire" in ivory and "UTC+0, all year round" in ivory and "+225" in ivory
-    assert 'href="/destinations/rwanda"' in ivory and "Currently onboarding" in ivory  # the other two: Benin greyed out
-    others = ivory.split('class="place-section country-others"', 1)[1]
-    assert 'href="/destinations/benin"' not in others and 'class="option option--soon"' in others
+    ivory_hero = ivory.split('class="country-hero', 1)[1].split("</section>", 1)[0]  # coming soon since 14 Dec 2026
+    assert "Coming soon" in ivory_hero and "Currently onboarding" not in ivory_hero and "btn-book" not in ivory_hero
+    others = ivory.split('class="place-section country-others"', 1)[1]  # Rwanda open, Benin and Botswana greyed out
+    assert 'href="/destinations/rwanda"' in others and 'href="/destinations/benin"' not in others
+    assert others.count('class="option option--soon"') == 2
     hero = benin.split('class="country-hero', 1)[1].split("</section>", 1)[0]  # coming soon: nothing to explore yet
     assert "Coming soon" in hero and "Currently onboarding" not in hero and "btn-book" not in hero
     assert "Currently onboarding" in page.split('class="country-hero', 1)[1].split("</section>", 1)[0]

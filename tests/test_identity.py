@@ -98,9 +98,10 @@ def test_counts_leave_out_demo_places():
         conn.run("UPDATE hotels SET is_demo = TRUE WHERE is_active = TRUE AND status = 'live'")
     try:
         home = guest.get("/").text
-        # Every place a demo: no number at all. Rwanda and Côte d'Ivoire still open their pages; Benin is coming soon.
+        # Every place a demo: no number at all. Rwanda still opens its page; the other three are coming soon.
         assert 'class="type-pick__count"' not in home and "Explore 1 place" not in home
-        assert home.count("See the places") == 2 and home.count("Currently onboarding") == 2
+        cards = home.split('class="country-grid"', 1)[1].split("</section>", 1)[0]
+        assert cards.count("See the places") == 1 and cards.count("Currently onboarding") == 1
     finally:
         with db.connect() as conn:
             for h in live:

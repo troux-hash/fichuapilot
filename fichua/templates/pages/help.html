@@ -50,6 +50,33 @@
     <p class="muted small" data-faq-none role="status" hidden>{{ t("No answer matches those words.") }}{% if reachable %} <a href="#contact">{{ t("Talk to our team") }}</a>{% endif %}</p>
   </div>
 
+  {# About Fichua itself, first (14 Dec 2026): what it is, how places are checked, whether booking is safe, where it
+     is open, how it makes money, and how a place joins. New wording lives in services/about.py; the rest are the
+     lines this page and the home page already use. #}
+  <section class="faq" id="about" data-faq-group aria-labelledby="faq-about">
+    <h2 id="faq-about">{{ pick(about.ABOUT_NAME) }}</h2>
+    {% call qa(faq, pick(about.FAQ.what)) %}
+      <div class="faq__answer"><p>{{ pick(about.DEFINITION) }}</p>
+        <p>{{ t("We put small, independent hotels and lodges on the map, connect them with conscious travellers, bring them more bookings and champion sustainable, responsible tourism.") }}</p>
+        <p><a href="/about">{{ pick(about.ABOUT_NAME) }} <span aria-hidden="true">→</span></a></p></div>{% endcall %}
+    {% call qa(faq, pick(about.FAQ.checks)) %}
+      <div class="faq__answer"><p>{{ t("Our team reviews every place before it can take bookings: five checks, each with its date and how it was done, in person or from a distance.") }}</p>
+        <p><a href="#standard">{{ t("What we check, and how") }} <span aria-hidden="true">→</span></a></p></div>{% endcall %}
+    {% call qa(faq, pick(about.FAQ.safe)) %}
+      <div class="faq__answer"><p>{{ t("Our team reviews every place before it can take bookings, and Stripe processes every payment securely.") }} {{ t("Payments are processed by Stripe. Fichua never sees or stores your full card number.") }}</p>
+        <p>{{ t("If the place cancels or can’t give you the room you booked, we refund you in full and, where we can, help you find a similar stay nearby.") }}</p>
+        <p>{{ t("Book and pay here to stay covered: a booking made outside Fichua has none of our protection.") }}</p></div>{% endcall %}
+    {% call qa(faq, pick(about.FAQ.where)) %}
+      <div class="faq__answer"><p>{{ pick(about.WHERE) }}</p>
+        <p><a href="/destinations">{{ t("Destinations") }} <span aria-hidden="true">→</span></a></p></div>{% endcall %}
+    {% call qa(faq, pick(about.FAQ.money)) %}
+      <div class="faq__answer"><p>{{ t("Your host pays Fichua’s fee. It’s never added to your price.") }} {{ about.host_fees(pct(commission)) }}</p>
+        <p>{{ t("Best match first, then the most checked. No one can pay to rank higher.") }}</p></div>{% endcall %}
+    {% call qa(faq, pick(about.FAQ.list)) %}
+      <div class="faq__answer"><p>{{ pick(about.LIST_ANSWER) }}</p>
+        <p><a href="/partners">{{ t("List your place") }} <span aria-hidden="true">→</span></a></p></div>{% endcall %}
+  </section>
+
   <section class="faq" id="booking" data-faq-group aria-labelledby="faq-booking">
     <h2 id="faq-booking">{{ t("Booking") }}</h2>
     {% call qa(faq, t("Do I need an account to book?")) %}

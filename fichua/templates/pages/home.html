@@ -13,7 +13,7 @@
 {# 01 · Hero and search: book from the first screen. #}
 <section class="hero2" aria-labelledby="hero-title">
   <div class="hero2__media">
-    {{ ui.photo(hero.photo, '', sizes='100vw', eager=true, card=false) }}
+    {{ ui.photo(hero.photo, hero_alt, sizes='100vw', eager=true, card=false) }}
     {% set c = hero.photo_credit %}<p class="hero2__credit">{{ t("Photo:") }} <a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.by }}</a> ({{ c.source }})</p>
   </div>
   <div class="container container--wide hero2__inner">
@@ -37,7 +37,7 @@
         {% for k in KINDS %}
         <label class="type-pick type-pick--{{ k.id }}">
           <input type="checkbox" name="kind" value="{{ k.id }}"{% if k.id in picked %} checked{% endif %} data-kind>
-          <span class="type-pick__media" aria-hidden="true">{% if kind_photos.get(k.id) %}{{ ui.photo(kind_photos[k.id], '', sizes='(min-width: 1080px) 260px, 240px') }}{% endif %}<span class="type-pick__tick">{{ i.icon('check', 16) }}</span></span>
+          <span class="type-pick__media" aria-hidden="true">{% if kind_photos.get(k.id) %}{{ ui.photo(kind_photos[k.id], kind_alts.get(k.id, ''), sizes='(min-width: 1080px) 260px, 240px') }}{% endif %}<span class="type-pick__tick">{{ i.icon('check', 16) }}</span></span>
           <span class="type-pick__text">
             <span class="type-pick__name">{{ pick(k.name) }}</span>
             <span class="type-pick__line">{{ pick(k.short) }}</span>
@@ -81,8 +81,10 @@
   </form>
 </div>
 
-{# 02 · Trust strip: four promises, each one live today. #}
+{# 02 · Trust strip: what Fichua is, in the founder's words (14 Dec 2026: search engines and AI assistants quote the
+   first sentence that defines a site), then four promises, each one live today. #}
 <section class="promise-strip" aria-label="{{ t('Why book with Fichua') }}">
+  <div class="container container--wide"><p class="lede promise-strip__about">{{ pick(about.DEFINITION) }}</p></div>
   <ul class="container container--wide promise-strip__list">
     {% for icon, title, line in [
       ('shield', t("Personally selected"), t("Our team reviews every place before it can take bookings.")),

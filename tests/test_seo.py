@@ -164,8 +164,7 @@ def test_breadcrumbs_lead_down_by_country_in_the_page_language():
     help_crumbs = data(TestClient(app).get("/help").text, "BreadcrumbList")["itemListElement"]
     assert [(c["name"], c["item"]) for c in help_crumbs] == [("Fichua", f"{BASE}/"), ("Help & contact", f"{BASE}/help")]
     countries = data(TestClient(app).get("/destinations").text, "ItemList")["itemListElement"]
-    assert [(c["name"], c["url"]) for c in countries] == [("Rwanda", f"{BASE}/destinations/rwanda"),
-                                                          ("Côte d’Ivoire", f"{BASE}/destinations/cote-d-ivoire")]
+    assert [(c["name"], c["url"]) for c in countries] == [("Rwanda", f"{BASE}/destinations/rwanda")]  # the others: soon
 
 
 def test_a_search_lists_the_places_it_shows():
@@ -179,7 +178,8 @@ def test_help_gives_its_answers_as_questions_and_answers():
     page = TestClient(app).get("/help").text
     faq = data(page, "FAQPage")["mainEntity"]
     assert len(faq) == page.count('<details class="faq__item" data-faq-item>') >= 15
-    assert faq[0] == {"@type": "Question", "name": "Do I need an account to book?", "acceptedAnswer": {
+    assert faq[0]["name"] == "What is Fichua?"  # questions about Fichua itself come first (14 Dec 2026)
+    assert faq[6] == {"@type": "Question", "name": "Do I need an account to book?", "acceptedAnswer": {
         "@type": "Answer", "text": "No. You book with your name, email and WhatsApp number, and you get your booking "
                                    "page and your Fichua reference straight away."}}
     found = next(q["acceptedAnswer"]["text"] for q in faq if q["name"] == "How do I find my booking again?")
@@ -188,4 +188,4 @@ def test_help_gives_its_answers_as_questions_and_answers():
     i18n.use("fr")
     question = i18n.t("Do I need an account to book?")
     i18n.use("en")
-    assert french[0]["name"] == question != "Do I need an account to book?"
+    assert french[6]["name"] == question != "Do I need an account to book?"

@@ -251,3 +251,8 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.7; cursor: po
 .consent-open { display: inline-flex; align-items: center; min-height: var(--tap-min); padding: 0; border: 0;
   background: none; color: var(--footer-fg); font: inherit; cursor: pointer; }
 .consent-open:hover { text-decoration: underline; }
+
+/* The founder's definition above the home page's four promises (14 Dec 2026), in the lede's type. */
+.promise-strip .promise-strip__about { margin-bottom: var(--space-6); }
+/* How it works (14 Dec 2026): four steps sit two by two, where three fit a row. */
+@media (min-width: 720px) { .taxes-steps.steps--four { grid-template-columns: repeat(2, 1fr); } }

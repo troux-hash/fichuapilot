@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% import "components/icons.html" as i %}
+
+{% block title %}{{ pick(about.ABOUT_TITLE) }}{% endblock %}
+{% block meta %}
+<meta name="description" content="{{ pick(about.ABOUT_DESC) }}">
+<meta property="og:site_name" content="{{ app_name }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ pick(about.ABOUT_NAME) }} · {{ app_name }}">
+<meta property="og:description" content="{{ pick(about.DEFINITION) }}">
+<meta property="og:image" content="{{ base_url(request) }}/static/img/brand/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+
+{# About Fichua (14 Dec 2026, for travellers, the press, search engines and AI assistants): the founder's definition,
+   then the founder's story word for word (as on the home page), built at MIT, what we check, what we charge, how places
+   are ordered and where we are. Every line is what the product does today (services/about.py says where each comes
+   from); lines the site already has are the same t() strings, so they read the same in all four languages. #}
+{% block content %}
+<div class="container help about-page">
+  <header class="help__head">
+    <p class="eyebrow">{{ t("Our currency is trust.") }}</p>
+    <h1 class="page-title">{{ pick(about.ABOUT_NAME) }}</h1>
+    <p class="lede">{{ pick(about.DEFINITION) }}</p>
+  </header>
+
+  <section class="faq" id="story" aria-labelledby="about-story">
+    <p class="eyebrow">{{ t("Our story") }}</p>
+    <h2 id="about-story">{{ t("Good should travel.") }}</h2>
+    <div class="faq__open">
+      <p><strong>{{ t("Trust in the good. We believe in people, their kindness, curiosity and ability to make meaningful things happen.") }}</strong></p>
+      <p>{{ t("We connect travellers with the people who make places special. We trust our hosts to welcome them, work to earn travellers’ trust, and invite them to participate in something meaningful. When people thrive, places thrive.") }}</p>
+      <p>{{ t("We do not just want people to trust us. We want to give people more reasons to trust one another.") }}</p>
+      <p>{{ t("Fichua is Swahili for “to reveal, to uncover”.") }} {{ t("We put small, independent hotels and lodges on the map, connect them with conscious travellers, bring them more bookings and champion sustainable, responsible tourism.") }}</p>
+    </div>
+  </section>
+
+  <section class="faq" id="mit" aria-labelledby="about-mit">
+    <h2 id="about-mit">{{ t("Built at MIT") }}</h2>
+    <div class="faq__open">
+      <p>{{ t("Fichua is built at the Massachusetts Institute of Technology (MIT), with support from the MIT Sandbox Innovation Fund and the MIT Kuo Sharper Center for Prosperity and Entrepreneurship.") }}</p>
+      <p>{{ t("Our team reviews every place before it can take bookings, and Stripe processes every payment securely.") }}</p>
+    </div>
+  </section>
+
+  <section class="faq" id="checks" aria-labelledby="about-checks">
+    <h2 id="about-checks">{{ t("What we check, and how") }}</h2>
+    <div class="faq__open">
+      <p>{{ t("Our team reviews every place before it can take bookings: five checks, each with its date and how it was done, in person or from a distance.") }}</p>
+      <ol class="help-checks">{% for c in kinds.CHECKS %}<li>{{ pick(c.name) }}</li>{% endfor %}</ol>
+      <p>{{ t("Visiting the place and taking its photos are always done on site. The owner’s identity, the business licence and the WhatsApp number may be checked from a distance. Each place’s page says how each check was done, when, and what our team saw.") }}</p>
+      <p><a href="/help#standard">{{ t("The Fichua Standard") }} <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="faq" id="fees" aria-labelledby="about-fees">
+    <h2 id="about-fees">{{ pick(about.FEES_TITLE) }}</h2>
+    <div class="faq__open">
+      <p>{{ t("Your host pays Fichua’s fee. It’s never added to your price.") }} {{ t("Every price on Fichua includes the taxes due on the stay. You see each one before you pay. Fichua collects it with your payment and pays it directly to the authority named.") }}</p>
+      <p>{{ about.host_fees(pct(commission)) }}</p>
+      <p><a href="/taxes">{{ t("Taxes by country") }} <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="faq" id="ranking" aria-labelledby="about-ranking">
+    <h2 id="about-ranking">{{ pick(about.RANKING_TITLE) }}</h2>
+    <div class="faq__open">
+      <p>{{ t("Best match first, then the most checked. No one can pay to rank higher.") }}</p>
+    </div>
+  </section>
+
+  <section class="faq" id="where" aria-labelledby="about-where">
+    <h2 id="about-where">{{ pick(about.WHERE_TITLE) }}</h2>
+    <div class="faq__open">
+      <p>{{ pick(about.WHERE) }}</p>
+      <p><a href="/destinations">{{ t("Destinations") }} <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <nav class="help__actions" aria-label="{{ t('More about Fichua') }}">
+    <a class="help-action" href="/how-it-works">{{ i.icon('list', 22) }}<span><strong>{{ pick(about.HOW_NAME) }}</strong><small>{{ t("Talk to your host directly. We take care of the rest.") }}</small></span></a>
+    <a class="help-action" href="/partners">{{ i.icon('hotel', 22) }}<span><strong>{{ t("List your place") }}</strong><small>{{ t("For independent hotels and lodges") }}</small></span></a>
+    <a class="help-action" href="/facts">{{ i.icon('eye', 22) }}<span><strong>{{ pick(about.FACTS_NAME) }}</strong><small>{{ pick(about.FACTS_LINE) }}</small></span></a>
+  </nav>
+</div>
+{% endblock %}

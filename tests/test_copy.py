@@ -25,8 +25,9 @@ def test_the_menu_says_what_the_whatsapp_message_says():
 
 def test_search_engines_read_what_travellers_type():
     home = guest.get("/").text
-    assert "<title>Independent hotels &amp; lodges in Rwanda, Benin and Côte d’Ivoire · Fichua</title>" in home
-    assert 'name="description" content="Book small, independent hotels and lodges' in home
+    # The brand first, then what it is (14 Dec 2026): what people type when they look for Fichua itself.
+    assert "<title>Fichua – Independent boutique hotels &amp; lodges in Africa</title>" in home
+    assert 'name="description" content="Safe, secure and transparent booking for small, independent hotels' in home
 
 
 def test_french_counts_zero_as_singular():

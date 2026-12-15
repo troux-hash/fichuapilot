@@ -109,7 +109,8 @@ def test_the_countries_status_reads_in_four_languages():
              "pt": ("Em fase de abertura", "Em breve")}
     for lang, (onboarding, soon) in words.items():
         page = guest.get("/destinations", params={"lang": lang}).text
-        assert page.count(onboarding) == 2 and soon in page.split('country-card--soon">', 1)[1].split("</div>", 1)[0]
+        cards = page.split('class="country-grid', 1)[1].split("<footer", 1)[0]  # Rwanda open, the others soon
+        assert cards.count(onboarding) == 1 and soon in page.split('country-card--soon">', 1)[1].split("</div>", 1)[0]
 
 
 def test_the_motto_sits_under_the_logo_on_every_page(admin):

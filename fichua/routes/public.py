@@ -9,7 +9,7 @@ from fastapi.responses import RedirectResponse, Response
 
 from .. import i18n
 from ..db import db
-from ..services import (app_settings, bookings, catalog, currency, dates, destinations, enquiries, indexnow, kinds, legal,
+from ..services import (about, app_settings, bookings, catalog, currency, dates, destinations, enquiries, indexnow, kinds, legal,
                         mailer, mobile_money, notify, partners, pawapay, payments, policies, ratelimit, seo,
                         stay_calendar, taxes)
 from ..services.search import by_country, discover, largest_room, where_choice, where_options
@@ -67,15 +67,16 @@ def home(request: Request):
     # Each kind's tile shows a real photo from a fully checked real place of that kind (design review F05, F06; the
     # five checks include the photos). Until one exists, the kind's own free photo from the region (kinds.py), credited
     # under the tiles. Demo places never stand in.
-    kind_photos, credits = {}, []
+    # Each photo says what it shows, for image search (14 Dec 2026): a place's photo its name, a kind's its own words.
+    kind_photos, kind_alts, credits = {}, {}, []
     for h in hotels:
         photo = next((img for img in h["images"] if img != catalog.PLACEHOLDER_IMAGE), None)
         full = len(checks.get(h["id"], {})) >= len(kinds.CHECKS)
         if photo and full and not h["demo"] and h["kind"] not in kind_photos:
-            kind_photos[h["kind"]] = photo
+            kind_photos[h["kind"]], kind_alts[h["kind"]] = photo, h["name"]
     for k in kinds.KINDS:
         if k["id"] not in kind_photos and k.get("photo"):
-            kind_photos[k["id"]] = k["photo"]
+            kind_photos[k["id"]], kind_alts[k["id"]] = k["photo"], i18n.pick(k["photo_alt"])
             credits.append(k["photo_credit"])
     # The hero: the water's free photo, credited on it; never a place's photo passed off as another.
     hero = kinds.kind("water")
@@ -88,9 +89,49 @@ def home(request: Request):
     # The search keeps what the traveller chose (from the results page's "Edit" chips): where, dates, party, types.
     stay = _stay_from(request)
     return render(request, "pages/home.html", picked=_picked(request), fichua_wa=fichua_wa, kind_photos=kind_photos,
-                  photo_credits=credits, proven=proven, options=options, chosen=chosen, stay=stay,
+                  kind_alts=kind_alts, hero_alt=i18n.pick(hero["photo_alt"]), photo_credits=credits, proven=proven, options=options, chosen=chosen, stay=stay,
                   dated=_dated(request), today=dates.presets()[0]["check_in"], hero=hero, kind_counts=kind_counts,
                   countries=countries)
+
+
+@router.get("/about")
+def about_page(request: Request):
+    """About Fichua (14 Dec 2026): the founder's definition and story, built at MIT, what we check, what we charge,
+    how places are ordered and where we are. Lines the site already has read the same here (services/about.py)."""
+    with db.connect() as conn:
+        commission = app_settings.get_float(conn, "commission_pct")
+    i18n.use(i18n.lang_of(request))  # the step's name below is in the page's language
+    return render(request, "pages/about.html", commission=commission, trail=[(i18n.pick(about.ABOUT_NAME), "/about")])
+
+
+@router.get("/how-it-works")
+def how_it_works(request: Request):
+    """How it works (14 Dec 2026): booking for travellers, joining for hosts, and what a booking costs."""
+    i18n.use(i18n.lang_of(request))
+    return render(request, "pages/how.html", traveller_steps=about.TRAVELLER_STEPS, host_steps=about.HOST_STEPS,
+                  trail=[(i18n.pick(about.HOW_NAME), "/how-it-works")])
+
+
+@router.get("/faq")
+def faq(request: Request):
+    """The questions and answers live on Help (with their FAQPage data); /faq is the address people guess."""
+    return RedirectResponse(_same_query("/help", request), status_code=301)
+
+
+@router.get("/facts")
+def facts_page(request: Request):
+    """Fichua in plain-text facts, one a line (14 Dec 2026), for AI assistants, the press and anyone quoting us."""
+    with db.connect() as conn:
+        commission = app_settings.get_float(conn, "commission_pct")
+    i18n.use("en")
+    return Response(about.facts_text(base_url(request), kinds.KINDS, kinds.CHECKS, i18n.pct(commission)),
+                    media_type="text/plain")
+
+
+@router.get("/llms.txt")
+def llms_txt(request: Request):
+    """What Fichua is and where its key pages are, for AI assistants (llmstxt.org, 14 Dec 2026)."""
+    return Response(about.llms_text(base_url(request)), media_type="text/plain")
 
 
 @router.get("/lang/{code}")
@@ -658,7 +699,8 @@ def help_page(request: Request):
     check and how, then our team. Every answer says what the product does today; Ask Fichua, the AI helper, comes later."""
     with db.connect() as conn:
         facts = legal.facts(conn)
-    return render(request, "pages/help.html", legal=facts, policy_rows=policies.POLICIES)
+        commission = app_settings.get_float(conn, "commission_pct")
+    return render(request, "pages/help.html", legal=facts, policy_rows=policies.POLICIES, commission=commission)
 
 
 @router.get("/manage")
