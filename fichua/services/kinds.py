@@ -20,9 +20,9 @@ from ..db import Connection
 # ("eco", "green": EU rules since 27 Sep 2026); French never says « hôtel de charme ». Ids never change.
 KINDS = [
     {"id": "urban",
-     # Its source names no place, so the alt text names none. The original is a wide panorama: ar=3:2 crops it
-     # first, so the tile stays sharp on phones (the tile shows its centre either way)
-     "photo": "https://images.unsplash.com/photo-1766603636766-1f4662469448?auto=format&fit=crop&ar=3:2&w=1200&q=70",
+     # Its source names no place, so the alt text names none. The original is a wide panorama: ar=1:1 crops it to
+     # a square first, so the 400 and 800 px copies are tall enough for the 4:5 tile (srcset picks by width only)
+     "photo": "https://images.unsplash.com/photo-1766603636766-1f4662469448?auto=format&fit=crop&ar=1:1&w=1200&q=70",
      "photo_credit": {"by": "Alef Morais", "url": "https://unsplash.com/photos/McYRvVVEliE", "source": "Unsplash", "license": ""},
      "photo_alt": {"en": "A shaded terrace with sofas and a hammock above a pool, in a lush garden",
                    "fr": "Une terrasse ombragée avec des canapés et un hamac, au-dessus d’une piscine, dans un jardin luxuriant",
