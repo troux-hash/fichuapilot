@@ -9,7 +9,7 @@
 | Hosting | Vercel project `fichuapilot`, functions in `pdx1` (Oregon) |
 | Database | Supabase Postgres, us-west-2 (Oregon), via the transaction pooler |
 | Payments | Stripe, **test mode** (US account, USD). Webhook `https://fichua.co/api/stripe/webhook` (checkout.session.completed / async_payment_succeeded; moved from fichuapilot.vercel.app on 3 Dec 2026, same endpoint and secret), created through the API; its signing secret is `STRIPE_WEBHOOK_SECRET` |
-| Mobile money | PawaPay, **built 8 Dec 2026, not connected yet**: checkout says "Coming soon" until `PAWAPAY_API_TOKEN` is set ([set-up below](#mobile-money-pawapay)) |
+| Mobile money | PawaPay, **built 8 Dec 2026 and finished for Rwanda 15 Dec, not connected yet**: checkout says "Coming soon" until `PAWAPAY_API_TOKEN` is set ([set-up below](#mobile-money-pawapay)) |
 | Analytics | Google Analytics 4, **on since 9 Dec 2026**: `GA_MEASUREMENT_ID` = `G-RF0EC78XSH` on Vercel, Production only (previews don't count visits). To switch it off, delete the variable and redeploy. Public pages only, after the visitor accepts; the privacy policy names it and is dated `ANALYTICS_ADDED` (services/legal.py). In the property (Admin → Data collection and modification), keep Google signals, ad personalisation and user-provided data collection off, and data retention at 14 months at most. Google's tag for the property starts by itself as it loads and ignores a later `config`, so `app.js` sets the trimmed address before `js`; the test ID of the local launch config `fichua-ga` doesn't behave like that, so check analytics changes on fichua.co too (with Google's requests stubbed in the page, nothing is sent) |
 | Search engines | Google Search Console, **verified 12 Dec 2026**: Domain property `fichua.co`, proven by the CNAME `7vj2dkzggkwk` in fichua.co's DNS ([below](#own-address-fichuaco)); removing that record un-verifies it. Sitemap `https://fichua.co/sitemap.xml` submitted 12 Dec (40 pages, read the same day); indexing requested for `/`, `/destinations/rwanda` and `/destinations/cote-d-ivoire`. Owners and other users: Search Console → Settings → Users and permissions. **Bing Webmaster Tools**: `fichua.co/` imported from Search Console on 12 Dec 2026; the import brought no sitemap, so it was submitted there on 13 Dec, along with the same three pages through URL Submission (100 a day). Bing's reports take up to 48 hours to fill in. **IndexNow** (13 Dec 2026): the live site tells Bing and the engines that share IndexNow (Yandex, Seznam, Naver, Yep) which public pages are new, changed or gone, right after each change by the team or a host, and in the daily job below (`fichua/services/indexnow.py`). Its key is derived from `SECRET_KEY` and served at `https://fichua.co/<key>.txt`, so a new `SECRET_KEY` brings a new key by itself. Only the production deployment sends (`VERCEL_ENV=production` with `PUBLIC_URL` set). To send the whole sitemap at once (after an outage, say): `.venv\Scripts\python scripts\indexnow.py` (`--check` only checks the key file). What Bing received: Webmaster Tools → IndexNow |
 | WhatsApp | Connected (26 Nov 2026) through the Cloud API with Meta's test number +1 555-422-4130, which only reaches the up to 5 numbers listed under "To" on the app's API Setup page. Messages are sent as approved **templates** (`fichua/services/whatsapp_templates.py`, English + French): `python scripts/whatsapp_templates.py list` shows their approval. Settings: `WHATSAPP_TOKEN` (system user Fichua-api), `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_BUSINESS_ACCOUNT_ID` in `.env` and on Vercel. To move to the real number: verify it in WhatsApp Manager, register it for the Cloud API, then change `WHATSAPP_PHONE_NUMBER_ID` and redeploy. `WHATSAPP_SEND_MODE=text` sends free text instead (only reaches people who wrote to you in the last 24 h) |
@@ -79,6 +79,21 @@ token or an operation the account doesn't allow) counts as refused, with PawaPay
 and 5xx answers stay unknown and are asked about again later with the same id, which PawaPay never pays twice. Code:
 `fichua/services/pawapay.py` (the API), `mobile_money.py` (bookings and refunds), `payouts.py`.
 
+Finished for Rwanda on 15 Dec 2026, checked against PawaPay's v2 documentation that day:
+- **Signed callbacks.** A callback PawaPay signs (HTTP Message Signatures, ECDSA P-256) is checked against PawaPay's
+  public key for the environment, fetched from PawaPay. Once the account signs its callbacks, an unsigned or wrongly
+  signed one is turned away (401) and the logs say "PawaPay callback turned away". Either way a callback only names a
+  payment: Fichua still asks PawaPay what happened to it.
+- **The account's own limits.** PawaPay publishes no limits for Rwanda: each account has its own, in its active
+  configuration. Fichua reads it when a payment starts (if its copy is over 6 hours old), in the daily job and with
+  Finance → "Check mobile money now". A network that can't take the amount, or is closed, isn't offered. If none can,
+  the traveller is told why: more than mobile money takes in one payment (pay by card), or not taking payments now.
+- **Late payments.** A payment that comes through after the room's hold ran out confirms the booking if the room is
+  still free. Otherwise it goes straight back to the wallet that paid, and Finance shows it as "Paid too late" until
+  PawaPay says the money is back.
+- A try that failed on PawaPay's page, PawaPay out of reach, and a refund PawaPay refuses are each said plainly, in
+  English, French, Chinese and Portuguese. A refund PawaPay refuses leaves the booking as it was.
+
 Connect the sandbox (no real money):
 1. The sandbox is a separate PawaPay account with its own sign-up:
    https://dashboard.sandbox.pawapay.io/#/merchant-signup (log in at dashboard.sandbox.pawapay.io). A token made in
@@ -88,7 +103,9 @@ Connect the sandbox (no real money):
    redeploy. `PAWAPAY_ENVIRONMENT` stays `sandbox` (the default).
 2. Developers → Callback URLs: `https://fichua.co/api/pawapay/callback` for Checkouts, Deposits, Refunds and Payouts
    (the same address for all four).
-3. Check: `/api/health` says `"mobile_money": "sandbox"`, and Admin's sidebar says "Mobile money: PawaPay sandbox".
+3. Turn on signed callbacks in the dashboard's signature settings. Fichua notices within a day (at once with
+   Finance → "Check mobile money now") and from then on turns away a callback that isn't signed.
+4. Check: `/api/health` says `"mobile_money": "sandbox"`, and Admin's sidebar says "Mobile money: PawaPay sandbox".
 
 PawaPay's sandbox test numbers (from PawaPay's docs, 8 Dec 2026):
 
@@ -102,8 +119,11 @@ PawaPay's sandbox test numbers (from PawaPay's docs, 8 Dec 2026):
 | Côte d'Ivoire | Orange Money | 2250734567890 |
 | Côte d'Ivoire | Moov Money | 2250103456789 |
 
-MTN Rwanda numbers that fail: 250783456039 (not approved), 250783456029 (no account), 250783456019 (limit reached);
-payouts to 250783456089 fail (recipient not found). Wave has no sandbox numbers.
+Rwanda numbers that fail or wait (checked again 15 Dec 2026): MTN 250783456039 (not approved), 250783456029 (no
+account), 250783456019 (limit reached), 250783456069 (unspecified failure), 250783456129 (stays pending); Airtel
+250733456039 (not approved), 250733456049 (not enough money), 250733456069 (unspecified failure), 250733456129 (stays
+pending). Payouts to 250783456089 fail (recipient not found). PawaPay has no refund test numbers for Rwanda, and Wave
+has no sandbox numbers.
 
 Going live, **only after Gate 0** (the legal review): PawaPay's production account (dashboard.pawapay.io, after their
 business checks), a production token in `PAWAPAY_API_TOKEN` with `PAWAPAY_ENVIRONMENT=live` on Vercel, and the same

@@ -3,6 +3,7 @@
     python scripts/dev.py          # uses the local SQLite copy (data/fichua.db) — safe for test bookings
     python scripts/dev.py --prod   # uses DATABASE_URL from .env, i.e. the LIVE database (read carefully)
     python scripts/dev.py --ga=G-…  # shows the analytics consent banner, with a test property's ID
+    python scripts/dev.py --port=8010  # another port: a second checkout (a git worktree) beside the first
 
 .env holds the production DATABASE_URL (for scripts/import_excel.py and Vercel parity), so
 without this launcher a local preview would read and write live data.
@@ -34,5 +35,6 @@ if "--prod" not in sys.argv:
                                            os.getenv("LOCAL_GA_MEASUREMENT_ID", ""))
 
 if __name__ == "__main__":
-    os.chdir(ROOT)
-    uvicorn.run("fichua.main:app", host="127.0.0.1", port=8000, reload=True, app_dir=str(ROOT))
+    os.chdir(ROOT)  # this checkout's code, .env and data/fichua.db, wherever it was started from
+    port = int(next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--port=")), "8000"))
+    uvicorn.run("fichua.main:app", host="127.0.0.1", port=port, reload=True, app_dir=str(ROOT))
