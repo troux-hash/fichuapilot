@@ -11,17 +11,23 @@ from datetime import date
 
 from ..db import Connection
 
-# Each kind's "photo" is a free picture (Unsplash or Wikimedia Commons, chosen with the founder on 27 Nov 2026),
+# Each kind's "photo" is a free picture (Unsplash or Wikimedia Commons; first chosen with the founder on 27 Nov 2026,
+# redone on 15 Dec 2026 from the founder's notes: a city hotel wrapped in plants like Hôtel Particulier in Côte d'Ivoire,
+# Tiassalé for the farms, carved art for heritage, a Vilankulo beach lodge for the water; the Okavango tents stay),
 # credited under the tiles and shown until a fully checked real place of that kind has its own photo
 # (routes/public.py: home). The words follow what travellers search (13 Dec 2026, the founder's "change"): to
 # travellers an ecolodge is a lodge in nature, so the farms are no longer "eco"; no label makes a bare green claim
 # ("eco", "green": EU rules since 27 Sep 2026); French never says « hôtel de charme ». Ids never change.
 KINDS = [
     {"id": "urban",
-     "photo": "https://images.unsplash.com/photo-1522798514-97ceb8c4f1c8?auto=format&fit=crop&w=1200&q=70",
-     "photo_credit": {"by": "Eddi Aguirre", "url": "https://unsplash.com/photos/ZAVHbpOn4Jk", "source": "Unsplash", "license": ""},
-     "photo_alt": {"en": "A hotel courtyard with palm trees and green chairs", "fr": "Une cour d’hôtel avec des palmiers et des chaises vertes",
-                   "zh": "种着棕榈树、摆着绿色椅子的酒店庭院", "pt": "Um pátio de hotel com palmeiras e cadeiras verdes"},
+     # Its source names no place, so the alt text names none. The original is a wide panorama: ar=3:2 crops it
+     # first, so the tile stays sharp on phones (the tile shows its centre either way)
+     "photo": "https://images.unsplash.com/photo-1766603636766-1f4662469448?auto=format&fit=crop&ar=3:2&w=1200&q=70",
+     "photo_credit": {"by": "Alef Morais", "url": "https://unsplash.com/photos/McYRvVVEliE", "source": "Unsplash", "license": ""},
+     "photo_alt": {"en": "A shaded terrace with sofas and a hammock above a pool, in a lush garden",
+                   "fr": "Une terrasse ombragée avec des canapés et un hamac, au-dessus d’une piscine, dans un jardin luxuriant",
+                   "zh": "郁郁葱葱的花园里，泳池上方一处摆着沙发和吊床的荫凉露台",
+                   "pt": "Um terraço à sombra com sofás e uma rede, sobre uma piscina, em um jardim exuberante"},
      "short": {"en": "Small, calm hotels in the city", "fr": "Petits hôtels calmes en ville",
                "zh": "城市里安静的小酒店", "pt": "Hotéis pequenos e tranquilos na cidade"},
      "name": {"en": "Urban oasis & boutique hotels", "fr": "Oasis urbaine et boutiques-hôtels",
@@ -35,10 +41,13 @@ KINDS = [
      "plural": {"en": "boutique hotels", "fr": "boutiques-hôtels en ville",
                 "zh": "城市精品酒店", "pt": "hotéis-boutique na cidade"}},
     {"id": "eco",
-     "photo": "https://images.unsplash.com/photo-1692019007242-36158877ec96?auto=format&fit=crop&w=1200&q=70",
-     "photo_credit": {"by": "Mad Knoxx Deluxe", "url": "https://unsplash.com/photos/ZD6EipK6iOY", "source": "Unsplash", "license": ""},
-     "photo_alt": {"en": "Green and golden fields, with someone carrying a load on their head", "fr": "Des champs verts et dorés, et quelqu’un qui porte une charge sur la tête",
-                   "zh": "绿色与金色的田野间，有人头顶着货物走过", "pt": "Campos verdes e dourados, com alguém carregando uma carga na cabeça"},
+     # Taken in Tiassalé, the founder's example; no free photo of a farm hotel there exists, so this shows its land
+     "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Tiassal%C3%A9_-Environnement_et_Biodiversit%C3%A9_24.jpg/960px-Tiassal%C3%A9_-Environnement_et_Biodiversit%C3%A9_24.jpg",
+     "photo_credit": {"by": "Durand ndri", "url": "https://commons.wikimedia.org/wiki/File:Tiassal%C3%A9_-Environnement_et_Biodiversit%C3%A9_24.jpg", "source": "Wikimedia Commons", "license": "CC BY-SA 4.0"},
+     "photo_alt": {"en": "Cocoa pods ripening on the trees in Tiassalé, Côte d’Ivoire",
+                   "fr": "Des cabosses de cacao qui mûrissent sur les arbres à Tiassalé, en Côte d’Ivoire",
+                   "zh": "科特迪瓦 Tiassalé，树上渐渐成熟的可可果",
+                   "pt": "Frutos de cacau amadurecendo nas árvores em Tiassalé, na Costa do Marfim"},
      "short": {"en": "Farms and gardens, and the food they grow", "fr": "Fermes et jardins, et ce qu’on y cultive",
                "zh": "农场与菜园，以及那里种出的食物", "pt": "Fazendas e hortas, e a comida que elas produzem"},
      "name": {"en": "Farm stays & agro-tourism", "fr": "Séjours à la ferme et agrotourisme",
@@ -52,10 +61,13 @@ KINDS = [
      "plural": {"en": "farm stays", "fr": "séjours nature à la ferme",
                 "zh": "农庄住宿", "pt": "estadias em fazendas"}},
     {"id": "heritage",
-     "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Abomey-H%C3%B4tel_Chez_Monique_%281%29.jpg/960px-Abomey-H%C3%B4tel_Chez_Monique_%281%29.jpg",
-     "photo_credit": {"by": "Ji-Elle", "url": "https://commons.wikimedia.org/wiki/File:Abomey-H%C3%B4tel_Chez_Monique_(1).jpg", "source": "Wikimedia Commons", "license": "CC BY-SA 4.0"},
-     "photo_alt": {"en": "Hôtel Chez Monique in Abomey, Benin", "fr": "L’Hôtel Chez Monique à Abomey, au Bénin",
-                   "zh": "贝宁阿波美的 Hôtel Chez Monique 酒店", "pt": "O Hôtel Chez Monique em Abomey, no Benin"},
+     # A sculpture in a hotel garden in Abomey; the alt text does not name the hotel, which is not on Fichua
+     "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Abomey-H%C3%B4tel_Chez_Monique_%284%29.jpg/960px-Abomey-H%C3%B4tel_Chez_Monique_%284%29.jpg",
+     "photo_credit": {"by": "Ji-Elle", "url": "https://commons.wikimedia.org/wiki/File:Abomey-H%C3%B4tel_Chez_Monique_(4).jpg", "source": "Wikimedia Commons", "license": "CC BY-SA 4.0"},
+     "photo_alt": {"en": "A painted wooden sculpture in a hotel garden in Abomey, Benin",
+                   "fr": "Une sculpture en bois peinte dans le jardin d’un hôtel, à Abomey, au Bénin",
+                   "zh": "贝宁阿波美一家酒店花园里的彩绘木雕",
+                   "pt": "Uma escultura de madeira pintada no jardim de um hotel em Abomey, no Benin"},
      "short": {"en": "Historic buildings with a story", "fr": "Des lieux chargés d’histoire",
                "zh": "有故事的历史建筑", "pt": "Prédios históricos com histórias para contar"},
      "name": {"en": "History & heritage", "fr": "Histoire et patrimoine",
@@ -69,11 +81,13 @@ KINDS = [
      "plural": {"en": "heritage stays", "fr": "séjours patrimoine",
                 "zh": "历史遗产住宿", "pt": "estadias históricas"}},
     {"id": "wild",
-     # Nyungwe's rainforest after the rain (13 Dec 2026; the Jacqueville beach read as a second water tile)
-     "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/NYUNGWE_CLOUDS.jpg/1280px-NYUNGWE_CLOUDS.jpg",
-     "photo_credit": {"by": "Dpiskho", "url": "https://commons.wikimedia.org/wiki/File:NYUNGWE_CLOUDS.jpg", "source": "Wikimedia Commons", "license": "CC BY-SA 4.0"},
-     "photo_alt": {"en": "Clouds over the Nyungwe rainforest in Rwanda", "fr": "Des nuages sur la forêt de Nyungwe, au Rwanda",
-                   "zh": "卢旺达纽恩威雨林上空的云", "pt": "Nuvens sobre a floresta de Nyungwe, em Ruanda"},
+     # A tented lodge in the Okavango Delta (15 Dec 2026; the founder: it "works very well")
+     "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Tented_Lodge_in_the_Okavango_Delta.jpg/960px-Tented_Lodge_in_the_Okavango_Delta.jpg",
+     "photo_credit": {"by": "Hp.Baumeler", "url": "https://commons.wikimedia.org/wiki/File:Tented_Lodge_in_the_Okavango_Delta.jpg", "source": "Wikimedia Commons", "license": "CC BY-SA 4.0"},
+     "photo_alt": {"en": "A tented lodge on a wooden deck among trees in the Okavango Delta, Botswana",
+                   "fr": "Un lodge sous tente sur une terrasse en bois, parmi les arbres du delta de l’Okavango, au Botswana",
+                   "zh": "博茨瓦纳奥卡万戈三角洲，林间木平台上的帐篷营地",
+                   "pt": "Um lodge de tendas sobre um deck de madeira, entre as árvores do Delta do Okavango, em Botsuana"},
      "short": {"en": "Parks, forests and community-run lodges", "fr": "Parcs, forêts et lodges communautaires",
                "zh": "公园、森林与社区经营的住处", "pt": "Parques, florestas e lodges comunitários"},
      "name": {"en": "Wild nature & community", "fr": "Nature sauvage et communauté",
@@ -87,10 +101,13 @@ KINDS = [
      "plural": {"en": "nature and community lodges", "fr": "lodges nature et communauté",
                 "zh": "自然与社区住宿", "pt": "lodges de natureza e comunidade"}},
     {"id": "water",
-     "photo": "https://images.unsplash.com/photo-1514548383638-cef9251a73ec?auto=format&fit=crop&w=1200&q=70",
-     "photo_credit": {"by": "Serrah Galos", "url": "https://unsplash.com/photos/bVMnhNOfFCo", "source": "Unsplash", "license": ""},
-     "photo_alt": {"en": "A small island in a calm lake, seen from a grassy hilltop", "fr": "Une petite île sur un lac calme, vue d’une colline herbeuse",
-                   "zh": "从长满青草的山顶望去，平静湖面上的一座小岛", "pt": "Uma pequena ilha em um lago calmo, vista do alto de uma colina"},
+     # Vilankulo, Mozambique: outside Fichua's countries, but the founder's own example of a beach lodge (15 Dec 2026)
+     "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Beach_side_villas_Mozambique_Africa_Indian_Ocean.jpg/1280px-Beach_side_villas_Mozambique_Africa_Indian_Ocean.jpg",
+     "photo_credit": {"by": "Tom Corser", "url": "https://commons.wikimedia.org/wiki/File:Beach_side_villas_Mozambique_Africa_Indian_Ocean.jpg", "source": "Wikimedia Commons", "license": "CC BY-SA 3.0"},
+     "photo_alt": {"en": "Thatched beach villas just above the shore in Vilankulo, Mozambique",
+                   "fr": "Des villas au toit de chaume juste au-dessus de la plage, à Vilankulo, au Mozambique",
+                   "zh": "莫桑比克 Vilankulo，海滩上方的茅草顶别墅",
+                   "pt": "Casas de praia com telhado de palha logo acima da areia, em Vilankulo, Moçambique"},
      "short": {"en": "By the water, at a slow pace", "fr": "Au bord de l’eau, pour déconnecter",
                "zh": "临水而居，慢慢生活", "pt": "À beira d’água, sem pressa"},
      "name": {"en": "Beach, lakes & lagoons", "fr": "Plages, lacs et lagunes",

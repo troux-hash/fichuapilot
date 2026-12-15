@@ -255,7 +255,7 @@ def test_each_kind_has_a_picture_and_a_checked_place_replaces_it():
     assert len(cards) == 5 and all("<img " in card for card in cards)  # a picture on every kind, never a blank
     for k in kinds.KINDS:
         assert k["photo"].split("?")[0] in tiles, k["id"]  # no place in the test data has five dated checks
-    assert "Photos:" in home and "Serrah Galos" in home and "Ji-Elle" in home and "CC BY-SA 4.0" in home
+    assert "Photos:" in home and "CC BY-SA 4.0" in home and all(k["photo_credit"]["by"] in home for k in kinds.KINDS)
     # Once a real place of a kind has all five checks, its own photo takes that tile, and the credit goes.
     with db.connect() as conn:
         hotel = next(h for h in catalog.live_hotels(conn)
@@ -268,7 +268,7 @@ def test_each_kind_has_a_picture_and_a_checked_place_replaces_it():
         tiles = home.split('<div class="type-picks">', 1)[1].split("</form>", 1)[0]
         water = kinds.kind("water")
         assert water["photo"].split("?")[0] not in tiles and hotel["images"][0].split("?")[0] in tiles
-        assert "Serrah Galos" not in tiles and "Eddi Aguirre" in tiles
+        assert water["photo_credit"]["by"] not in tiles and kinds.kind("urban")["photo_credit"]["by"] in tiles
         # The opening keeps the founder's own photograph (V3, 14 Dec 2026): a place's photo never stands in for
         # somewhere else, and the free photos stay with their kinds.
         hero = home.split('class="lead"', 1)[1].split("</section>", 1)[0]
