@@ -129,6 +129,9 @@ def test_plain_facts_for_ai_assistants():
     llms = get("/llms.txt")
     assert llms.headers["content-type"].startswith("text/plain") and llms.text.startswith("# Fichua\n\n> Fichua is a safe")
     assert f"[Facts]({BASE}/facts)" in llms.text and f"[About Fichua]({BASE}/about)" in llms.text
+    # No <head> in plain text: the canonical address rides in a Link header, so the vercel.app copy points home.
+    assert facts.headers["link"] == f'<{BASE}/facts>; rel="canonical"'
+    assert llms.headers["link"] == f'<{BASE}/llms.txt>; rel="canonical"'
 
 
 def test_robots_names_the_crawlers_and_keeps_the_private_paths_private():

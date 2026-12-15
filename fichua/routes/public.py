@@ -124,14 +124,22 @@ def facts_page(request: Request):
     with db.connect() as conn:
         commission = app_settings.get_float(conn, "commission_pct")
     i18n.use("en")
-    return Response(about.facts_text(base_url(request), kinds.KINDS, kinds.CHECKS, i18n.pct(commission)),
-                    media_type="text/plain")
+    base = base_url(request)
+    return Response(about.facts_text(base, kinds.KINDS, kinds.CHECKS, i18n.pct(commission)),
+                    media_type="text/plain", headers=_canonical_header(base, "/facts"))
 
 
 @router.get("/llms.txt")
 def llms_txt(request: Request):
     """What Fichua is and where its key pages are, for AI assistants (llmstxt.org, 14 Dec 2026)."""
-    return Response(about.llms_text(base_url(request)), media_type="text/plain")
+    base = base_url(request)
+    return Response(about.llms_text(base), media_type="text/plain", headers=_canonical_header(base, "/llms.txt"))
+
+
+def _canonical_header(base: str, path: str) -> dict:
+    """A plain-text page has no <head>, so its canonical address goes in a Link header (14 Dec 2026): the copy that
+    fichuapilot.vercel.app also serves then points search engines to fichua.co, as the HTML pages' canonical does."""
+    return {"Link": f'<{base}{path}>; rel="canonical"'}
 
 
 @router.get("/lang/{code}")
