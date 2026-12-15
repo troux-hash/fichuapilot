@@ -34,6 +34,9 @@ SECTIONS = {"/stays": "Hotels & stays", "/destinations": "Destinations", "/hosts
 # when its date moves (services/indexnow.py), so set a page's date whenever you change its words, and only then: search
 # engines stop trusting dates that move without a change. Places carry their own (hotels.updated_at).
 UPDATED = dict.fromkeys(PUBLIC_PAGES, "2026-12-14")
+# V3, the editorial design (15 Dec 2026): the founder's photographs, described in four languages, open these pages; the
+# home page's countries gained their "Destinations" label and its opening lost the free photo's credit.
+UPDATED.update(dict.fromkeys(("/", "/about", "/how-it-works", "/partners"), "2026-12-15"))
 # Search engines and AI assistants, named so it is plain that they are welcome (14 Dec 2026): search, answers and
 # training. They share the one group of rules with every other crawler, so the private paths stay private for them too.
 CRAWLERS = ["Googlebot", "Bingbot", "Google-Extended", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot",
