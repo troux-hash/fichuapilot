@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import urllib.parse
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -66,18 +67,28 @@ async def stripe_webhook(request: Request):
 @router.post("/pawapay/callback")
 async def pawapay_callback(request: Request):
     """PawaPay's callbacks for checkouts, deposits, refunds and payouts: one address for all four in its dashboard.
-    Only the payment's id is read; Fichua then asks PawaPay with its own token what happened, so a made-up callback
-    changes nothing. A 503 makes PawaPay send it again later."""
+    A signed callback must carry PawaPay's valid signature, and once the account signs its callbacks every one must
+    (401 otherwise). Only the payment's id is read; Fichua then asks PawaPay with its own token what happened, so a
+    made-up callback changes nothing. A 503 makes PawaPay send it again later."""
+    body = await request.body()
     try:
-        payload = json.loads(await request.body() or b"{}")
+        payload = json.loads(body or b"{}")
     except ValueError:
         return JSONResponse({"error": "not JSON"}, status_code=400)
     if not isinstance(payload, dict):
         return JSONResponse({"error": "not a payment"}, status_code=400)
     if not pawapay.configured():
         return {"received": "ignored"}
+    # The address PawaPay signed is the callback URL set in its dashboard: fichua.co, as the request also says.
+    hosts = [urllib.parse.urlsplit(settings.public_url).netloc, request.headers.get("host", ""),
+             request.headers.get("x-forwarded-host", "")]
+    signed = pawapay.signature_ok(method=request.method, authorities=hosts, path=request.url.path,
+                                  query=request.url.query, headers=request.headers, body=body)
     try:
         with db.connect() as conn:
+            if not mobile_money.callback_trusted(conn, signed):
+                print(f"PawaPay callback turned away: {'bad' if signed is False else 'no'} signature")
+                return JSONResponse({"error": "signature missing or wrong"}, status_code=401)
             kind = mobile_money.handle_callback(conn, payload)
     except pawapay.PawaPayError:
         return JSONResponse({"error": "could not check with PawaPay, try again"}, status_code=503)

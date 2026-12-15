@@ -1,24 +1,85 @@
 """Mobile money through PawaPay (8 Dec 2026), against a fake of PawaPay's API v2: pay in the place's currency on
 PawaPay's page, confirmations only from what PawaPay says when asked, refunds to the wallet that paid, and payouts to
-the host's mobile money number."""
+the host's mobile money number. Since 15 Dec 2026: signed callbacks, the account's own limits, payments that come
+through after the room's hold ran out, and every failure told in the traveller's language."""
+import base64
+import copy
 import dataclasses
+import hashlib
 import io
 import json
 import re
+import time
 import urllib.error
 import uuid
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from starlette.datastructures import Headers
 
-from fichua.db import db
+from fichua import i18n
+from fichua.db import db, utcnow
 from fichua.main import app
-from fichua.services import mobile_money, pawapay, payments, payouts
+from fichua.services import app_settings, mobile_money, pawapay, payments, payouts
 
 guest = TestClient(app)
 START = date.today() + timedelta(days=70)  # clear of the dates other test files book
 REAL_REQUEST = pawapay._request  # the fixture swaps it for the fake; some tests put it back
+KEY_ID = "HTTP_EC_P256_KEY:1"
+SIGNER = 0x3D6A9C1E52B7F0846E1D2C3B4A5968778695A4B3C2D1E0F1A2B3C4D5E6F70819  # the tests' P-256 key, in PawaPay's place
+
+
+def _pem(point) -> str:
+    der = pawapay._P256_KEY + b"\x04" + point[0].to_bytes(32, "big") + point[1].to_bytes(32, "big")
+    return "-----BEGIN PUBLIC KEY-----\n" + base64.b64encode(der).decode() + "\n-----END PUBLIC KEY-----\n"
+
+
+def _der(r: int, s: int) -> bytes:
+    def integer(v):
+        raw = v.to_bytes(v.bit_length() // 8 + 1, "big")
+        return b"\x02" + bytes([len(raw)]) + raw
+    body = integer(r) + integer(s)
+    return b"\x30" + bytes([len(body)]) + body
+
+
+def _sign(message: bytes, key: int = SIGNER) -> bytes:
+    """ECDSA P-256 / SHA-256, DER-encoded, as PawaPay signs (a fixed nonce per message: fine for a test key)."""
+    n = pawapay._N
+    e = int.from_bytes(hashlib.sha256(message).digest(), "big")
+    k = int.from_bytes(hashlib.sha256(b"nonce" + message).digest(), "big") % n or 1
+    r = pawapay._times(k, pawapay._G)[0] % n
+    return _der(r, pow(k, -1, n) * (e + r * key) % n)
+
+
+def _signed(body: bytes, *, authority="testserver", path="/api/pawapay/callback", created=None, key=SIGNER) -> dict:
+    """The headers PawaPay sends with a signed callback (docs.pawapay.io/v2/docs/signatures)."""
+    created = int(created or time.time())
+    digest = "sha-512=:" + base64.b64encode(hashlib.sha512(body).digest()).decode() + ":"
+    stamp = "2026-12-15T12:00:00.131905012Z"
+    params = ('("@method" "@authority" "@path" "signature-date" "content-digest" "content-type");'
+              f'alg="ecdsa-p256-sha256";keyid="{KEY_ID}";created={created};expires={created + 60}')
+    base = "\n".join(['"@method": POST', f'"@authority": {authority}', f'"@path": {path}',
+                      f'"signature-date": {stamp}', f'"content-digest": {digest}', '"content-type": application/json',
+                      f'"@signature-params": {params}'])
+    return {"Content-Type": "application/json", "Content-Digest": digest, "Signature-Date": stamp,
+            "Signature-Input": f"sig-pp={params}",
+            "Signature": "sig-pp=:" + base64.b64encode(_sign(base.encode(), key)).decode() + ":"}
+
+
+def _conf(signed=False) -> dict:
+    """PawaPay's active configuration for an account with deposits on every network Fichua offers."""
+    def provider(code, money):
+        return {"provider": code, "displayName": code.split("_")[0], "currencies": [{"currency": money, "operationTypes": {
+            "DEPOSIT": {"minAmount": "100", "maxAmount": "10000000", "decimalsInAmount": "NONE",
+                        "status": "OPERATIONAL", "authType": "PROVIDER_AUTH"}}}]}
+    return {"companyName": "Fichua", "signatureConfiguration": {"signedRequestsOnly": False, "signedCallbacks": signed},
+            "countries": [
+                {"country": "RWA", "providers": [provider("MTN_MOMO_RWA", "RWF"), provider("AIRTEL_RWA", "RWF")]},
+                {"country": "BEN", "providers": [provider("MTN_MOMO_BEN", "XOF"), provider("MOOV_BEN", "XOF")]},
+                {"country": "CIV", "providers": [provider(c, "XOF") for c in
+                                                 ("MTN_MOMO_CIV", "ORANGE_CIV", "MOOV_CIV", "WAVE_CIV")]}]}
 
 
 class FakePawaPay:
@@ -28,9 +89,22 @@ class FakePawaPay:
         self.checkouts, self.refunds, self.payouts, self.calls = {}, {}, {}, []
         self.reject_payer = False
         self.payout_answer = "ACCEPTED"
+        self.refund_answer = "ACCEPTED"
+        self.conf = _conf()
+
+    def limit(self, network, **deposit):
+        """Changes a network's deposit settings in the account's configuration (maxAmount, status…)."""
+        for country in self.conf["countries"]:
+            for provider in country["providers"]:
+                if provider["provider"] == network:
+                    provider["currencies"][0]["operationTypes"]["DEPOSIT"].update(deposit)
 
     def __call__(self, method, path, body=None):
         self.calls.append((method, path, body))
+        if method == "GET" and path.startswith("/v2/active-conf"):
+            return copy.deepcopy(self.conf)
+        if method == "GET" and path == "/v2/public-key/http":
+            return [{"id": KEY_ID, "key": _pem(pawapay._times(SIGNER, pawapay._G))}]
         kind, _, ref = path.removeprefix("/v2/").partition("/")
         if method == "POST" and kind == "checkouts":
             if self.reject_payer and body.get("payer"):
@@ -43,7 +117,7 @@ class FakePawaPay:
             store, key = (self.refunds, "refundId") if kind == "refunds" else (self.payouts, "payoutId")
             if body[key] in store:
                 return {key: body[key], "status": "DUPLICATE_IGNORED"}
-            answer = "ACCEPTED" if kind == "refunds" else self.payout_answer
+            answer = self.refund_answer if kind == "refunds" else self.payout_answer
             if answer != "ACCEPTED":
                 return {key: body[key], "status": answer, "failureReason": {"failureCode": "INVALID_PHONE_NUMBER"}}
             store[body[key]] = {"body": body, "status": "ACCEPTED"}
@@ -75,8 +149,23 @@ class FakePawaPay:
         c["status"] = "FAILED"
         c["deposit"] = {"depositId": str(uuid.uuid4()), "status": "FAILED", "failureReason": {"failureCode": code}}
 
+    def fail_try(self, checkout_id, code):
+        """A try that failed on PawaPay's page, which stays open for another."""
+        self.checkouts[checkout_id]["deposit"] = {"depositId": str(uuid.uuid4()), "status": "FAILED",
+                                                  "failureReason": {"failureCode": code}}
+
+    def process(self, checkout_id):
+        """The traveller approved on the phone; the network hasn't confirmed yet."""
+        self.checkouts[checkout_id].update(status="PROCESSING", deposit={
+            "depositId": str(uuid.uuid4()), "status": "PROCESSING"})
+
     def last(self, kind):
         return [body for method, path, body in self.calls if method == "POST" and path == f"/v2/{kind}"][-1]
+
+
+def _forget_the_accounts_configuration():
+    with db.connect() as conn:
+        conn.run("DELETE FROM settings WHERE key = :k", {"k": mobile_money.CONF_KEY})
 
 
 @pytest.fixture
@@ -85,7 +174,11 @@ def fake(monkeypatch):
     monkeypatch.setattr(pawapay, "settings", dataclasses.replace(
         pawapay.settings, pawapay_api_token="sandbox-test-token", pawapay_environment="sandbox"))
     monkeypatch.setattr(pawapay, "_request", api)
-    return api
+    monkeypatch.setattr(pawapay, "_keys", {})
+    monkeypatch.setattr(pawapay, "_keys_asked", {"at": 0.0})
+    _forget_the_accounts_configuration()
+    yield api
+    _forget_the_accounts_configuration()
 
 
 def _stay(n: int) -> dict:
@@ -102,13 +195,20 @@ def _offer(n: int, destination="Kigali", refundable=False) -> dict:
     return results[0]
 
 
+def _form(offer: dict, n: int, phone="+250 788 000 111", pay_method="mobile_money") -> dict:
+    return {"room": offer["room"]["id"], **_stay(n), "guests": 2, "guest_name": "Ada Lovelace",
+            "guest_email": "ada@example.com", "guest_phone": phone, "guest_language": "en", "pay_method": pay_method}
+
+
+def _from(n: int) -> dict:
+    """A connection of its own for each booking, clear of the limit on checkouts per connection."""
+    return {"X-Forwarded-For": f"198.51.100.{n}"}
+
+
 def _book(fake, n: int, destination="Kigali", phone="+250 788 000 111", refundable=False):
     """Books by mobile money; returns the reference, token, Fichua's checkout id and the offer booked."""
     offer = _offer(n, destination, refundable)
-    form ={"room": offer["room"]["id"], **_stay(n), "guests": 2, "guest_name": "Ada Lovelace",
-            "guest_email": "ada@example.com", "guest_phone": phone, "guest_language": "en",
-            "pay_method": "mobile_money"}
-    r = guest.post("/book", data=form, follow_redirects=False)
+    r = guest.post("/book", data=_form(offer, n, phone), headers=_from(n), follow_redirects=False)
     assert r.status_code == 303, r.text[-600:]
     location = r.headers["location"]
     assert location.startswith("https://checkout.sandbox.pawapay.example/"), location
@@ -516,3 +616,264 @@ def test_the_team_sees_mobile_money(fake, admin):
     assert "Open PawaPay sandbox" in page and "Check mobile money now" in page and "PawaPay sandbox" in page
     r = admin.post("/admin/pawapay/check", follow_redirects=False)
     assert r.status_code == 303 and "checked=" in r.headers["location"]
+
+
+# --- 15 Dec 2026: signed callbacks, the account's own limits, late payments, every failure in the traveller's words.
+
+LATE = ("Your payment came through after the room was released, and the room has been booked since. We’re sending the "
+        "money back to your mobile money account. It usually arrives within minutes.")
+TRY_AGAIN = "Your last try didn’t go through, and nothing was taken. You can try again on the payment page."
+OPENSSL = {  # a callback signed by OpenSSL 3.5 (openssl dgst -sha256 -sign, a P-256 key), as PawaPay signs them
+    "key": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEF3NRha21PTPa9fwUl5gX4mR8EJe\n"
+           "/2y/lYlFb5bu8DyXdJS5QIGwOSVnR+BsVbBuOBmk0XtjsRZXrxCS9QKO+A==\n-----END PUBLIC KEY-----\n",
+    "body": b'{"checkoutId":"0b8c3a52-6f0e-4c1e-9d55-2f6a8d3c7e41","status":"COMPLETED"}',
+    "headers": {
+        "Content-Type": "application/json",
+        "Content-Digest": "sha-512=:TJkEvtASLlKYmjAPsDMSzTHqxRcvYvrdCtTjqjZ5O2eoVH91Lqymv2+YLxQxQhzHVEi3h2NMWE/cwOUtm+Lzuw==:",
+        "Signature-Date": "2026-12-15T12:00:00.131905012Z",
+        "Signature-Input": 'sig-pp=("@method" "@authority" "@path" "signature-date" "content-digest" "content-type");'
+                           'alg="ecdsa-p256-sha256";keyid="HTTP_EC_P256_KEY:1";created=1797336000;expires=1797336060',
+        "Signature": "sig-pp=:MEUCIENB7CvFbDDI5qCmwb1aeLNdjFzly1iQwfs/cmgf5GO9AiEAr/SthJuf4AqIGfBbIes5DftVBDBMl85IxDNa7eq"
+                     "k05w=:",
+    },
+}
+
+
+def _in(lang: str) -> TestClient:
+    client = TestClient(app)
+    client.get(f"/lang/{lang}", params={"next": "/"})
+    return client
+
+
+def _bookings_on(offer: dict, n: int) -> int:
+    with db.connect() as conn:
+        return conn.scalar("SELECT COUNT(*) FROM bookings WHERE room_type_id = :r AND check_in = :c",
+                           {"r": offer["room"]["id"], "c": _stay(n)["check_in"]})
+
+
+def test_pawapays_signature_is_checked_as_openssl_makes_it(fake, monkeypatch):
+    """The body, the method, the address and the time must all be the ones PawaPay signed."""
+    now = {"t": 1797336030.0}  # half a minute after it was signed
+    monkeypatch.setattr(pawapay, "time", SimpleNamespace(time=lambda: now["t"]))
+    pawapay._keys[KEY_ID] = pawapay.public_key(OPENSSL["key"])
+
+    def check(body=OPENSSL["body"], method="POST", host="fichua.co", path="/api/pawapay/callback", **changed):
+        headers = {**OPENSSL["headers"], **changed}
+        return pawapay.signature_ok(method=method, authorities=["", host], path=path, query="", body=body,
+                                    headers=Headers({k: v for k, v in headers.items() if v is not None}))
+
+    assert check() is True
+    der = base64.b64decode(OPENSSL["headers"]["Signature"][7:-1])
+    r, s = pawapay._signature_numbers(der)
+    assert check(Signature="sig-pp=:" + base64.b64encode(r.to_bytes(32, "big") + s.to_bytes(32, "big")).decode()
+                 + ":") is True  # the same signature as two plain numbers
+    other = OPENSSL["body"].replace(b"COMPLETED", b"FAILED")
+    own_digest = "sha-512=:" + base64.b64encode(hashlib.sha512(other).digest()).decode() + ":"
+    assert check(body=other) is False  # the body changed on the way
+    assert check(body=other, **{"Content-Digest": own_digest}) is False  # and with a digest to match: not signed
+    assert check(method="PUT") is False and check(host="fichua.example") is False
+    assert check(path="/api/pawapay/callback/") is False
+    assert check(**{"Signature-Date": "2026-12-15T12:00:01.131905012Z"}) is False
+    assert check(Signature="sig-pp=:" + base64.b64encode(der[:-1] + bytes([der[-1] ^ 1])).decode() + ":") is False
+    assert check(**{"Signature-Input": OPENSSL["headers"]["Signature-Input"].replace("ecdsa-p256-sha256",
+                                                                                      "hmac-sha256")}) is False
+    assert check(**{"Signature-Input": OPENSSL["headers"]["Signature-Input"].replace(' "content-digest"', "")}) is False
+    assert check(Signature=None, **{"Signature-Input": None}) is None  # not signed at all
+    assert check(**{"Signature-Input": None}) is False
+    now["t"] = 1797336060 + pawapay.SIGNATURE_SKEW - 1
+    assert check() is True
+    now["t"] = 1797336060 + pawapay.SIGNATURE_SKEW + 1  # expired
+    assert check() is False
+    now["t"] = 1797336000 - pawapay.SIGNATURE_SKEW - 1  # made in the future
+    assert check() is False
+    # A key Fichua hasn't seen: PawaPay's keys are fetched again, at most once an hour, and an unknown one fails.
+    now["t"] = 1797336030.0
+    unknown = OPENSSL["headers"]["Signature-Input"].replace("HTTP_EC_P256_KEY:1", "HTTP_EC_P256_KEY:2")
+    assert check(**{"Signature-Input": unknown}) is False and check(**{"Signature-Input": unknown}) is False
+    assert [path for _, path, _ in fake.calls] == ["/v2/public-key/http"]
+
+
+def test_a_callback_pawapay_signed_is_trusted_and_a_forged_one_turned_away(fake):
+    ref, _, checkout_id, _ = _book(fake, 15)
+    fake.pay(checkout_id)
+    body = json.dumps({"checkoutId": checkout_id, "status": "COMPLETED"}).encode()
+    for forged in (_signed(body, key=SIGNER + 1), _signed(body, authority="fichua.example"),
+                   _signed(body, path="/api/stripe/webhook"), _signed(body, created=time.time() - 3600)):
+        r = guest.post("/api/pawapay/callback", content=body, headers=forged)
+        assert r.status_code == 401
+    assert _booking(ref)["status"] == "pending"
+    r = guest.post("/api/pawapay/callback", content=body, headers=_signed(body))
+    assert r.status_code == 200 and r.json() == {"received": "checkout"}
+    assert _booking(ref)["status"] == "confirmed"
+
+
+def test_once_pawapay_signs_its_callbacks_an_unsigned_one_is_turned_away(fake):
+    fake.conf = _conf(signed=True)
+    ref, _, checkout_id, _ = _book(fake, 16)  # starting a payment reads the account's configuration
+    fake.pay(checkout_id)
+    body = json.dumps({"checkoutId": checkout_id}).encode()
+    r = guest.post("/api/pawapay/callback", content=body, headers={"Content-Type": "application/json"})
+    assert r.status_code == 401 and _booking(ref)["status"] == "pending"
+    r = guest.post("/api/pawapay/callback", content=body, headers=_signed(body))
+    assert r.json() == {"received": "checkout"} and _booking(ref)["status"] == "confirmed"
+
+
+def test_mobile_money_is_offered_within_the_accounts_own_limits(fake):
+    offer, french = _offer(17), _in("fr")
+
+    def quote():
+        with db.connect() as conn:
+            mobile_money.account(conn, max_age_hours=0)  # read again from PawaPay
+            return mobile_money.quote(conn, offer["total_price"], "Rwanda")
+
+    first = quote()
+    assert first["networks"] == ["MTN MoMo", "Airtel Money"]
+    fake.limit("AIRTEL_RWA", maxAmount=str(first["amount"] - 100))
+    assert quote()["networks"] == ["MTN MoMo"]  # Airtel Money can't take that much on this account
+    fake.limit("MTN_MOMO_RWA", maxAmount=str(first["amount"] - 100))
+    assert quote() is None
+    for client, said in ((guest, mobile_money.TOO_MUCH), (french, i18n.FR[mobile_money.TOO_MUCH])):
+        r = client.post("/book", data=_form(offer, 17), headers=_from(17), follow_redirects=False)
+        assert r.status_code == 422 and said in r.text
+    fake.limit("MTN_MOMO_RWA", maxAmount="10000000", status="CLOSED")
+    fake.limit("AIRTEL_RWA", maxAmount="10000000", status="CLOSED")
+    assert quote() is None
+    r = guest.post("/book", data=_form(offer, 17), headers=_from(17), follow_redirects=False)
+    assert r.status_code == 422 and mobile_money.CLOSED in r.text
+    assert _bookings_on(offer, 17) == 0  # nothing held for a payment that couldn't start
+
+
+def test_a_configuration_read_with_another_token_is_never_used(fake):
+    with db.connect() as conn:
+        app_settings.put(conn, mobile_money.CONF_KEY, json.dumps(
+            {"at": utcnow().isoformat(), "mode": "live", "signed": True, "limits": {}}))
+    with db.connect() as conn:
+        assert mobile_money.account(conn) is None  # the live account's settings never decide a sandbox payment
+        assert mobile_money.callback_trusted(conn, None)
+        fresh = mobile_money.account(conn, max_age_hours=mobile_money.CONF_HOURS)
+    assert fresh["mode"] == "sandbox" and fresh["signed"] is False
+    assert fresh["limits"]["AIRTEL_RWA"] == {"country": "RWA", "currency": "RWF", "min": 100.0, "max": 10000000.0,
+                                             "status": "OPERATIONAL"}
+
+
+def test_the_accounts_limits_are_read_in_both_shapes_pawapay_documents():
+    def conf(operations):
+        return {"countries": [{"country": "RWA", "providers": [
+            {"provider": "MTN_MOMO_RWA", "currencies": [{"currency": "RWF", "operationTypes": operations}]}]}]}
+
+    listed = conf([{"operationType": "PAYOUT", "minTransactionLimit": "1"},
+                   {"operationType": "DEPOSIT", "minTransactionLimit": "100", "maxTransactionLimit": "2000000",
+                    "status": "DELAYED"}])
+    assert pawapay.deposit_limits(listed) == {"MTN_MOMO_RWA": {"country": "RWA", "currency": "RWF", "min": 100.0,
+                                                               "max": 2000000.0, "status": "DELAYED"}}
+    assert pawapay.deposit_limits(conf({"PAYOUT": {"minAmount": "1"}})) == {}
+    assert pawapay.deposit_limits({"countries": "none"}) == {}
+
+
+def _hold_ran_out(ref: str) -> None:
+    with db.connect() as conn:
+        conn.run("UPDATE bookings SET hold_expires_at = :t WHERE reference = :r",
+                 {"t": utcnow() - timedelta(minutes=1), "r": ref})
+
+
+def test_a_payment_after_the_hold_ran_out_still_books_a_free_room(fake):
+    ref, token, checkout_id, _ = _book(fake, 18)
+    fake.process(checkout_id)  # approved on the phone; the network is still confirming
+    _hold_ran_out(ref)
+    page = guest.get(f"/bookings/{ref}", params={"t": token}).text
+    assert "still being confirmed" in page and 'data-refresh="6"' in page and "This checkout expired" not in page
+    fake.pay(checkout_id)
+    assert guest.post("/api/pawapay/callback", json={"checkoutId": checkout_id}).json() == {"received": "checkout"}
+    b = _booking(ref)
+    assert b["status"] == "confirmed" and b["payment_status"] == "paid" and not fake.refunds
+
+
+def test_a_payment_after_the_room_was_taken_goes_straight_back(fake, admin):
+    ref, token, checkout_id, offer = _book(fake, 19)
+    room, nights = offer["room"]["id"], [date.fromisoformat(_stay(19)["check_in"]) + timedelta(days=i) for i in (0, 1)]
+    with db.connect() as conn:
+        for night in nights:  # one room left to sell on those nights
+            conn.run("INSERT INTO rate_overrides (room_type_id, stay_date, units) VALUES (:r, :d, 1)",
+                     {"r": room, "d": night})
+    try:
+        _hold_ran_out(ref)
+        # Someone else books the room and pays by card while the mobile money payment is still on its way.
+        r = guest.post("/book", data=_form(offer, 19, pay_method="card"), headers=_from(119), follow_redirects=False)
+        assert r.status_code == 303 and r.headers["location"].startswith("/pay/"), r.text[-600:]
+        other, other_token = re.search(r"/pay/(FCH-\w+)\?t=(.+)", r.headers["location"]).groups()
+        guest.post(f"/pay/{other}", data={"t": other_token})
+        assert _booking(other)["status"] == "confirmed"
+
+        deposit = fake.pay(checkout_id)
+        guest.post("/api/pawapay/callback", json={"checkoutId": checkout_id})
+        b = _booking(ref)
+        assert b["status"] == "pending" and b["payment_status"] != "paid"
+        sent = fake.last("refunds")
+        assert sent["depositId"] == deposit and sent["refundId"] == pawapay.stable_id("late", deposit)
+        assert sent["amount"] == fake.checkouts[checkout_id]["body"]["amounts"][0]["amount"]
+        assert sent["currency"] == "RWF"
+        page = guest.get(f"/bookings/{ref}", params={"t": token}).text
+        assert "This checkout expired" in page and LATE in page
+        assert i18n.FR[LATE] in _in("fr").get(f"/bookings/{ref}", params={"t": token}).text
+        finance = admin.get("/admin/finance").text
+        assert "Paid too late" in finance and ref in finance
+
+        fake.refunds[sent["refundId"]]["status"] = "COMPLETED"
+        assert guest.post("/api/pawapay/callback", json={"refundId": sent["refundId"]}).json() == {"received": "refund"}
+        with db.connect() as conn:
+            m = conn.one("SELECT status, refund_status, failure FROM mobile_checkouts WHERE id = :id", {"id": checkout_id})
+            assert not conn.scalar("SELECT COUNT(*) FROM payments WHERE booking_id = :b", {"b": b["id"]})
+            assert ref not in [p["reference"] for p in mobile_money.problems(conn)]
+        assert m["status"] == "late" and m["refund_status"] == "done" and "sent back in full" in m["failure"]
+    finally:
+        with db.connect() as conn:
+            for night in nights:
+                conn.run("DELETE FROM rate_overrides WHERE room_type_id = :r AND stay_date = :d", {"r": room, "d": night})
+
+
+def test_a_try_that_failed_on_pawapays_page_says_why_in_every_language(fake):
+    ref, token, checkout_id, _ = _book(fake, 20)
+    fake.fail_try(checkout_id, "PAYMENT_IN_PROGRESS")  # PawaPay's page stays open for another try
+    why = mobile_money.REASONS["PAYMENT_IN_PROGRESS"]
+    page = guest.get(f"/bookings/{ref}", params={"t": token}).text
+    assert why in page and TRY_AGAIN in page and "Back to the payment page" in page
+    for lang, table in (("fr", i18n.FR), ("zh", i18n.ZH), ("pt", i18n.PT)):
+        page = _in(lang).get(f"/bookings/{ref}", params={"t": token}).text
+        assert table[why] in page and table[TRY_AGAIN] in page, lang
+    fake.pay(checkout_id)  # the next try went through
+    guest.get(f"/pay/mobile/return/{checkout_id}")
+    assert _booking(ref)["status"] == "confirmed"
+
+
+def test_pawapay_out_of_reach_is_said_plainly_and_holds_no_room(fake, monkeypatch):
+    offer, french = _offer(21), _in("fr")
+
+    def trouble(url, method, path, body):
+        raise urllib.error.URLError("no route to host")
+
+    _over_the_wire(monkeypatch, fake, trouble)
+    for client, said in ((guest, pawapay.UNREACHABLE), (french, i18n.FR[pawapay.UNREACHABLE])):
+        r = client.post("/book", data=_form(offer, 21), headers=_from(21), follow_redirects=False)
+        assert r.status_code == 422 and said in r.text
+    assert _bookings_on(offer, 21) == 0
+    # PawaPay's own words never reach a traveller: anything else is the plain sentence.
+    assert mobile_money.say(pawapay.PawaPayError("PawaPay answered with error 500. Please try again.")) == \
+        mobile_money.NO_PAGE_NOW
+
+
+def test_a_refund_pawapay_turns_away_leaves_the_booking_as_it_was(fake):
+    ref, token, checkout_id, _ = _book(fake, 22, refundable=True)
+    fake.pay(checkout_id)
+    guest.get(f"/pay/mobile/return/{checkout_id}")
+    fake.refund_answer = "REJECTED"
+    page = guest.post(f"/bookings/{ref}/cancel", data={"t": token}).text
+    assert mobile_money.NO_REFUND in page
+    b = _booking(ref)
+    with db.connect() as conn:
+        pay = conn.one("SELECT refund_ref, refund_status FROM payments WHERE booking_id = :b", {"b": b["id"]})
+    assert b["status"] == "confirmed" and b["payment_status"] == "paid" and not pay["refund_ref"]
+    french = _in("fr").post(f"/bookings/{ref}/cancel", data={"t": token}).text
+    assert i18n.FR[mobile_money.NO_REFUND] in french
+    fake.refund_answer = "ACCEPTED"
+    r = guest.post(f"/bookings/{ref}/cancel", data={"t": token}, follow_redirects=False)
+    assert r.status_code == 303 and _booking(ref)["status"] == "cancelled"

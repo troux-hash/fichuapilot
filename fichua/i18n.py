@@ -12,9 +12,15 @@ from __future__ import annotations
 from contextvars import ContextVar
 from datetime import date, datetime
 
-from .fr import FR
+from . import i18n_mobile_money
+from .fr import FR, _typo
 from .pt import PT
 from .zh import ZH
+
+# The mobile money lines of 15 Dec 2026 join the tables as if they were in fr.py, zh.py and pt.py (see their file).
+FR.update({en: _typo(text) for en, text in i18n_mobile_money.FR.items()})
+ZH.update(i18n_mobile_money.ZH)
+PT.update(i18n_mobile_money.PT)
 
 LANGS = ("en", "fr", "zh", "pt")
 # Each language as it names itself in the switcher, its short label, and the code browsers use for fonts and speech.

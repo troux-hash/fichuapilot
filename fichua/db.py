@@ -100,6 +100,10 @@ COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
     ("payments", "refund_status", "TEXT"),
     ("payments", "refund_note", "TEXT"),
     ("payments", "refund_attempts", "INTEGER DEFAULT 0"),
+    # A mobile money payment the booking couldn't keep (paid twice, or after its room was taken: 15 Dec 2026) goes
+    # straight back: PawaPay's refund id, and sending | done | failed.
+    ("mobile_checkouts", "refund_ref", "TEXT"),
+    ("mobile_checkouts", "refund_status", "TEXT"),
     # The host's share sent by mobile money: PawaPay's payout id, the amount in local currency and where it went.
     ("payouts", "provider_ref", "TEXT"),
     ("payouts", "local_amount", "NUMERIC(14,2)"),

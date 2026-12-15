@@ -38,7 +38,8 @@
 
 {% if checked is not none %}<div class="alert alert-info" role="status">Asked PawaPay about {{ checked }} mobile money payment{{ '' if checked == '1' else 's' }}, refund{{ '' if checked == '1' else 's' }} or payout{{ '' if checked == '1' else 's' }} still waiting.</div>{% endif %}
 
-{# Mobile money that needs the team (PawaPay, since 8 Dec 2026): a refund that failed, a payment that didn't match. #}
+{# Mobile money that needs the team (PawaPay, since 8 Dec 2026): a refund that failed, a payment that didn't match,
+   and money sent straight back (paid twice, or after the room was taken: 15 Dec 2026) until PawaPay says it's back. #}
 {% if problems %}
 <section class="panel panel-pad" style="display:grid;gap:var(--space-3)">
   <h2>Mobile money to check</h2>
@@ -47,7 +48,7 @@
     <tbody>{% for m in problems %}
       <tr><td class="mono">{{ m.reference }}</td><td>{{ m.hotel_name }}</td>
         <td class="num">{{ '{:,.0f}'.format(m.local_amount|float) }} {{ m.local_currency }}</td>
-        <td><span class="pill pill--{{ 'recover' if m.kind == 'refund' else 'due' }}">{{ {'refund': 'Refund failed', 'check': 'Amount differs', 'duplicate': 'Paid twice'}.get(m.kind, m.kind) }}</span><br><span class="muted small">{{ m.note or '' }}</span></td>
+        <td><span class="pill pill--{{ 'recover' if m.kind == 'refund' else 'due' }}">{{ {'refund': 'Refund failed', 'check': 'Amount differs', 'duplicate': 'Paid twice', 'late': 'Paid too late'}.get(m.kind, m.kind) }}</span><br><span class="muted small">{{ m.note or '' }}</span></td>
         <td>{% if m.kind == 'refund' %}<form method="post" action="/admin/refunds/{{ m.id }}/retry" data-confirm="Send the refund of {{ '{:,.0f}'.format(m.local_amount|float) }} {{ m.local_currency }} again?"><button class="btn btn-primary btn-sm" type="submit">Try the refund again</button></form>{% endif %}</td></tr>
     {% endfor %}</tbody>
   </table></div>

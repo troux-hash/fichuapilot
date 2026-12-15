@@ -11,11 +11,14 @@
   <div style="margin-top:var(--space-4)">{{ ui.pilot_banner() }}</div>
   {% if booking.awaiting_payment %}
   {# Mobile money (PawaPay): while its page is open this page asks PawaPay again every few seconds (app.js reloads it);
-     if the payment failed, the traveller can try again while the room is held. #}
+     if a try failed there, it says why; if the payment failed, the traveller can try again while the room is held. #}
   <div class="confirm-hero"{% if mobile and mobile.open %} data-refresh="6"{% endif %}>
     <div class="confirm-check is-pending" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
     <h1>{{ t("Waiting for your payment") }}</h1>
-    {% if mobile and mobile.open %}
+    {% if mobile and mobile.failed_try %}
+    <p class="muted">{% if mobile.reason %}{{ t(mobile.reason) }} {% endif %}{{ t("Your last try didn’t go through, and nothing was taken. You can try again on the payment page.") }}</p>
+    {% if mobile.url %}<a class="btn btn-secondary" href="{{ mobile.url }}">{{ t("Back to the payment page") }}</a>{% endif %}
+    {% elif mobile and mobile.open %}
     <p class="muted">{{ t("Approve {amount} on your phone to confirm your room. This page updates by itself.", amount=local_money(mobile.amount, mobile.currency)) }}</p>
     {% if mobile.url %}<a class="btn btn-secondary" href="{{ mobile.url }}">{{ t("Back to the payment page") }}</a>{% endif %}
     {% elif mobile and mobile.ended %}
@@ -31,10 +34,22 @@
     {% else %}<p class="muted small">{{ t("Just paid? This page updates in a moment.") }} <a href="">{{ t("Refresh") }}</a></p>{% endif %}
     {% endif %}
   </div>
+  {% elif booking.is_expired and mobile and mobile.status == 'open' %}
+  {# The hold ran out while PawaPay was still confirming a payment: it confirms the booking if the room is still
+     free, otherwise the money goes straight back (services/mobile_money.py). #}
+  <div class="confirm-hero" data-refresh="6">
+    <div class="confirm-check is-pending" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+    <h1>{{ t("Waiting for your payment") }}</h1>
+    <p class="muted">{{ t("Your mobile money payment is still being confirmed. If it goes through and the room is still free, we’ll confirm your booking. If not, we’ll send the money straight back. This page updates by itself.") }}</p>
+  </div>
   {% elif booking.is_expired %}
   <div class="confirm-hero">
     <h1>{{ t("This checkout expired") }}</h1>
+    {% if mobile and mobile.late %}
+    <p class="muted">{{ t("Your payment came through after the room was released, and the room has been booked since. We’re sending the money back to your mobile money account. It usually arrives within minutes.") }}</p>
+    {% else %}
     <p class="muted">{{ t("The room was released because the payment wasn’t completed. Nothing was charged.") }}</p>
+    {% endif %}
     <a class="btn btn-primary" href="/">{{ t("Search again") }}</a>
   </div>
   {% elif is_new and booking.status == 'confirmed' %}

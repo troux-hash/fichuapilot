@@ -489,8 +489,8 @@ def place_booking(request: Request, room: str = Form(...), check_in: str = Form(
             try:
                 b = bookings.create_booking(conn, stay, room, **form)
                 ratelimit.record(conn, "booking", ip)  # each checkout holds a room: cap them per connection
-                country = conn.scalar("SELECT country FROM hotels WHERE id = :h", {"h": b["hotel_id"]})
-                if pay_method == "mobile_money" and mobile_money.quote(conn, b["total_price"], country):
+                if pay_method == "mobile_money" and pawapay.configured():
+                    # Mobile money as chosen, or a clear reason it can't be used (never a silent switch to card).
                     base = base_url(request)
                     url = mobile_money.start(conn, b, return_url=lambda cid: f"{base}/pay/mobile/return/{cid}",
                                              language=i18n.lang_of(request))
@@ -512,7 +512,10 @@ def place_booking(request: Request, room: str = Form(...), check_in: str = Form(
                     redirect_to = f"/pay/{b['reference']}?t={b['access_token']}"
             except bookings.BookingError as exc:
                 errors["general"] = str(exc)
-            except (payments.PaymentError, pawapay.PawaPayError) as exc:
+            except pawapay.PawaPayError as exc:
+                conn.raw.rollback()
+                errors["general"] = mobile_money.say(exc)  # a sentence the page translates
+            except payments.PaymentError as exc:
                 conn.raw.rollback()
                 errors["general"] = f"We couldn't start the payment: {exc}"
         if redirect_to:
@@ -582,9 +585,9 @@ def mobile_money_again(request: Request, reference: str, t: str = Form("")):
         try:
             url = mobile_money.start(conn, b, return_url=lambda cid: f"{base}/pay/mobile/return/{cid}",
                                      language=i18n.lang_of(request))
-        except pawapay.PawaPayError:
+        except pawapay.PawaPayError as exc:
             conn.raw.rollback()
-            return RedirectResponse(back + "&mm=error", status_code=303)
+            return RedirectResponse(back + "&mm=" + mobile_money.say_code(exc), status_code=303)
     _flush_messages()
     return RedirectResponse(url or back, status_code=303)
 
@@ -607,7 +610,8 @@ def booking_detail(request: Request, reference: str, t: str = "", new: int = 0, 
                 pass
             b = bookings.get_booking(conn, reference, t)
         if b and b["status"] == "pending":
-            # Paying by mobile money: ask PawaPay how it is going while its page is open (this page reloads itself).
+            # Paying by mobile money: ask PawaPay how it is going while its page is open (this page reloads itself),
+            # and after the room's hold ran out too, while a payment is still being confirmed.
             last = mobile_money.latest(conn, b["id"])
             if last and last["status"] in mobile_money.OPEN and pawapay.configured():
                 try:
@@ -632,15 +636,15 @@ def booking_detail(request: Request, reference: str, t: str = "", new: int = 0, 
         else:
             message = ("Your booking is cancelled and your payment is being refunded. Refunds reach your card in "
                        "5 to 10 working days.")
-    elif mm == "error" and b["awaiting_payment"]:
-        message = "We couldn’t open the mobile money page. Please try again in a moment."
+    elif mm in mobile_money.SAY and b["awaiting_payment"]:
+        message = mobile_money.SAY[mm]
     calendar = None
     if b["status"] == "confirmed":
         calendar = {"ics": f"/bookings/{b['reference']}/calendar.ics?{qs({'t': t})}",
                     "google": stay_calendar.google_link(b, f"{base_url(request)}/manage")}
     return render(request, "pages/booking.html", booking=b, token=t, is_new=bool(new) or confirmed_now,
                   pay_url=pay_url, whatsapp_ready=notify.whatsapp_ready(), message=message, calendar=calendar,
-                  mobile=mobile if b["awaiting_payment"] else None)
+                  mobile=mobile if b["status"] == "pending" else None)
 
 
 @router.get("/bookings/{reference}/calendar.ics")
@@ -686,7 +690,7 @@ def booking_cancel(request: Request, reference: str, t: str = Form("")):
         except (bookings.BookingError, payments.PaymentError, pawapay.PawaPayError) as exc:
             conn.raw.rollback()
             b = bookings.get_booking(conn, reference, t)
-            error = str(exc)
+            error = mobile_money.say(exc, mobile_money.NO_REFUND) if isinstance(exc, pawapay.PawaPayError) else str(exc)
     _flush_messages()
     if not b:
         return render(request, "pages/not_found.html", status_code=404)

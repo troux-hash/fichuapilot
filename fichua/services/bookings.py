@@ -172,6 +172,16 @@ def confirm_payment(conn: Connection, booking_id: str, *, provider: str, provide
     return b
 
 
+def room_still_free(conn: Connection, booking: dict) -> bool:
+    """Whether a booking whose hold ran out can still have its rooms: none of its nights taken since (for a payment
+    that came through late). Locks the room type first, as create_booking does, so the last room can't go twice."""
+    conn.one("SELECT id FROM room_types WHERE id = :rt" + conn.lock_clause(), {"rt": booking["room_type_id"]})
+    stay = Stay(date.fromisoformat(str(booking["check_in"])[:10]), date.fromisoformat(str(booking["check_out"])[:10]),
+                int(booking["guests"]), int(booking.get("rooms") or 1))
+    return bool(catalog.availability(conn, stay, room_type_id=booking["room_type_id"], include_inactive=True,
+                                     exclude_booking_id=booking["id"]))
+
+
 def _figure(amount, code: str | None) -> str:
     """'116,000 RWF' / '45 200 FCFA': what was paid by mobile money."""
     return currency.local_figure(int(float(amount)), "FCFA" if code == "XOF" else (code or ""))
