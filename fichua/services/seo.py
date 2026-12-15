@@ -24,9 +24,12 @@ PRIVATE_PATHS = ["/admin", "/partners/", "/book", "/pay/", "/bookings/", "/manag
 ENGLISH_ONLY = ("/partners", "/terms", "/privacy", "/partners/terms", "/facts")
 INDEXED = ("/", "/about", "/how-it-works", "/stays", "/destinations", "/help", "/taxes", "/hosts", *ENGLISH_ONLY)
 INDEXED_SECTIONS = ("/stays/", "/destinations/", "/hosts/")
-# The pages one step below the home page, by the name the header or the footer gives them (10 Dec 2026).
+# The pages one step below the home page, by the name the header or the footer gives them (10 Dec 2026). The page for
+# hotels and lodges and the legal pages joined on 14 Dec 2026, so every page below the home page has its breadcrumbs;
+# the partner terms sit under the page for hotels and lodges.
 SECTIONS = {"/stays": "Hotels & stays", "/destinations": "Destinations", "/hosts": "Meet the hosts",
-            "/help": "Help & contact", "/taxes": "Taxes by country"}
+            "/help": "Help & contact", "/taxes": "Taxes by country", "/partners": "List your place",
+            "/partners/terms": "Partner terms", "/terms": "Terms", "/privacy": "Privacy"}
 # When each public page last changed what it says, for the sitemap's lastmod (14 Dec 2026). IndexNow sends a page again
 # when its date moves (services/indexnow.py), so set a page's date whenever you change its words, and only then: search
 # engines stop trusting dates that move without a change. Places carry their own (hotels.updated_at).
@@ -119,8 +122,12 @@ def head_links(request, base: str, lang: str, canonical: str | None = None) -> l
 
 
 def section(path: str) -> list[tuple[str, str]]:
-    """Where a page one step below the home page sits, for breadcrumbs: its name, in the page's language."""
-    return [(i18n.t(SECTIONS[path]), path)] if path in SECTIONS else []
+    """Where a page below the home page sits, for breadcrumbs: its name, in the page's language. A page inside another
+    one listed here (the partner terms, inside the page for hotels and lodges) gets that page's step first."""
+    if path not in SECTIONS:
+        return []
+    parent = path.rsplit("/", 1)[0]
+    return (section(parent) if parent in SECTIONS else []) + [(i18n.t(SECTIONS[path]), path)]
 
 
 def breadcrumbs(base: str, lang: str, trail: list[tuple[str, str]]) -> dict:

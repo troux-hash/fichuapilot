@@ -141,8 +141,12 @@ def test_the_home_page_says_who_fichua_is():
     assert org["logo"] == f"{BASE}/static/img/brand/icon-512.png" and org["slogan"] == motto != "Our currency is trust."
     assert site["@type"] == "WebSite" and site["inLanguage"] == ["en", "fr", "zh-Hans", "pt-BR"]
     assert site["publisher"] == {"@id": org["@id"]}
-    for path in ("/manage", "/terms", "/destinations/nowhere"):  # private, English-only and missing pages: none
+    # Private and missing pages: none. The English-only pages have their breadcrumbs since 14 Dec 2026 (the SEO brief:
+    # breadcrumbs on every page; test_discoverability), and nothing more.
+    for path in ("/manage", "/destinations/nowhere"):
         assert "application/ld+json" not in TestClient(app).get(path).text, path
+    terms = re.findall(r'<script type="application/ld\+json">(.+?)</script>', TestClient(app).get("/terms").text, re.S)
+    assert [json.loads(d)["@type"] for d in terms] == ["BreadcrumbList"]
 
 
 def test_breadcrumbs_lead_down_by_country_in_the_page_language():

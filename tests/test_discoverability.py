@@ -116,6 +116,22 @@ def test_help_answers_the_questions_about_fichua_first():
         assert "<" not in json.dumps(faq)
 
 
+def test_every_page_below_the_home_page_has_breadcrumbs():
+    """The brief: BreadcrumbList on every page. The home page is the first step of everyone else's."""
+    for path in seo.PUBLIC_PAGES:
+        if path in ("/", "/facts"):
+            continue
+        r = get(path)
+        assert r.status_code == 200, path
+        crumbs = [d for d in data(r.text) if d.get("@type") == "BreadcrumbList"]
+        assert len(crumbs) == 1, path
+        steps = crumbs[0]["itemListElement"]
+        assert steps[0]["item"] == f"{BASE}/" and steps[-1]["item"].split("?")[0] == f"{BASE}{path}", path
+    steps = next(d for d in data(get("/partners/terms").text) if d.get("@type") == "BreadcrumbList")["itemListElement"]
+    assert [s["name"] for s in steps] == ["Fichua", "List your place", "Partner terms"]
+    assert [s["position"] for s in steps] == [1, 2, 3]
+
+
 def test_plain_facts_for_ai_assistants():
     facts = get("/facts")
     assert facts.status_code == 200 and facts.headers["content-type"].startswith("text/plain")
