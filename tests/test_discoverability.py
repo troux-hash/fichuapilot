@@ -78,7 +78,9 @@ def test_the_home_page_says_what_fichua_is_in_each_language():
     page = get("/").text
     alts = re.findall(r'<img src="[^"]+"[^>]*? alt="([^"]*)"', page.split('class="type-picks"', 1)[1].split("</form>")[0])
     assert len(alts) == len(kinds.KINDS) and all(alts)
-    assert 'alt="A small island in a calm lake, seen from a grassy hilltop"' in page  # the hero
+    # The opening photograph is the founder's own (V3, 14 Dec 2026), described and never named as a place.
+    from fichua.services import photos
+    assert f'alt="{photos.PHOTOS["lake-shore"]["alt"]["en"]}"' in page.split('class="lead"', 1)[1].split("</section>", 1)[0]
 
 
 def test_about_and_how_it_works_in_four_languages():

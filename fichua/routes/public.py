@@ -78,8 +78,8 @@ def home(request: Request):
         if k["id"] not in kind_photos and k.get("photo"):
             kind_photos[k["id"]], kind_alts[k["id"]] = k["photo"], i18n.pick(k["photo_alt"])
             credits.append(k["photo_credit"])
-    # The hero: the water's free photo, credited on it; never a place's photo passed off as another.
-    hero = kinds.kind("water")
+    # The opening photograph is the founder's own (V3, 14 Dec 2026; services/photos.py), never a place's photo passed
+    # off as another.
     real = [h for h in hotels if not h["demo"]]
     kind_counts = {k: sum(1 for h in real if kinds.matches(h, [k])) for k in kinds.KIND_IDS}
     countries = [{**c, "path": destinations.path(c),
@@ -89,8 +89,8 @@ def home(request: Request):
     # The search keeps what the traveller chose (from the results page's "Edit" chips): where, dates, party, types.
     stay = _stay_from(request)
     return render(request, "pages/home.html", picked=_picked(request), fichua_wa=fichua_wa, kind_photos=kind_photos,
-                  kind_alts=kind_alts, hero_alt=i18n.pick(hero["photo_alt"]), photo_credits=credits, proven=proven, options=options, chosen=chosen, stay=stay,
-                  dated=_dated(request), today=dates.presets()[0]["check_in"], hero=hero, kind_counts=kind_counts,
+                  kind_alts=kind_alts, photo_credits=credits, proven=proven, options=options, chosen=chosen, stay=stay,
+                  dated=_dated(request), today=dates.presets()[0]["check_in"], kind_counts=kind_counts,
                   countries=countries)
 
 

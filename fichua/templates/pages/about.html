@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "components/icons.html" as i %}
+{% import "components/photos.html" as ph with context %}
 
 {% block title %}{{ pick(about.ABOUT_TITLE) }}{% endblock %}
 {% block meta %}
@@ -19,6 +20,9 @@
    are ordered and where we are. Every line is what the product does today (services/about.py says where each comes
    from); lines the site already has are the same t() strings, so they read the same in all four languages. #}
 {% block content %}
+{# V3 (14 Dec 2026): the page opens with one of the founder's photographs, full width (services/photos.py); it
+   names no place. #}
+<figure class="page-photo">{{ ph.picture('pavilion', eager=true) }}</figure>
 <div class="container help about-page">
   <header class="help__head">
     <p class="eyebrow">{{ t("Our currency is trust.") }}</p>

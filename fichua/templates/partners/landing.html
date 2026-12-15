@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "components/brand.html" as brand with context %}
+{% import "components/photos.html" as ph with context %}
 {% block title %}Fichua Partners · List your hotel{% endblock %}
 {% block description %}List your small, independent hotel or lodge on Fichua: a page in your words, guests who pay in full when they book, and no fees for your first three months.{% endblock %}
 {% block theme_color %}#262D29{% endblock %}
@@ -14,6 +15,8 @@
   {# Written for owners of independent places (Brief 1): their story and control first, their channels kept. #}
   {% set tick %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>{% endset %}
   <section class="partner-landing__pitch">
+    {# V3 (14 Dec 2026): one of the founder's photographs at the top of the pitch (services/photos.py); it names no place. #}
+    <figure class="partner-landing__photo">{{ ph.picture('palm-garden', eager=true, sizes='(min-width: 1024px) 54vw, 100vw') }}</figure>
     <p class="partner-landing__brand">{{ brand.logo(tone='reverse', h=34) }} <span class="sidebar__tag">Partners</span></p>
     <h1>Be seen as a place, not a bed in a grid.</h1>
     <p>Get a page that tells your story, in your words and with your photos. Guests book at one honest price, and you keep your agents, tour operators and other channels.</p>

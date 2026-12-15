@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% import "components/ui.html" as ui with context %}
 {% import "components/icons.html" as i %}
-{# The home page in the December 2026 brief's order, search first (step 1 of the upgrade, 5 Dec 2026):
+{% import "components/photos.html" as ph with context %}
+{# V3, editorial (14 Dec 2026): the founder's photographs lead (services/photos.py), full width and square-cut; the type
+   does the rest, with numbers and hairlines where there were icons and cards. Same sections, same order, same search.
+   The home page in the December 2026 brief's order, search first (step 1 of the upgrade, 5 Dec 2026):
      01 hero and search, which opens with the five types of stay (they stand in for 04 until the brief's collections
      have real stays) · 02 trust strip · 05 the three countries · 08 Our Story · 09 Why Fichua? · 10 footer.
    Waiting for real content, so not shown yet: 03 and 06 the hosts (portraits and stories with consent), 07 True
@@ -10,15 +13,13 @@
 {% block body_class %}page-home has-sticky-cta{% endblock %}
 
 {% block content %}
-{# 01 · Hero and search: book from the first screen. #}
-<section class="hero2" aria-labelledby="hero-title">
-  <div class="hero2__media">
-    {{ ui.photo(hero.photo, hero_alt, sizes='100vw', eager=true, card=false) }}
-    {% set c = hero.photo_credit %}<p class="hero2__credit">{{ t("Photo:") }} <a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.by }}</a> ({{ c.source }})</p>
-  </div>
-  <div class="container container--wide hero2__inner">
-    <h1 class="hero2__title" id="hero-title">{{ t("Find your reason to go.") }}</h1>
-    <p class="hero2__sub">{{ t("Remarkable places. Meaningful connections.") }}</p>
+{# 01 · The opening and the search: book from the first screen. The founder's photograph, the promise on its pale sky,
+   and the search rising over its lower edge. It shows a kind of place, so it names none. #}
+<section class="lead" aria-labelledby="hero-title">
+  {{ ph.picture('lake-shore', eager=true, cls='lead__photo') }}
+  <div class="container container--wide lead__inner">
+    <h1 class="lead__title" id="hero-title">{{ t("Find your reason to go.") }}</h1>
+    <p class="lead__sub">{{ t("Remarkable places. Meaningful connections.") }}</p>
   </div>
 </section>
 
@@ -37,8 +38,9 @@
         {% for k in KINDS %}
         <label class="type-pick type-pick--{{ k.id }}">
           <input type="checkbox" name="kind" value="{{ k.id }}"{% if k.id in picked %} checked{% endif %} data-kind>
-          <span class="type-pick__media" aria-hidden="true">{% if kind_photos.get(k.id) %}{{ ui.photo(kind_photos[k.id], kind_alts.get(k.id, ''), sizes='(min-width: 1080px) 260px, 240px') }}{% endif %}<span class="type-pick__tick">{{ i.icon('check', 16) }}</span></span>
+          <span class="type-pick__media" aria-hidden="true">{% if kind_photos.get(k.id) %}{{ ui.photo(kind_photos[k.id], kind_alts.get(k.id, ''), sizes='(min-width: 1080px) 250px, 220px') }}{% endif %}<span class="type-pick__tick">{{ i.icon('check', 16) }}</span></span>
           <span class="type-pick__text">
+            <span class="type-pick__num" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
             <span class="type-pick__name">{{ pick(k.name) }}</span>
             <span class="type-pick__line">{{ pick(k.short) }}</span>
             {% if kind_counts[k.id] %}<span class="type-pick__count">{{ tn(kind_counts[k.id], "1 place", "{n} places") }}</span>{% endif %}
@@ -84,23 +86,24 @@
 {# 02 · Trust strip: what Fichua is, in the founder's words (14 Dec 2026: search engines and AI assistants quote the
    first sentence that defines a site), then four promises, each one live today. #}
 <section class="promise-strip" aria-label="{{ t('Why book with Fichua') }}">
-  <div class="container container--wide"><p class="lede promise-strip__about">{{ pick(about.DEFINITION) }}</p></div>
-  <ul class="container container--wide promise-strip__list">
-    {% for icon, title, line in [
-      ('shield', t("Personally selected"), t("Our team reviews every place before it can take bookings.")),
-      ('chat', t("Real people"), t("Ask your host on WhatsApp before you book.")),
-      ('calendar-check', t("Clear terms"), t("The refund rules for your dates, beside the price.")),
-      ('eye', t("Transparent booking"), t("One total price. See what your host gets, and our fee."))] %}
-    <li class="promise-strip__item"><span class="promise-strip__icon">{{ i.icon(icon, 20) }}</span>
+  <div class="container container--wide"><p class="promise-strip__about">{{ pick(about.DEFINITION) }}</p></div>
+  <ol class="container container--wide promise-strip__list">
+    {% for title, line in [
+      (t("Personally selected"), t("Our team reviews every place before it can take bookings.")),
+      (t("Real people"), t("Ask your host on WhatsApp before you book.")),
+      (t("Clear terms"), t("The refund rules for your dates, beside the price.")),
+      (t("Transparent booking"), t("One total price. See what your host gets, and our fee."))] %}
+    <li class="promise-strip__item"><span class="promise-strip__num" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
       <span class="promise-strip__text"><strong>{{ title }}</strong><span>{{ line }}</span></span></li>
     {% endfor %}
-  </ul>
+  </ol>
 </section>
 
 {# 05 · The countries, with the brief's line for each (Botswana's, since 9 Dec 2026, is ours). #}
 <section class="home-section home-section--band" id="destinations" aria-labelledby="destinations-title">
   <div class="container container--wide">
     <header class="home-section__head">
+      <p class="home-section__eyebrow">{{ t("Destinations") }}</p>
       <h2 id="destinations-title">{{ t("Four countries. Endless reasons to go.") }}</h2>
     </header>
     <div class="country-grid">
@@ -109,19 +112,25 @@
   </div>
 </section>
 
-{# 08 · Our Story: the brief's manifesto, then the founder's words. #}
+{# 08 · Our Story: the evening photograph runs into the ink, the title on it; then the brief's manifesto, the founder's
+   words and the mission, set as a feature. #}
 <section class="story" id="our-story" aria-labelledby="story-title">
+  <div class="story__photo">{{ ph.picture('lake-evening') }}</div>
   <div class="container container--wide story__inner">
-    <img class="story__mark" src="{{ asset('/static/img/brand/mark-sand.png') }}" width="78" height="96" alt="" loading="lazy">
-    <div class="story__text">
+    <header class="story__head">
+      <img class="story__mark" src="{{ asset('/static/img/brand/mark-sand.png') }}" width="78" height="96" alt="" loading="lazy">
       <p class="story__eyebrow">{{ t("Our story") }}</p>
       <h2 class="story__title" id="story-title">{{ t("Good should travel.") }}</h2>
+    </header>
+    <div class="story__text">
       <p class="story__lede">{{ t("Trust in the good. We believe in people, their kindness, curiosity and ability to make meaningful things happen.") }}</p>
-      <p>{{ t("We connect travellers with the people who make places special. We trust our hosts to welcome them, work to earn travellers’ trust, and invite them to participate in something meaningful. When people thrive, places thrive.") }}</p>
-      <p>{{ t("We do not just want people to trust us. We want to give people more reasons to trust one another.") }}</p>
-      <div class="mission">
-        <p class="mission__meaning">{{ t("Fichua is Swahili for “to reveal, to uncover”.") }}</p>
-        <p class="mission__text">{{ t("We put small, independent hotels and lodges on the map, connect them with conscious travellers, bring them more bookings and champion sustainable, responsible tourism.") }}</p>
+      <div class="story__body">
+        <p>{{ t("We connect travellers with the people who make places special. We trust our hosts to welcome them, work to earn travellers’ trust, and invite them to participate in something meaningful. When people thrive, places thrive.") }}</p>
+        <p>{{ t("We do not just want people to trust us. We want to give people more reasons to trust one another.") }}</p>
+        <div class="mission">
+          <p class="mission__meaning">{{ t("Fichua is Swahili for “to reveal, to uncover”.") }}</p>
+          <p class="mission__text">{{ t("We put small, independent hotels and lodges on the map, connect them with conscious travellers, bring them more bookings and champion sustainable, responsible tourism.") }}</p>
+        </div>
       </div>
     </div>
   </div>
@@ -129,14 +138,15 @@
 
 {# 09 · Why Fichua? The standard as it stands today, the promises, and the way in for hosts. Partners and press appear
    only with permission: the "Built at MIT" band closes the page, in the footer. #}
-<section class="home-section" id="why-fichua" aria-labelledby="why-title">
+<section class="home-section home-why" id="why-fichua" aria-labelledby="why-title">
   <div class="container container--wide">
-    <header class="home-section__head">
-      <p class="home-section__eyebrow">{{ t("Why Fichua?") }}</p>
-      <h2 id="why-title">{{ t("Not every place. The right places.") }}</h2>
-    </header>
     <div class="why-grid">
+      <div class="home-why__photo">{{ ph.picture('pavilion', sizes='(min-width: 900px) 44vw, 100vw') }}</div>
       <div class="standard">
+        <header class="home-section__head">
+          <p class="home-section__eyebrow">{{ t("Why Fichua?") }}</p>
+          <h2 id="why-title">{{ t("Not every place. The right places.") }}</h2>
+        </header>
         <h3 class="standard__title">{{ t("The Fichua Standard") }}</h3>
         <p>{{ t("Our team reviews every place before it can take bookings: five checks, each with its date and how it was done, in person or from a distance.") }}</p>
         <ol class="standard__list">
@@ -144,15 +154,18 @@
         </ol>
         <a class="standard__more" href="/help#standard">{{ t("What we check, and how") }} <span aria-hidden="true">→</span></a>
       </div>
-      {{ ui.trust_band(proven=proven) }}
     </div>
-    <div class="host-strip">
-      <div class="host-strip__text">
-        <h3>{{ t("Do you run a small, independent hotel or lodge?") }}</h3>
-        <p>{{ t("Tell your story on Fichua and welcome guests who book and pay in full.") }}</p>
-      </div>
-      <a class="btn btn-secondary" href="/partners">{{ t("List your place") }}</a>
-    </div>
+    {{ ui.trust_band(proven=proven) }}
+  </div>
+</section>
+
+{# For hosts: the dhow on open water, the question on its sky. #}
+<section class="host-band" aria-labelledby="host-title">
+  {{ ph.picture('dhow', cls='host-band__photo') }}
+  <div class="container container--wide host-band__inner">
+    <h2 class="host-band__title" id="host-title">{{ t("Do you run a small, independent hotel or lodge?") }}</h2>
+    <p class="host-band__line">{{ t("Tell your story on Fichua and welcome guests who book and pay in full.") }}</p>
+    <a class="btn btn-ink" href="/partners">{{ t("List your place") }}</a>
   </div>
 </section>
 

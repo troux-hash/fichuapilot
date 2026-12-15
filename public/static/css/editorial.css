@@ -1,0 +1,257 @@
+/* ==========================================================================
+   V3 · Editorial (14 Dec 2026)
+   After feedback that the site looked like a standard AI-made template and not like the travellers it is for. The
+   founder's photographs lead, full width and square-cut (services/photos.py); the type does the rest: EB Garamond set
+   large and close for names, headings and stories, Onest for the interface; small capitals for labels; numbers and
+   hairlines where there were icons in tinted circles and floating cards. Loaded after components.css, so it reshapes
+   the same markup on every page. Tokens only (tokens.css, "V3 · Editorial").
+   ========================================================================== */
+
+/* --- Type --------------------------------------------------------------- */
+h1, h2, .display { line-height: var(--leading-tight); }
+.page-title { line-height: 1.04; }
+.lede { font-size: var(--text-xl); line-height: 1.42; color: var(--color-ink-soft); }
+/* Labels: small capitals, spaced, in sand ink; kickers over titles, field labels, statuses. */
+.eyebrow, .home-section__eyebrow, .story__eyebrow {
+  font-family: var(--font-body); font-size: var(--text-label); font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--sand-ink);
+}
+html:lang(zh) :is(.eyebrow, .home-section__eyebrow, .story__eyebrow, .pillar__name, .status-pill, .btn-book,
+  .find__field > label, .find__label, .type-pick__count, .country-card__go, .site-footer__title, .kind-label) { letter-spacing: 0.06em; }
+.price-figure, .place-price__main, .price-box__main, .money-panel__rows dd { font-variant-numeric: lining-nums tabular-nums; }
+
+/* --- Shapes: square-cut, hairlines, no glow -------------------------------------------------------------------- */
+.glass { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+:is(.chip, .badge, .tag, .verified-badge, .seal, .compare-pick, .search-summary__edit, .sort select, .legal__toc a,
+  .door__status, .host__langs li, .pilot-strip strong, .pilot-banner strong, .util, .nav a, .lang-menu > summary,
+  .menu > summary, .stepper__btn, .hero__eyebrow) { border-radius: var(--radius-tag); }
+:is(.money-panel__bar, .money-bar__track, .rules__part) { border-radius: 0; }
+.badge--glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* --- Buttons: rectangular; the booking actions in spaced capitals ------------------------------------------- */
+.btn { letter-spacing: 0.005em; transition: background var(--speed) var(--ease), color var(--speed) var(--ease),
+  border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease), filter var(--speed) var(--ease); }
+.btn:active { transform: none; }
+.btn-primary { box-shadow: none; }
+.btn-book { font-size: var(--text-sm); letter-spacing: 0.1em; text-transform: uppercase; }
+.btn-secondary { background: transparent; border-color: var(--color-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn-secondary:hover { border-color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+.btn-ink { background: var(--ink); color: var(--linen); }
+.btn-ink:hover { background: var(--forest); }
+
+/* --- Header: solid paper and a hairline; the pillars as small capitals over a serif line -------------------- */
+.site-header { background: var(--color-bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: var(--rule); }
+.pillar__name { font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label); color: var(--sand-ink); }
+.pillar__line { font-size: var(--text-lg); color: var(--color-ink); }
+.pillar::after { height: 2px; border-radius: 0; background: var(--color-ink); }
+.util { font-weight: var(--weight-medium); }
+.util:hover { background: transparent; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.util[aria-current] { background: transparent; text-decoration: underline; text-underline-offset: 5px; }
+
+/* --- 01 · The opening: the founder's photograph, the promise on its sky ------------------------------------ */
+.lead { position: relative; isolation: isolate; display: flex; align-items: flex-start; min-height: clamp(520px, 76vh, 780px);
+  overflow: hidden; background: var(--linen-deep); }
+.lead__photo, .lead__photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lead__photo { z-index: -1; }
+.lead__photo img { object-fit: cover; object-position: 30% 28%; }
+.lead__inner { padding-top: clamp(var(--space-7), 8vh, var(--space-9)); padding-bottom: calc(var(--find-overlap) + var(--space-7)); }
+.lead__title { max-width: 6.6em; margin: 0; font-size: var(--text-hero); line-height: 0.96; letter-spacing: -0.022em; color: var(--ink); }
+.lead__sub { max-width: 13em; margin: var(--space-4) 0 0; font-family: var(--font-display); font-style: italic;
+  font-size: var(--text-2xl); line-height: 1.2; color: var(--ink); }
+html:lang(zh) .lead__sub { font-style: normal; }
+/* Chinese: one family for everything (tokens.css), no tightening, and the title kept whole where it fits. */
+html:lang(zh) :is(.lead__title, .story__title, .country-card__name, .promise-strip__about, .host-band__title) { letter-spacing: 0; }
+html:lang(zh) .lead__title { max-width: none; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.1; }
+@media (max-width: 719px) {
+  .lead { min-height: clamp(440px, 70vh, 560px); }
+  .lead__photo img { object-position: 24% 50%; }
+  .lead::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper-wash); }
+  .lead__sub { max-width: 12em; font-size: var(--text-xl); }
+}
+/* Short laptop screens (1366 x 768): a lower opening, so the question and the five kinds still show on the first screen. */
+@media (min-width: 1080px) and (max-height: 820px) {
+  .lead { min-height: 390px; }
+  .lead__inner { padding-top: var(--space-6); }
+  .lead__title { font-size: clamp(3rem, 6vw, 5rem); }
+  .lead__sub { max-width: 24em; margin-top: var(--space-3); font-size: var(--text-xl); }
+}
+
+/* --- The search: a sheet of paper rising over the photograph's lower edge ---------------------------------- */
+.find { margin-top: calc(-1 * var(--find-overlap)); gap: var(--space-6); padding: var(--space-6) var(--find-pad) var(--space-5);
+  border-radius: 0; background: var(--color-bg); box-shadow: none; }
+.find__types-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-5);
+  padding-bottom: var(--space-4); border-bottom: 1px solid var(--rule-strong); }
+.find__question { font-size: var(--text-2xl); line-height: 1.08; }
+.find__types-head .find__hint { font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; color: var(--sand-ink); }
+.type-picks { grid-auto-columns: min(220px, 64vw); gap: var(--space-4); }
+.type-pick { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+.type-pick:hover { box-shadow: none; }
+.type-pick__media { aspect-ratio: 4 / 5; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color var(--speed) var(--ease); }
+.type-pick:hover .type-pick__media img { transform: var(--photo-zoom); transition-duration: var(--slow); }
+.type-pick__text { gap: var(--space-1); padding: var(--space-3) 0 0; }
+.type-pick__num { font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label);
+  color: var(--sand-ink); font-variant-numeric: lining-nums tabular-nums; }
+.type-pick__name { font-size: var(--text-xl); line-height: 1.08; }
+.type-pick__line { font-size: var(--text-sm); }
+.type-pick__count { font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.type-pick__tick { top: var(--space-2); right: var(--space-2); width: 28px; height: 28px; border-radius: var(--radius-tag); box-shadow: none; }
+/* Chosen: a forest frame drawn round the photo, a square tick, the name in forest. */
+.type-pick:has(input:checked), .type-pick.is-checked { box-shadow: none; }
+.type-pick:has(input:checked) .type-pick__media, .type-pick.is-checked .type-pick__media { outline-color: var(--color-primary); }
+.type-pick:has(input:focus-visible) { box-shadow: none; }
+.type-pick:has(input:focus-visible) .type-pick__media { box-shadow: var(--focus-ring); }
+.find__ask { font-weight: var(--weight-medium); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.find__bar { padding-top: var(--space-5); border-top: 1px solid var(--rule); }
+.find__field > label, .find__label { font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label); color: var(--sand-ink); }
+.find__field select, .find__field input[type="date"], .find__field--guests .stepper { background: var(--color-surface); font-weight: var(--weight-medium); }
+.find__field--guests .stepper input { font-weight: var(--weight-bold); }
+.find__submit { min-height: 52px; }
+@media (min-width: 1080px) {
+  .type-picks { gap: var(--space-5); }
+  .find__submit { min-height: 48px; }
+}
+@media (min-width: 1080px) and (max-height: 820px) {
+  .find { gap: var(--space-5); padding-top: var(--space-5); }
+  .type-pick__media { aspect-ratio: 3 / 2; }
+}
+
+/* --- 02 · What Fichua is, as a standfirst; the four promises numbered on hairlines ------------------------- */
+.promise-strip { padding: var(--space-9) 0 var(--space-8); }
+.promise-strip__about { max-width: 23em; margin: 0 0 var(--space-8); font-family: var(--font-display); font-size: var(--text-standfirst);
+  line-height: 1.24; letter-spacing: -0.012em; color: var(--color-ink); text-wrap: pretty; }
+.promise-strip__list { gap: var(--space-5) var(--space-6); padding-bottom: 0; }
+.promise-strip__item { display: grid; align-content: start; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--rule-strong); }
+.promise-strip__num { font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1; color: var(--sand-ink); font-variant-numeric: lining-nums; }
+.promise-strip__text { gap: var(--space-1); font-size: var(--text-sm); line-height: 1.5; }
+.promise-strip__text strong { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-display); line-height: 1.15; }
+@media (max-width: 719px) {  /* phones: the number beside the promise, to keep the four short */
+  .promise-strip__item { grid-template-columns: 2.6ch minmax(0, 1fr); gap: var(--space-3); }
+  .promise-strip__num { font-size: var(--text-xl); }
+}
+
+/* --- Sections ------------------------------------------------------------------------------------------------ */
+.home-section { padding: var(--space-9) 0; }
+.home-section__head { gap: var(--space-3); max-width: 900px; margin-bottom: var(--space-7); }
+.home-section__head h2 { font-size: var(--text-3xl); line-height: 1.02; }
+
+/* --- 05 · The countries, as an index: big names on hairlines, the status in small capitals ------------------ */
+.country-grid { display: block; border-top: 1px solid var(--rule-strong); }
+.country-card { display: grid; gap: var(--space-2) var(--space-5); align-items: baseline; min-height: 0; padding: var(--space-5) 0;
+  border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--color-ink); }
+.country-card:hover { transform: none; box-shadow: none; }
+.country-card__name { font-size: clamp(2.25rem, 4.4vw, 3.5rem); line-height: 1; letter-spacing: -0.02em; transition: color var(--speed) var(--ease); }
+.country-card__line { font-size: var(--text-lg); color: var(--color-ink-soft); }
+.country-card .country-card__go { margin: 0; font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; color: var(--color-primary); }
+a.country-card:hover .country-card__name { color: var(--color-primary); font-style: italic; }
+.country-card .status-pill { color: var(--forest); }
+.country-card--soon { border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--color-muted); }
+.country-card--soon .country-card__name { color: var(--color-muted); }
+.country-card.country-card--soon .status-pill { color: var(--color-muted); }
+@media (min-width: 900px) {
+  .country-card { grid-template-columns: minmax(0, 4fr) minmax(0, 2.3fr) minmax(0, 4.4fr) minmax(0, 2.2fr); padding: var(--space-6) 0; }
+  .country-card__go { justify-self: end; }
+}
+/* A status reads as a label with a small square, not a pill (also on a country's own page). */
+.status-pill { gap: var(--space-2); padding: 0; border: 0; border-radius: 0; font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label); }
+.status-pill::before { content: ""; flex: none; width: 6px; height: 6px; background: currentColor; }
+
+/* --- 08 · Our story: the evening photograph runs into the ink --------------------------------------------- */
+.story { padding: 0 0 var(--space-9); }
+.story__photo { position: relative; height: clamp(400px, 72vh, 700px); overflow: hidden; }
+.story__photo picture, .story__photo img { width: 100%; height: 100%; }
+.story__photo img { object-fit: cover; object-position: 50% 40%; }
+.story__photo::after { content: ""; position: absolute; inset: 0; background: var(--ink-fade); }
+.story__inner { position: relative; gap: var(--space-6); margin-top: calc(-1 * clamp(150px, 24vh, 250px)); }
+.story__head { display: grid; justify-items: start; gap: var(--space-3); }
+.story .story__eyebrow { color: var(--story-accent); }
+.story__mark { width: 40px; margin-bottom: var(--space-2); }
+.story__title { margin: 0; font-size: var(--text-hero); line-height: 0.96; letter-spacing: -0.022em; }
+.story__text > p.story__lede { max-width: 18em; margin: 0; font-size: var(--text-2xl); line-height: 1.22; }
+.story__text { display: grid; gap: var(--space-5); }
+.story__body p { max-width: 60ch; margin: 0 0 var(--space-4); font-size: var(--text-md); line-height: 1.7; }
+.story .mission { margin-top: var(--space-6); border-top-color: var(--rule-reverse); }
+.story .mission__meaning { font-family: var(--font-display); font-style: italic; font-size: var(--text-xl); }
+html:lang(zh) .story .mission__meaning { font-style: normal; }
+@media (min-width: 900px) {
+  .story__inner { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-7) var(--space-9); }
+  .story__head { grid-column: 1 / -1; }
+  .story__text { display: contents; }
+  .story__body { padding-top: var(--space-2); }
+}
+
+/* --- 09 · Why Fichua? A photograph beside the standard; the promises on hairlines ------------------------- */
+.home-why .why-grid { gap: var(--space-7); }
+@media (min-width: 900px) { .home-why .why-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-9); align-items: center; } }
+.home-why__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.home-why .home-section__head { margin-bottom: var(--space-3); }
+.standard { gap: var(--space-4); padding: 0; border: 0; border-radius: 0; background: transparent; }
+.standard__title { font-style: italic; font-size: var(--text-xl); }
+html:lang(zh) .standard__title { font-style: normal; }
+.standard__list { gap: 0; border-top: 1px solid var(--rule-strong); }
+.standard__list li { gap: var(--space-4); min-height: 56px; border-bottom: 1px solid var(--rule); font-weight: var(--weight-medium); }
+.standard__list li::before { content: counter(check, decimal-leading-zero); display: block; width: auto; min-width: 2.2ch; height: auto;
+  border-radius: 0; background: none; color: var(--sand-ink); font-family: var(--font-display); font-size: var(--text-xl);
+  font-weight: var(--weight-display); font-variant-numeric: lining-nums; }
+.standard__more { font-weight: var(--weight-bold); }
+
+/* The promises (also on a stay's page): numbered, on hairlines, without icons. */
+.trust-band { gap: var(--space-6); margin-top: var(--space-8); padding: var(--space-7) 0 0; border-top: 1px solid var(--rule-strong);
+  border-radius: 0; background: transparent; }
+.home-why .trust-band { margin-top: var(--space-9); }
+.trust-band__title { max-width: 22em; font-size: var(--text-2xl); line-height: 1.12; }
+.promise-list { counter-reset: promise; gap: var(--space-4) var(--space-5); }
+.promise-list__item { counter-increment: promise; display: grid; align-content: start; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
+.promise-list__item::before { content: counter(promise, decimal-leading-zero); font-family: var(--font-display); font-size: var(--text-xl);
+  line-height: 1; color: var(--sand-ink); font-variant-numeric: lining-nums; }
+.promise-list__icon { display: none; }
+.promise-list__text strong { font-size: var(--text-md); }
+.trust-band__close { max-width: 40em; font-style: italic; color: var(--color-ink-soft); }
+html:lang(zh) .trust-band__close { font-style: normal; }
+
+/* --- For hosts: the dhow on open water, the question on its sky -------------------------------------------- */
+.host-band { position: relative; isolation: isolate; display: flex; align-items: flex-start; min-height: clamp(460px, 66vh, 660px);
+  overflow: hidden; background: var(--forest-soft); }
+.host-band__photo, .host-band__photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.host-band__photo { z-index: -1; }
+.host-band__photo img { object-fit: cover; object-position: 72% 100%; }
+.host-band__inner { padding-top: var(--space-9); padding-bottom: var(--space-9); }
+.host-band__title { max-width: 15ch; margin: 0; font-size: var(--text-3xl); line-height: 1.02; color: var(--ink); }
+.host-band__line { max-width: 34ch; margin: var(--space-4) 0 var(--space-6); font-size: var(--text-lg); line-height: 1.45; color: var(--ink); }
+
+/* --- Footer ------------------------------------------------------------------------------------------------- */
+.site-footer__title { font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label); color: var(--sand-light); }
+.site-footer .where-from__line { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-display); }
+
+/* --- Places: cards without boxes, names in the serif, the kind in small capitals --------------------------- */
+.place-card { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+.place-card__body { gap: var(--space-2); padding: var(--space-4) 0 0; }
+.place-card__name { font-family: var(--font-display); font-size: var(--text-card-name); font-weight: var(--weight-display); line-height: 1.08; letter-spacing: -0.01em; }
+.kind-label { font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.photo-strip { gap: 4px; }
+.photo-strip--hero img { border-radius: 0; }
+.why { border-radius: 0; background: transparent; padding: var(--space-1) 0 var(--space-1) var(--space-3); border-left: 2px solid var(--sand);
+  font-family: var(--font-display); font-style: italic; font-size: var(--text-md); }
+html:lang(zh) .why { font-style: normal; }
+.place-head h1 { line-height: 1.02; }
+.place-head__reason { font-style: italic; font-size: var(--text-xl); }
+html:lang(zh) .place-head__reason { font-style: normal; }
+.why-place__list li::before { width: auto; min-width: 2.2ch; height: auto; border-radius: 0; background: none; color: var(--sand-ink);
+  font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-display); }
+
+/* --- Pages that open with a photograph (About, How it works), then the title ------------------------------- */
+.page-photo { height: clamp(260px, 48vh, 480px); margin: 0; overflow: hidden; background: var(--linen-deep); }
+.page-photo picture, .page-photo img { width: 100%; height: 100%; }
+.page-photo img { object-fit: cover; object-position: 50% 55%; }
+.page-photo--path img { object-position: 50% 72%; }
+.page-photo + .help { padding-top: var(--space-7); }
+.help__head { gap: var(--space-3); }
+.faq > h2 { font-size: var(--text-2xl); }
+
+/* --- The owners' page: the photograph across the top of the pitch, the pitch in the serif ---------------- */
+.partner-landing > .partner-landing__pitch { justify-content: flex-start; background: var(--ink); }
+.partner-landing__photo { height: clamp(220px, 36vh, 380px); margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-6)) var(--space-3); overflow: hidden; }
+.partner-landing__photo picture, .partner-landing__photo img { width: 100%; height: 100%; }
+.partner-landing__photo img { object-fit: cover; object-position: 50% 64%; }
+.partner-landing > .partner-landing__pitch h1 { font-weight: var(--weight-display); line-height: 1.02; letter-spacing: -0.02em; }

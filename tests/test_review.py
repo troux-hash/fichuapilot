@@ -269,9 +269,11 @@ def test_each_kind_has_a_picture_and_a_checked_place_replaces_it():
         water = kinds.kind("water")
         assert water["photo"].split("?")[0] not in tiles and hotel["images"][0].split("?")[0] in tiles
         assert "Serrah Galos" not in tiles and "Eddi Aguirre" in tiles
-        # The hero keeps the free photo, credited on it: a place's own photo never stands in for somewhere else.
-        hero = home.split('class="hero2"', 1)[1].split("</section>", 1)[0]
-        assert water["photo"].split("?")[0] in hero and "Serrah Galos" in hero
+        # The opening keeps the founder's own photograph (V3, 14 Dec 2026): a place's photo never stands in for
+        # somewhere else, and the free photos stay with their kinds.
+        hero = home.split('class="lead"', 1)[1].split("</section>", 1)[0]
+        assert "/static/img/photos/lake-shore-" in hero and hotel["images"][0].split("?")[0] not in hero
+        assert water["photo"].split("?")[0] not in hero
     finally:
         with db.connect() as conn:
             conn.run("DELETE FROM hotel_checks WHERE hotel_id = :h", {"h": hotel["id"]})

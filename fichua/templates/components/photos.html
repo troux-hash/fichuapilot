@@ -1,0 +1,10 @@
+{# The founder's photographs (V3, 14 Dec 2026; services/photos.py): WebP at each saved width, a 1280 px JPEG for the
+   rest. `sizes` says how wide the photo shows, so a phone never loads the 1920 px file. The first photo on a page loads
+   at once (eager); the others wait until they are near. #}
+{% macro picture(name, sizes='100vw', eager=false, cls='') -%}
+{%- set p = photos.PHOTOS[name] -%}
+<picture{% if cls %} class="{{ cls }}"{% endif %}>
+  <source type="image/webp" sizes="{{ sizes }}" srcset="{% for w in p.widths %}{{ asset('/static/img/photos/' ~ name ~ '-' ~ w ~ '.webp') }} {{ w }}w{{ ', ' if not loop.last }}{% endfor %}">
+  <img src="{{ asset('/static/img/photos/' ~ name ~ '-1280.jpg') }}" width="{{ p.width }}" height="{{ p.height }}" alt="{{ photos.alt(name) }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+</picture>
+{%- endmacro %}

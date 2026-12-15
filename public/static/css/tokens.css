@@ -1,8 +1,12 @@
 /* ==========================================================================
    Fichua design tokens — THE file to edit to re-skin the product.
-     :root                 → the guest site, from the December 2026 brief and the new logo (5 Dec 2026):
-                             "Soft welcome. Clear terms." Linen pages, white cards, forest green, Fraunces for
-                             names and stories, Plus Jakarta Sans for the interface, prices and terms.
+     :root                 → the guest site. V3, "editorial" (14 Dec 2026), after feedback that the site looked
+                             like a standard AI-made template: the founder's own photographs lead, full-bleed and
+                             square-cut; EB Garamond for names, headings and stories and Onest for the interface,
+                             prices and terms (both carry the Fon and Baoulé letters ɛ ɔ ɖ, which Fraunces and Plus
+                             Jakarta Sans did not); hairlines instead of shadows; near-square corners. The palette is
+                             still the December brief's and the logo's (forest, sand, ink, burnt orange) on a lighter
+                             paper. The layout pieces are in editorial.css.
      .theme-pro            → Partners portal + admin: the same palette, quieter (Brief 1 §7).
      [data-theme="aurora"] → the earlier dark glass look, kept for comparison: open a guest page with ?theme=aurora.
    Components never use raw colours; see design/DESIGN_PRINCIPLES.md.
@@ -12,18 +16,18 @@
   color-scheme: light;
 
   /* Brand palette (December 2026 brief), matched to the new logo: "fic" in forest, "hua" in sand */
-  --forest: #305749;                           /* the brand colour: links, buttons, seals. 7.2:1 on linen */
+  --forest: #305749;                           /* the brand colour: links, buttons, seals. 7.3:1 on linen (V3 paper) */
   --sand: #B29A75;                             /* the logo's "hua"; decoration only on light grounds (2.4:1) */
   --sand-light: #D9C7A7;                       /* sand for small text on forest: 4.9:1 (sand itself is 3.0:1) */
-  --linen: #F5F0E7;                            /* the page */
-  --ink: #262D29;                              /* text: 12.4:1 on linen */
+  --linen: #F6F3ED;                            /* the page: paper, lighter and less yellow than the brief's #F5F0E7 (V3) */
+  --ink: #262D29;                              /* text: 12.7:1 on linen (V3 paper) */
   --accent: #C86D3E;                           /* burnt orange, restrained: the dot and small marks, never small text */
   --accent-deep: #A9552B;                      /* the one booking button per screen: white on it is 5.2:1 */
   /* Working shades, so every text and edge passes WCAG AA */
-  --ink-soft: #4E5751;                         /* 6.6:1 on linen */
-  --sand-ink: #7C6848;                         /* sand-toned words, 4.7:1 on linen */
-  --field-line: #8F8573;                       /* the edge of a field, 3.2:1 on linen */
-  --linen-deep: #EDE4D3;                       /* bands between sections */
+  --ink-soft: #4E5751;                         /* 6.8:1 on linen (V3 paper) */
+  --sand-ink: #6E5B3E;                         /* sand-toned words and numerals: 5.9:1 on linen, 5.2:1 on the bands */
+  --field-line: #8F8573;                       /* the edge of a field, 3.3:1 on linen (V3 paper) */
+  --linen-deep: #ECE6DB;                       /* bands between sections */
   --forest-soft: #E3EBE5;                      /* quiet forest fills: notes, checked rows (forest on it 6.7:1) */
   --whatsapp: #1F7A4D;
 
@@ -49,16 +53,16 @@
   --color-surface-solid: #FFFFFF;
   --glass-blur: none;
   --glass-highlight: 0 0 0 transparent;
-  --header-bg: rgba(245, 240, 231, 0.94);
+  --header-bg: rgba(246, 243, 237, 0.96);
   --input-bg: #FFFFFF;
   --input-border: var(--field-line);
-  --color-border: #E3DACA;
-  --color-border-strong: #CFC3AE;
+  --color-border: #DCD5C8;
+  --color-border-strong: #B9AF9D;
 
   /* Text */
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
-  --color-muted: #5C655F;                      /* 5.3:1 on linen, 4.8:1 on the bands */
+  --color-muted: #5C655F;                      /* 5.4:1 on linen (V3 paper), 4.9:1 on the bands */
 
   /* Semantic */
   --color-primary: var(--forest);
@@ -119,48 +123,51 @@
   --logo-plate-dark-bg: #113A69;               /* for reversed (white) logos: the Kuo Sharper Center navy */
   --logo-plate-dark-border: rgba(255, 255, 255, 0.16);
 
-  /* Typography: Fraunces, set soft (its SOFT axis at 100) and kept at regular weight so the logo stays the only bold
-     letterform, for names, headings and stories; Plus Jakarta Sans for interface, prices and terms. Both carry French
-     and Portuguese accents; test Fon and Baoulé letters (ɛ ɔ ɖ) with real names before launch. */
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --display-axes: "SOFT" 100, "WONK" 0;
+  /* Typography (V3, 14 Dec 2026): EB Garamond, kept at regular weight so the logo stays the only bold letterform, for
+     names, headings and stories, set large and close; Onest for interface, prices and terms. Both carry French and
+     Portuguese accents and the Fon and Baoulé letters ɛ ɔ ɖ in both cases (checked in the browser on 14 Dec 2026;
+     Fraunces and Plus Jakarta Sans had none of them). */
+  --font-display: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --display-axes: normal;
   /* Chinese pages (29 Nov 2026): the brand fonts have no Chinese characters, so the device's own modern Chinese
      typeface follows them (see html:lang(zh) at the end); Latin letters and numbers keep the brand fonts. */
-  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-cjk-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Noto Sans SC";
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --weight-display: 400;
-  --tracking-display: -0.01em;
+  --tracking-display: -0.015em;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1.0625rem;                        /* 17 px body (Brief 2 §9) */
   --text-lg: 1.1875rem;
   --text-xl: 1.375rem;
-  --text-2xl: clamp(1.5rem, 3vw, 2rem);        /* H2: 24 → 32 px */
-  --text-3xl: clamp(1.875rem, 4vw, 2.875rem);  /* H1: 30 → 46 px */
-  --text-hero: clamp(2.375rem, 6vw, 4.5rem);
+  --text-2xl: clamp(1.75rem, 3.4vw, 2.625rem); /* H2: 28 → 42 px (EB Garamond reads smaller than Fraunces) */
+  --text-3xl: clamp(2.25rem, 5vw, 3.875rem);   /* H1: 36 → 62 px */
+  --text-hero: clamp(3rem, 8vw, 6.75rem);      /* 48 → 108 px */
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-bold: 700;
   --weight-heavy: 800;
-  --leading-tight: 1.12;
+  --leading-tight: 1.1;
   --leading-normal: 1.55;
 
   /* Spacing (4px scale) */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px; --space-5: 20px;
   --space-6: 24px; --space-7: 32px; --space-8: 48px; --space-9: 80px;
 
-  /* Shape & depth: pill buttons and chips, 24 px cards, 16 px photos, 12 px fields; one soft elevation level */
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  /* Shape & depth (V3): near-square corners for cards, photos, fields and buttons; hairlines instead of shadows, which
+     only floating panels keep. The pill stays for things that are round by nature (bars, dots). */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
   --radius-pill: 999px;
+  --radius-tag: 2px;                           /* chips, badges and status labels */
   --radius-arch: 999px 999px var(--radius-md) var(--radius-md);  /* host portraits: the arch is kept for faces */
-  --radius-btn: 999px;
-  --shadow-sm: 0 1px 2px rgba(38, 45, 41, 0.06);
-  --shadow-md: 0 1px 3px rgba(38, 45, 41, 0.06);
-  --shadow-lg: 0 18px 44px -20px rgba(38, 45, 41, 0.38);
-  --shadow-glow: 0 12px 30px -16px rgba(38, 45, 41, 0.30);
+  --radius-btn: 2px;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 28px 56px -36px rgba(38, 45, 41, 0.45);   /* floating panels: menus, the cookie card */
+  --shadow-glow: 0 16px 36px -24px rgba(38, 45, 41, 0.42);
   /* Focus: a double ring, linen inside and forest outside, so it shows on light, dark and photo backgrounds */
   --focus-ring: 0 0 0 3px var(--linen), 0 0 0 5px var(--forest);
 
@@ -168,7 +175,7 @@
   --container: 1200px;
   --container-wide: 1320px;
   --header-h: 72px;
-  --motto-fg: var(--forest);                  /* the motto under the logo, on light grounds: 7.2:1 on linen */
+  --motto-fg: var(--forest);                  /* the motto under the logo, on light grounds: 7.3:1 on linen */
   --motto-fg-reverse: var(--sand-light);      /* the motto on the footer, the sidebar and other dark grounds */
   --logo-h: 34px;                              /* the two-colour wordmark is 97 px wide here (its minimum is 96) */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -179,9 +186,9 @@
   --footer-fg: var(--linen);
   --footer-muted: #B9B1A3;                     /* 6.6:1 on ink */
   --footer-line: rgba(245, 240, 231, 0.16);
-  --story-bg: var(--forest);
+  --story-bg: var(--ink);                     /* V3: Our story runs on from the evening photo */
   --story-fg: var(--linen);
-  --story-accent: var(--sand-light);           /* the eyebrow and the Swahili line: 4.9:1 on forest */
+  --story-accent: var(--sand-light);           /* the eyebrow and the Swahili line: 8.5:1 on ink */
 }
 
 /* --------------------------------------------------------------------------
@@ -193,9 +200,9 @@
   --band-bg: #E8DFCD;
   --header-bg: rgba(255, 255, 255, 0.9);
   --text-md: 1rem;                             /* dense tables in the portal and admin */
-  --radius-lg: 16px;
-  --radius-md: 12px;
-  --radius-sm: 10px;
+  --radius-lg: 6px;
+  --radius-md: 4px;
+  --radius-sm: 3px;
   --shadow-md: 0 8px 24px -16px rgba(38, 45, 41, 0.28);
   --shadow-lg: 0 24px 60px -24px rgba(38, 45, 41, 0.3);
   --sidebar-bg: var(--ink);
@@ -337,13 +344,31 @@
 
 /* Chinese pages (review of 29 Nov 2026). Headings and text use the same modern Chinese typeface, the one each
    device does well (PingFang on Apple, Microsoft YaHei on Windows, Noto Sans CJK on Android), so Fichua looks the
-   same everywhere; a serif only some devices have would split the look. Latin keeps Fraunces and Plus Jakarta Sans.
+   same everywhere; a serif only some devices have would split the look. Latin keeps EB Garamond and Onest (V3).
    Chinese needs more line spacing than Latin, no negative tracking, and no slanted characters. */
 html:lang(zh) {
-  --font-display: "Fraunces", var(--font-cjk-sans), sans-serif;
-  --font-body: "Plus Jakarta Sans", var(--font-cjk-sans), system-ui, sans-serif;
+  --font-display: "EB Garamond", var(--font-cjk-sans), sans-serif;
+  --font-body: "Onest", var(--font-cjk-sans), system-ui, sans-serif;
   --leading-tight: 1.3;
   --leading-normal: 1.7;
   --tracking-display: 0;
   font-synthesis: weight;
+}
+
+/* V3 · Editorial (14 Dec 2026): the measures of the new layer (editorial.css). */
+:root {
+  --rule: rgba(38, 45, 41, 0.16);              /* hairlines between items */
+  --rule-strong: rgba(38, 45, 41, 0.5);        /* the line above a list or an index */
+  --rule-reverse: rgba(246, 243, 237, 0.22);   /* the same on ink and on photos */
+  --text-label: 0.71875rem;                    /* 11.5 px small capitals: kickers, field labels, statuses */
+  --tracking-label: 0.16em;
+  --weight-label: 600;
+  --text-standfirst: clamp(1.5rem, 2.7vw, 2.375rem);  /* the founder's definition on the home page */
+  --text-card-name: clamp(1.5rem, 2vw, 1.75rem);       /* a place's name on a card */
+  --photo-zoom: scale(1.035);                  /* a photo under the pointer */
+  --slow: 700ms;
+  --find-overlap: clamp(48px, 13vh, 120px);    /* how far the search sheet rises over the hero photo */
+  --photo-shade: linear-gradient(180deg, rgba(38, 45, 41, 0.42), rgba(38, 45, 41, 0) 38%);  /* numerals on a photo */
+  --ink-fade: linear-gradient(180deg, rgba(38, 45, 41, 0) 35%, rgba(38, 45, 41, 0.55) 68%, var(--ink) 100%);
+  --paper-wash: linear-gradient(180deg, rgba(246, 243, 237, 0.72), rgba(246, 243, 237, 0) 46%);  /* phones: the hero's words */
 }

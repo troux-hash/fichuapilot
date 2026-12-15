@@ -33,15 +33,19 @@ def test_every_page_wears_the_new_identity():
         page = guest.get(path).text
         # The two-colour logo in the header, the reversed one on the ink footer.
         assert "/static/img/brand/wordmark.png" in page and "/static/img/brand/wordmark-reverse.png" in page, path
-        assert "family=Fraunces" in page and "Plus+Jakarta+Sans" in page and "Newsreader" not in page, path
+        # V3 (14 Dec 2026): EB Garamond and Onest, which carry the Fon and Baoulé letters; then the editorial layer.
+        assert "family=EB+Garamond" in page and "family=Onest" in page and "Fraunces" not in page, path
+        assert "/static/css/editorial.css" in page, path
         assert "/static/img/brand/favicon.ico" in page and "/static/manifest.json" in page, path
     # The owners' door and the team's door.
     assert "/static/img/brand/wordmark-reverse.png" in guest.get("/partners").text
     assert "/static/img/brand/wordmark.png" in guest.get("/admin/login").text
     # Colours come from tokens.css only, and the old ones are gone from it.
     tokens = Path("public/static/css/tokens.css").read_text(encoding="utf-8")
-    for token in ("--forest: #305749;", "--sand: #B29A75;", "--linen: #F5F0E7;", "--ink: #262D29;", "--accent: #C86D3E;"):
+    for token in ("--forest: #305749;", "--sand: #B29A75;", "--linen: #F6F3ED;", "--ink: #262D29;", "--accent: #C86D3E;"):
         assert token in tokens, token
+    # V3: near-square corners and hairlines; the pill stays only for things round by nature.
+    assert "--radius-btn: 2px;" in tokens and "--shadow-md: none;" in tokens and "--radius-tag: 2px;" in tokens
 
 
 def test_the_header_shows_only_pillars_that_lead_somewhere():

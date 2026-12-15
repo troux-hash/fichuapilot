@@ -12,7 +12,7 @@ body {
   background-color: var(--color-bg);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
-  font-variation-settings: var(--display-axes);  /* Fraunces soft wherever it appears; other fonts ignore it */
+  font-variation-settings: var(--display-axes);  /* "normal" since V3; a display face with axes would set them here */
   min-height: 100vh;
   display: flex;
   flex-direction: column;

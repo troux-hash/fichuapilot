@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "components/icons.html" as i %}
+{% import "components/photos.html" as ph with context %}
 
 {% block title %}{{ pick(about.HOW_TITLE) }}{% endblock %}
 {% block meta %}
@@ -24,6 +25,9 @@
 {% endmacro %}
 
 {% block content %}
+{# V3 (14 Dec 2026): the page opens with one of the founder's photographs, full width (services/photos.py); it
+   names no place. #}
+<figure class="page-photo page-photo--path">{{ ph.picture('mangrove-walk', eager=true) }}</figure>
 <div class="container help how-page">
   <header class="help__head">
     <p class="eyebrow">{{ pick(about.HOW_NAME) }}</p>

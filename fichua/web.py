@@ -13,7 +13,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import i18n
 from .config import settings
-from .services import about, analytics, currency, kinds, mailer, pawapay, payments, seo, taxes
+from .services import about, analytics, currency, kinds, mailer, pawapay, payments, photos, seo, taxes
 
 templates = Jinja2Templates(directory=str(Path(__file__).with_name("templates")))
 
@@ -290,7 +290,7 @@ templates.env.globals.update(
     number=i18n.number, pct=i18n.pct, join_words=i18n.join, local_price=local_price, local_money=local_money,
     money_split=money_split, tax_name=tax_name, tax_authority=tax_authority, tax_basis=tax_basis,
     money_pair=money_pair, img_srcset=img_srcset, is_pilot=is_pilot,
-    kinds=kinds, KINDS=kinds.KINDS, TAGS=kinds.TAGS, about=about,
+    kinds=kinds, KINDS=kinds.KINDS, TAGS=kinds.TAGS, about=about, photos=photos,
     langs=i18n.LANGS, lang_names=i18n.NAMES, lang_short=i18n.SHORT, html_langs=i18n.HTML_LANG,
     kind_name=lambda k: kinds.kind_name(k, i18n.current()), tag_name=lambda tg: kinds.tag_name(tg, i18n.current()))
 templates.env.filters["money"] = money

@@ -27,7 +27,7 @@
   <link rel="{{ link.rel }}"{% if link.hreflang %} hreflang="{{ link.hreflang }}"{% endif %} href="{{ link.href }}">
   {% endfor %}
   {% for data in structured_data or [] %}<script type="application/ld+json">{{ data|tojson }}</script>{% endfor %}
-  <meta name="theme-color" content="{% block theme_color %}#F5F0E7{% endblock %}">
+  <meta name="theme-color" content="{% block theme_color %}#F6F3ED{% endblock %}">
   <script>document.documentElement.classList.add("js")</script>
   {# The new icon (5 Dec 2026): the sand "f" and its dot on forest, full bleed; phones round the corners themselves. #}
   <link rel="icon" href="{{ asset('/static/img/brand/favicon.ico') }}" sizes="any">
@@ -36,14 +36,16 @@
   <link rel="manifest" href="{{ asset('/static/manifest.json') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  {# Two families: Fraunces, set soft (SOFT 100, WONK 0, pinned in the request) for names, headings and stories;
-     Plus Jakarta Sans for interface, prices and terms. Loaded without holding the page back (media=print, then all):
-     where Google is blocked, as in mainland China, the page still shows at once in the fallback fonts of tokens.css. #}
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..600,100,0;1,9..144,400..600,100,0&family=Plus+Jakarta+Sans:wght@400..800&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..600,100,0;1,9..144,400..600,100,0&family=Plus+Jakarta+Sans:wght@400..800&display=swap"></noscript>
+  {# Two families (V3, 14 Dec 2026): EB Garamond for names, headings and stories; Onest for interface, prices and terms.
+     Both carry the Fon and Baoulé letters ɛ ɔ ɖ. Loaded without holding the page back (media=print, then all): where
+     Google is blocked, as in mainland China, the page still shows at once in the fallback fonts of tokens.css. #}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=Onest:wght@400..700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=Onest:wght@400..700&display=swap"></noscript>
   <link rel="stylesheet" href="{{ asset('/static/css/tokens.css') }}">
   <link rel="stylesheet" href="{{ asset('/static/css/base.css') }}">
   <link rel="stylesheet" href="{{ asset('/static/css/components.css') }}">
+  {# V3, the editorial layer (14 Dec 2026): photo-led sections, type and hairlines over the components above. #}
+  <link rel="stylesheet" href="{{ asset('/static/css/editorial.css') }}">
   {% block head %}{% endblock %}
   {% if analytics_id(request) %}<meta name="fichua-analytics" content="{{ analytics_id(request) }}">{% endif %}
 </head>

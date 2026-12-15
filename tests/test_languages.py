@@ -111,4 +111,4 @@ def test_review_of_29_nov_legal_line_and_fonts():
     page = client("zh").get("/").text
     assert 'media="print" onload="this.media=\'all\'"' in page
     tokens = Path("public/static/css/tokens.css").read_text(encoding="utf-8")
-    assert '--font-display: "Fraunces", var(--font-cjk-sans), sans-serif;' in tokens and "--tracking-display: 0;" in tokens
+    assert '--font-display: "EB Garamond", var(--font-cjk-sans), sans-serif;' in tokens and "--tracking-display: 0;" in tokens
