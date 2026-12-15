@@ -372,3 +372,21 @@ html:lang(zh) {
   --ink-fade: linear-gradient(180deg, rgba(38, 45, 41, 0) 35%, rgba(38, 45, 41, 0.55) 68%, var(--ink) 100%);
   --paper-wash: linear-gradient(180deg, rgba(246, 243, 237, 0.72), rgba(246, 243, 237, 0) 46%);  /* phones: the hero's words */
 }
+
+/* V3.1 · Tighter (15 Dec 2026): less empty space between sections, lower photo bands, a stay's photos as a gallery. */
+:root {
+  --section-y: clamp(40px, 5.5vw, 72px);        /* above and below a section of the home page */
+  --band-story: clamp(260px, 44vh, 440px);      /* Our story's photograph */
+  --band-story-phone: clamp(200px, 30vh, 280px);
+  --band-story-rise: clamp(96px, 14vh, 150px);  /* how far the story's words rise over its photograph */
+  --band-host: clamp(380px, 54vh, 540px);       /* the hosts' band */
+  --band-host-phone: clamp(440px, 62vh, 520px); /* on phones the words sit above the boat */
+  --band-page: clamp(200px, 34vh, 360px);       /* the photograph that opens About and How it works */
+  --text-section: clamp(1.5rem, 2.2vw, 1.875rem); /* a section's title inside a page: 24 → 30 px */
+  --gallery-gap: 4px;                           /* between a stay's photos */
+  --gallery-ratio: 16 / 9;                      /* the stay's photo mosaic on wider screens */
+  --viewer-bg: #141816;                         /* behind a photo opened full screen (deeper than ink) */
+  --viewer-fg: #F6F3ED;
+  --viewer-control: rgba(246, 243, 237, 0.14);  /* the viewer's buttons; linen on them reads over 10:1 */
+  --viewer-control-hover: rgba(246, 243, 237, 0.26);
+}

@@ -79,3 +79,21 @@ PHOTOS: dict[str, dict] = {
 def alt(name: str) -> str:
     """What a photograph shows, in the current language."""
     return i18n.pick(PHOTOS[name]["alt"])
+
+
+# A stay's photos as a gallery (V3.1, 15 Dec 2026): static/js/gallery.js lays them out and opens them full screen. Its few
+# words, in each language; base.html hands them to the script as JSON ({n} photos, photo {i} of {n}).
+VIEWER: dict[str, dict[str, str]] = {
+    "all": {"en": "See all {n} photos", "fr": "Voir les {n} photos", "zh": "查看全部 {n} 张照片", "pt": "Ver as {n} fotos"},
+    "open": {"en": "Open photo {i} of {n}", "fr": "Ouvrir la photo {i} sur {n}", "zh": "打开第 {i} 张照片（共 {n} 张）",
+             "pt": "Abrir a foto {i} de {n}"},
+    "count": {"en": "{i} / {n}", "fr": "{i} / {n}", "zh": "{i} / {n}", "pt": "{i} / {n}"},
+    "close": {"en": "Close", "fr": "Fermer", "zh": "关闭", "pt": "Fechar"},
+    "prev": {"en": "Previous photo", "fr": "Photo précédente", "zh": "上一张照片", "pt": "Foto anterior"},
+    "next": {"en": "Next photo", "fr": "Photo suivante", "zh": "下一张照片", "pt": "Próxima foto"},
+    "photos": {"en": "Photos", "fr": "Photos", "zh": "照片", "pt": "Fotos"},
+}
+
+
+def viewer_text() -> dict[str, str]:
+    return {key: i18n.pick(words) for key, words in VIEWER.items()}

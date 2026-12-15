@@ -40,6 +40,11 @@ Rhythm (V3): one idea per section and generous space; a small-capital label over
 01, 02, 03 on hairlines; the countries as an index; text sits on a photograph only where the photograph is calm (a pale
 sky, the ink of an evening fade), never on leaves or crowds.
 
+Space (V3.1, 15 Dec 2026, after the founder asked for less unneeded space): one measure between the home page's
+sections (`--section-y`, 40 to 72 px), photo bands only as tall as their subject needs (`--band-*`), a section's title
+inside a page at `--text-section`, and no box where a hairline does. On laptops a page uses its width (a country's
+introduction beside its facts) rather than running down one narrow column.
+
 Theme switch: the guest pages use `:root` tokens; partner and admin pages add `class="theme-pro"` to `<body>`.
 
 ## Principles
@@ -76,6 +81,11 @@ and carry Our story, Why Fichua? and the hosts' band. They show kinds of places 
 small hotel among palms, a dhow, a mangrove walk, a lake at evening), so they are described in the four languages and
 never named as a place. Where each was taken, and who took it, is the founder's to confirm before any credit shows
 [TODO: confirm]. They are saved as WebP at 640 to 1920 px with a 1280 px JPEG for older browsers.
+
+A stay's own photos (V3.1, `static/js/gallery.js`): on a stay's page, a mosaic on wider screens (the first photo large,
+up to four beside it, "See all n photos") and one photo at a time edge to edge on phones, with a count; every photo opens
+full screen on a deep ground (arrows, swipe, Esc), at the full size the owner uploaded. A place card shows one photo at a
+time with a count and, under a mouse, two arrows. Without the script the photos stay a swipeable strip.
 
 ## Experiments
 

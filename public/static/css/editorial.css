@@ -4,7 +4,10 @@
    founder's photographs lead, full width and square-cut (services/photos.py); the type does the rest: EB Garamond set
    large and close for names, headings and stories, Onest for the interface; small capitals for labels; numbers and
    hairlines where there were icons in tinted circles and floating cards. Loaded after components.css, so it reshapes
-   the same markup on every page. Tokens only (tokens.css, "V3 · Editorial").
+   the same markup on every page. Tokens only (tokens.css, "V3 · Editorial" and "V3.1 · Tighter").
+   V3.1 (15 Dec 2026), after the founder asked for less unneeded space and better pictures of the stays: one measure
+   for the space between sections, lower photo bands, the footer's links side by side on phones, and a stay's photos
+   as a gallery that opens full screen (static/js/gallery.js).
    ========================================================================== */
 
 /* --- Type --------------------------------------------------------------- */
@@ -117,8 +120,8 @@ html:lang(zh) .lead__title { max-width: none; font-size: clamp(2.5rem, 5vw, 4.5r
 }
 
 /* --- 02 · What Fichua is, as a standfirst; the four promises numbered on hairlines ------------------------- */
-.promise-strip { padding: var(--space-9) 0 var(--space-8); }
-.promise-strip__about { max-width: 23em; margin: 0 0 var(--space-8); font-family: var(--font-display); font-size: var(--text-standfirst);
+.promise-strip { padding: var(--section-y) 0; }
+.promise-strip__about { max-width: 23em; margin: 0 0 var(--space-7); font-family: var(--font-display); font-size: var(--text-standfirst);
   line-height: 1.24; letter-spacing: -0.012em; color: var(--color-ink); text-wrap: pretty; }
 .promise-strip__list { gap: var(--space-5) var(--space-6); padding-bottom: 0; }
 .promise-strip__item { display: grid; align-content: start; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--rule-strong); }
@@ -131,13 +134,13 @@ html:lang(zh) .lead__title { max-width: none; font-size: clamp(2.5rem, 5vw, 4.5r
 }
 
 /* --- Sections ------------------------------------------------------------------------------------------------ */
-.home-section { padding: var(--space-9) 0; }
-.home-section__head { gap: var(--space-3); max-width: 900px; margin-bottom: var(--space-7); }
+.home-section { padding: var(--section-y) 0; }
+.home-section__head { gap: var(--space-3); max-width: 900px; margin-bottom: var(--space-6); }
 .home-section__head h2 { font-size: var(--text-3xl); line-height: 1.02; }
 
 /* --- 05 · The countries, as an index: big names on hairlines, the status in small capitals ------------------ */
 .country-grid { display: block; border-top: 1px solid var(--rule-strong); }
-.country-card { display: grid; gap: var(--space-2) var(--space-5); align-items: baseline; min-height: 0; padding: var(--space-5) 0;
+.country-card { display: grid; gap: var(--space-2) var(--space-5); align-items: baseline; min-height: 0; padding: var(--space-4) 0;
   border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--color-ink); }
 .country-card:hover { transform: none; box-shadow: none; }
 .country-card__name { font-size: clamp(2.25rem, 4.4vw, 3.5rem); line-height: 1; letter-spacing: -0.02em; transition: color var(--speed) var(--ease); }
@@ -150,7 +153,7 @@ a.country-card:hover .country-card__name { color: var(--color-primary); font-sty
 .country-card--soon .country-card__name { color: var(--color-muted); }
 .country-card.country-card--soon .status-pill { color: var(--color-muted); }
 @media (min-width: 900px) {
-  .country-card { grid-template-columns: minmax(0, 4fr) minmax(0, 2.3fr) minmax(0, 4.4fr) minmax(0, 2.2fr); padding: var(--space-6) 0; }
+  .country-card { grid-template-columns: minmax(0, 4fr) minmax(0, 2.3fr) minmax(0, 4.4fr) minmax(0, 2.2fr); padding: var(--space-4) 0; }
   .country-card__go { justify-self: end; }
 }
 /* A status reads as a label with a small square, not a pill (also on a country's own page). */
@@ -158,12 +161,12 @@ a.country-card:hover .country-card__name { color: var(--color-primary); font-sty
 .status-pill::before { content: ""; flex: none; width: 6px; height: 6px; background: currentColor; }
 
 /* --- 08 · Our story: the evening photograph runs into the ink --------------------------------------------- */
-.story { padding: 0 0 var(--space-9); }
-.story__photo { position: relative; height: clamp(400px, 72vh, 700px); overflow: hidden; }
+.story { padding: 0 0 var(--section-y); }
+.story__photo { position: relative; height: var(--band-story); overflow: hidden; }
 .story__photo picture, .story__photo img { width: 100%; height: 100%; }
-.story__photo img { object-fit: cover; object-position: 50% 40%; }
+.story__photo img { object-fit: cover; object-position: 50% 52%; }
 .story__photo::after { content: ""; position: absolute; inset: 0; background: var(--ink-fade); }
-.story__inner { position: relative; gap: var(--space-6); margin-top: calc(-1 * clamp(150px, 24vh, 250px)); }
+.story__inner { position: relative; gap: var(--space-6); margin-top: calc(-1 * var(--band-story-rise)); }
 .story__head { display: grid; justify-items: start; gap: var(--space-3); }
 .story .story__eyebrow { color: var(--story-accent); }
 .story__mark { width: 40px; margin-bottom: var(--space-2); }
@@ -175,7 +178,7 @@ a.country-card:hover .country-card__name { color: var(--color-primary); font-sty
 .story .mission__meaning { font-family: var(--font-display); font-style: italic; font-size: var(--text-xl); }
 html:lang(zh) .story .mission__meaning { font-style: normal; }
 @media (min-width: 900px) {
-  .story__inner { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-7) var(--space-9); }
+  .story__inner { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-6) var(--space-9); }
   .story__head { grid-column: 1 / -1; }
   .story__text { display: contents; }
   .story__body { padding-top: var(--space-2); }
@@ -183,14 +186,17 @@ html:lang(zh) .story .mission__meaning { font-style: normal; }
 
 /* --- 09 · Why Fichua? A photograph beside the standard; the promises on hairlines ------------------------- */
 .home-why .why-grid { gap: var(--space-7); }
-@media (min-width: 900px) { .home-why .why-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-9); align-items: center; } }
-.home-why__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.home-why__photo img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 45%; }
+@media (min-width: 900px) {
+  .home-why .why-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-9); align-items: center; }
+  .home-why__photo img { aspect-ratio: 1; }
+}
 .home-why .home-section__head { margin-bottom: var(--space-3); }
 .standard { gap: var(--space-4); padding: 0; border: 0; border-radius: 0; background: transparent; }
 .standard__title { font-style: italic; font-size: var(--text-xl); }
 html:lang(zh) .standard__title { font-style: normal; }
 .standard__list { gap: 0; border-top: 1px solid var(--rule-strong); }
-.standard__list li { gap: var(--space-4); min-height: 56px; border-bottom: 1px solid var(--rule); font-weight: var(--weight-medium); }
+.standard__list li { gap: var(--space-4); min-height: 50px; border-bottom: 1px solid var(--rule); font-weight: var(--weight-medium); }
 .standard__list li::before { content: counter(check, decimal-leading-zero); display: block; width: auto; min-width: 2.2ch; height: auto;
   border-radius: 0; background: none; color: var(--sand-ink); font-family: var(--font-display); font-size: var(--text-xl);
   font-weight: var(--weight-display); font-variant-numeric: lining-nums; }
@@ -199,7 +205,7 @@ html:lang(zh) .standard__title { font-style: normal; }
 /* The promises (also on a stay's page): numbered, on hairlines, without icons. */
 .trust-band { gap: var(--space-6); margin-top: var(--space-8); padding: var(--space-7) 0 0; border-top: 1px solid var(--rule-strong);
   border-radius: 0; background: transparent; }
-.home-why .trust-band { margin-top: var(--space-9); }
+.home-why .trust-band { margin-top: var(--section-y); }
 .trust-band__title { max-width: 22em; font-size: var(--text-2xl); line-height: 1.12; }
 .promise-list { counter-reset: promise; gap: var(--space-4) var(--space-5); }
 .promise-list__item { counter-increment: promise; display: grid; align-content: start; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
@@ -211,12 +217,12 @@ html:lang(zh) .standard__title { font-style: normal; }
 html:lang(zh) .trust-band__close { font-style: normal; }
 
 /* --- For hosts: the dhow on open water, the question on its sky -------------------------------------------- */
-.host-band { position: relative; isolation: isolate; display: flex; align-items: flex-start; min-height: clamp(460px, 66vh, 660px);
+.host-band { position: relative; isolation: isolate; display: flex; align-items: flex-start; min-height: var(--band-host);
   overflow: hidden; background: var(--forest-soft); }
 .host-band__photo, .host-band__photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .host-band__photo { z-index: -1; }
 .host-band__photo img { object-fit: cover; object-position: 72% 100%; }
-.host-band__inner { padding-top: var(--space-9); padding-bottom: var(--space-9); }
+.host-band__inner { padding-top: var(--section-y); padding-bottom: var(--section-y); }
 .host-band__title { max-width: 15ch; margin: 0; font-size: var(--text-3xl); line-height: 1.02; color: var(--ink); }
 .host-band__line { max-width: 34ch; margin: var(--space-4) 0 var(--space-6); font-size: var(--text-lg); line-height: 1.45; color: var(--ink); }
 
@@ -241,11 +247,11 @@ html:lang(zh) .place-head__reason { font-style: normal; }
   font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-display); }
 
 /* --- Pages that open with a photograph (About, How it works), then the title ------------------------------- */
-.page-photo { height: clamp(260px, 48vh, 480px); margin: 0; overflow: hidden; background: var(--linen-deep); }
+.page-photo { height: var(--band-page); margin: 0; overflow: hidden; background: var(--linen-deep); }
 .page-photo picture, .page-photo img { width: 100%; height: 100%; }
 .page-photo img { object-fit: cover; object-position: 50% 55%; }
 .page-photo--path img { object-position: 50% 72%; }
-.page-photo + .help { padding-top: var(--space-7); }
+.page-photo + .help { padding-top: var(--space-6); }
 .help__head { gap: var(--space-3); }
 .faq > h2 { font-size: var(--text-2xl); }
 
@@ -255,3 +261,140 @@ html:lang(zh) .place-head__reason { font-style: normal; }
 .partner-landing__photo picture, .partner-landing__photo img { width: 100%; height: 100%; }
 .partner-landing__photo img { object-fit: cover; object-position: 50% 64%; }
 .partner-landing > .partner-landing__pitch h1 { font-weight: var(--weight-display); line-height: 1.02; letter-spacing: -0.02em; }
+
+/* ==========================================================================
+   V3.1 · Tighter, and the stays' photos (15 Dec 2026)
+   ========================================================================== */
+
+/* --- Phones: lower photo bands, the footer's links side by side ------------------------------------------- */
+@media (max-width: 719px) {
+  .story__photo { height: var(--band-story-phone); }
+  .story__inner { margin-top: calc(-1 * var(--space-9)); }
+  .host-band { min-height: var(--band-host-phone); }
+  .site-footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
+  .site-footer__cols > :first-child { grid-row: span 2; }
+  .site-footer__inner, .site-footer__top { gap: var(--space-6); }
+}
+.site-footer { margin-top: var(--section-y); }
+
+/* --- A stay's photos: a gallery (static/js/gallery.js) ----------------------------------------------------- */
+/* Phones: one photo at a time, edge to edge, swiped, with a count in the corner. */
+.place-hero.is-gallery { overflow: hidden; }
+.place-hero.is-gallery .photo-strip--hero { gap: var(--gallery-gap); }
+.gallery__item { position: relative; flex: 0 0 100%; display: block; min-width: 0; padding: 0; border: 0; border-radius: 0;
+  overflow: hidden; background: var(--linen-deep); cursor: zoom-in; scroll-snap-align: start; }
+.gallery__item img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0;
+  transition: transform var(--slow) var(--ease), filter var(--speed) var(--ease); }
+.gallery__item:hover img { transform: var(--photo-zoom); filter: brightness(0.94); }
+.gallery__item:focus-visible { outline: none; }
+.gallery__item:focus-visible::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--linen), inset 0 0 0 5px var(--ink); }
+.gallery__count { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 1; padding: 2px var(--space-2);
+  border-radius: var(--radius-tag); background: var(--overlay-bg); color: var(--overlay-fg); font-size: var(--text-xs);
+  font-weight: var(--weight-bold); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; pointer-events: none; }
+.gallery__all { position: absolute; right: var(--space-4); bottom: var(--space-4); z-index: 1; display: none; align-items: center;
+  gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border: 1px solid var(--color-ink); border-radius: var(--radius-btn);
+  background: var(--color-bg); color: var(--color-ink); font-size: var(--text-sm); font-weight: var(--weight-bold); cursor: pointer;
+  transition: background var(--speed) var(--ease), color var(--speed) var(--ease); }
+.gallery__all:hover { background: var(--color-ink); color: var(--color-bg); }
+.gallery__all:focus-visible { box-shadow: var(--focus-ring); outline: none; }
+@media (max-width: 719px) {
+  .place-hero.is-gallery { margin-inline: calc(-1 * var(--space-4)); }
+}
+/* Wider screens: a mosaic, the first photo large and up to four beside it; the rest in the viewer. */
+@media (min-width: 720px) {
+  .place-hero.is-gallery .photo-strip--hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr)); aspect-ratio: var(--gallery-ratio); overflow: hidden; scroll-snap-type: none; }
+  .place-hero.is-gallery .gallery__item img { aspect-ratio: auto; }
+  .place-hero.is-gallery .gallery__item:first-child { grid-row: 1 / -1; }
+  .place-hero.is-gallery .gallery__item:nth-child(n + 6) { display: none; }
+  .place-hero.is-gallery--1 .photo-strip--hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); aspect-ratio: 3 / 2; }
+  .place-hero.is-gallery--2 .photo-strip--hero { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr); aspect-ratio: 2 / 1; }
+  .place-hero.is-gallery--3 .photo-strip--hero { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .place-hero.is-gallery--4 .gallery__item:nth-child(2) { grid-column: 2 / -1; }
+  .place-hero.is-gallery .gallery__count { display: none; }
+  .gallery__all { display: inline-flex; }
+}
+
+/* The viewer: one photo at a time on a deep ground, the place's name and the count above it. */
+html.viewer-open { overflow: hidden; }
+.viewer { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0;
+  border: 0; background: var(--viewer-bg); color: var(--viewer-fg); }
+.viewer::backdrop { background: var(--viewer-bg); }
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.viewer__bar { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); }
+.viewer__title { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-family: var(--font-display); font-size: var(--text-xl);
+  font-weight: var(--weight-display); white-space: nowrap; text-overflow: ellipsis; }
+.viewer__count { margin: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.viewer__track { display: flex; overflow-x: auto; overscroll-behavior: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.viewer__track::-webkit-scrollbar { display: none; }
+.viewer__slide { display: grid; flex: 0 0 100%; place-items: center; min-width: 0; margin: 0; padding: 0 var(--space-4) var(--space-6);
+  scroll-snap-align: center; }
+.viewer__slide img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.viewer__btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-btn);
+  background: var(--viewer-control); color: var(--viewer-fg); cursor: pointer; transition: background var(--speed) var(--ease); }
+.viewer__btn:hover { background: var(--viewer-control-hover); }
+.viewer__btn:focus-visible { outline: 2px solid var(--viewer-fg); outline-offset: 2px; }
+.viewer__btn:disabled { opacity: 0.3; cursor: default; }
+.viewer__prev, .viewer__next { position: absolute; top: 50%; transform: translateY(-50%); }
+.viewer__prev { left: var(--space-4); }
+.viewer__next { right: var(--space-4); }
+@media (max-width: 719px) and (hover: none) { .viewer__prev, .viewer__next { display: none; } }
+
+/* --- Place cards: one photo at a time, a count and two arrows (gallery.js) ------------------------------- */
+.place-card__media { overflow: hidden; }
+.place-card .photo-strip img, .place-card .photo-strip img:only-child { flex-basis: 100%; border-radius: 0; }
+.place-card .photo-strip img { transition: transform var(--slow) var(--ease); }
+.photo-count { position: absolute; right: var(--space-2); bottom: var(--space-2); padding: 2px var(--space-2); border-radius: var(--radius-tag);
+  background: var(--overlay-bg); color: var(--overlay-fg); font-size: var(--text-xs); font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums; pointer-events: none; }
+.photo-step { position: absolute; top: 50%; display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: var(--radius-btn); background: var(--color-bg); color: var(--color-ink); cursor: pointer; opacity: 0;
+  transform: translateY(-50%); transition: opacity var(--speed) var(--ease); }
+.photo-step--prev { left: var(--space-2); }
+.photo-step--next { right: var(--space-2); }
+.place-card__media:hover .photo-step:not(:disabled), .photo-step:focus-visible { opacity: 1; }
+.photo-step:focus-visible { box-shadow: var(--focus-ring); outline: none; }
+.photo-step:disabled { visibility: hidden; }
+@media (hover: none) { .photo-step { display: none; } }
+
+/* --- A stay's page: sections on hairlines rather than in boxes ------------------------------------------- */
+.place-main > .ask-box, .place-main > .standard-box { margin-top: var(--space-6); padding: var(--space-5) 0 0; border: 0;
+  border-top: 1px solid var(--rule-strong); border-radius: 0; background: transparent; }
+.place-main > .place-section > h2, .place-main > .ask-box > h2 { font-size: var(--text-section); }
+.place-head { margin-top: var(--space-5); }
+
+/* --- Results: the note under too few places, without a box --------------------------------------------- */
+.card.few { padding: var(--space-5) 0 0; border: 0; border-top: 1px solid var(--rule-strong); border-radius: 0; background: transparent; box-shadow: none; }
+.few > strong { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-display); }
+
+/* --- A country's page: the introduction beside the facts; the other countries as an index ---------------- */
+.country-hero { padding-block: var(--space-6) var(--space-7); }
+.country-page { padding-bottom: var(--section-y); }
+.country-page__top { display: grid; gap: 0 var(--space-9); }
+@media (min-width: 1080px) {
+  .country-page__top.has-intro { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: start; }
+  .country-page__top.has-intro .facts { grid-template-columns: minmax(0, 1fr); }
+}
+.country-page .place-section > h2 { font-size: var(--text-section); }
+.facts div { border-bottom-color: var(--rule); }
+.country-others .options { display: block; border-top: 1px solid var(--rule-strong); }
+.country-others .option { min-height: 0; padding: var(--space-4) 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+  background: transparent; color: var(--color-ink); }
+.country-others .option:hover { box-shadow: none; }
+.country-others .option__stack { display: grid; gap: var(--space-1); }
+.country-others .option__stack > span:first-child { font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.05; }
+.country-others .option__stack > .small { font-family: var(--font-display); font-style: italic; font-size: var(--text-md); }
+.country-others .option--soon, .country-others .option--soon .option__stack > span:first-child { color: var(--color-muted); }
+.country-others .option__count { font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+html:lang(zh) .country-others .option__stack > .small { font-style: normal; }
+
+/* --- Help: the questions on hairlines, not in boxes ----------------------------------------------------- */
+.faq { gap: 0; }
+.faq > h2 { margin: 0 0 var(--space-3); }
+.faq__item { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; }
+.faq > h2 + .faq__item { border-top: 1px solid var(--rule-strong); }
+.faq__item > summary { padding: var(--space-3) 0; font-weight: var(--weight-medium); }
+.faq__item > summary:hover { color: var(--color-primary); }
+.faq__item[open] > summary { color: var(--color-primary); }
+.faq__answer { padding: 0 0 var(--space-4); }
+.faq--open { border-radius: 0; }

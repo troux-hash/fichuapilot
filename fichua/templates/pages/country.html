@@ -31,6 +31,10 @@
 <div class="container container--wide country-page">
   {# A country open to travellers introduces itself (14 Dec 2026): its lasting geography and what Fichua looks for
      there (services/destinations.py), never seasons, prices, visas or advice. #}
+  {# The introduction beside the practical facts on laptops (15 Dec 2026), so the page doesn't run down one narrow
+     column with the right half empty. #}
+  <div class="country-page__top{% if country.intro and not country.soon %} has-intro{% endif %}">
+  <div class="country-page__main">
   {% if country.intro and not country.soon %}
   <section class="place-section country-intro" aria-labelledby="intro-title">
     <h2 id="intro-title">{{ pick(country.intro.title) }}</h2>
@@ -39,7 +43,6 @@
     </div>
   </section>
   {% endif %}
-
   {# The country as one destination (5 Dec 2026): types of stay, no breakdown by city. #}
   {% if types %}
   <section class="place-section" aria-labelledby="where-title">
@@ -48,6 +51,19 @@
     <div class="chips">{% for k in types %}<a class="chip" href="/stays?{{ qs({'where': where, 'kind': k.id}) }}">{{ kind_name(k.id) }}{% if k.count %} <span class="chip__count">{{ k.count }}</span>{% endif %}</a>{% endfor %}</div>
   </section>
   {% endif %}
+  </div>
+  <section class="place-section country-facts" aria-labelledby="facts-title">
+    <h2 id="facts-title">{{ t("Good to know before you go") }}</h2>
+    <dl class="facts">
+      <div><dt>{{ t("Money") }}</dt><dd>{{ t(facts.currency) }}<span class="facts__note">{{ t("You pay in US dollars. Amounts in local money are estimates at today’s rate.") }}</span></dd></div>
+      <div><dt>{{ t("Time") }}</dt><dd>{{ t("{offset}, all year round", offset=facts.utc) }}</dd></div>
+      <div><dt>{{ t("Calling code") }}</dt><dd>{{ facts.dial }}</dd></div>
+      {% set spoken = [] %}{% for l in facts.languages %}{% set _ = spoken.append(t(l)) %}{% endfor %}
+      <div><dt>{{ t("Official languages") if facts.languages|length > 1 else t("Official language") }}</dt><dd>{{ join_words(spoken) }}</dd></div>
+    </dl>
+  </section>
+  </div>
+
 
   <section class="place-section" aria-labelledby="stays-title">
     <h2 id="stays-title">{{ t("Places to stay") }}</h2>
@@ -70,16 +86,6 @@
   </section>
   {% endif %}
 
-  <section class="place-section country-facts" aria-labelledby="facts-title">
-    <h2 id="facts-title">{{ t("Good to know before you go") }}</h2>
-    <dl class="facts">
-      <div><dt>{{ t("Money") }}</dt><dd>{{ t(facts.currency) }}<span class="facts__note">{{ t("You pay in US dollars. Amounts in local money are estimates at today’s rate.") }}</span></dd></div>
-      <div><dt>{{ t("Time") }}</dt><dd>{{ t("{offset}, all year round", offset=facts.utc) }}</dd></div>
-      <div><dt>{{ t("Calling code") }}</dt><dd>{{ facts.dial }}</dd></div>
-      {% set spoken = [] %}{% for l in facts.languages %}{% set _ = spoken.append(t(l)) %}{% endfor %}
-      <div><dt>{{ t("Official languages") if facts.languages|length > 1 else t("Official language") }}</dt><dd>{{ join_words(spoken) }}</dd></div>
-    </dl>
-  </section>
 
   <nav class="place-section country-others" aria-label="{{ t('Other destinations') }}">
     <h2>{{ t("Other destinations") }}</h2>

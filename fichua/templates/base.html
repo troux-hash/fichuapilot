@@ -160,6 +160,8 @@
   </section>
   {% endif %}
   <script src="{{ asset('/static/js/app.js') }}" defer></script>
+  <script type="application/json" id="viewer-text">{{ viewer_text()|tojson }}</script>
+  <script src="{{ asset('/static/js/gallery.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -37,6 +37,8 @@ UPDATED = dict.fromkeys(PUBLIC_PAGES, "2026-12-14")
 # V3, the editorial design (15 Dec 2026): the founder's photographs, described in four languages, open these pages; the
 # home page's countries gained their "Destinations" label and its opening lost the free photo's credit.
 UPDATED.update(dict.fromkeys(("/", "/about", "/how-it-works", "/partners"), "2026-12-15"))
+# V3.1 (15 Dec 2026): a search that finds nothing, with nothing wider to offer, no longer ends on "Try:".
+UPDATED["/stays"] = "2026-12-15"
 # Search engines and AI assistants, named so it is plain that they are welcome (14 Dec 2026): search, answers and
 # training. They share the one group of rules with every other crawler, so the private paths stay private for them too.
 CRAWLERS = ["Googlebot", "Bingbot", "Google-Extended", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot",

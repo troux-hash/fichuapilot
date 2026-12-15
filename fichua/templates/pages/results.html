@@ -53,15 +53,15 @@
   {% if count < 2 %}
   <div class="card card-pad few">
     <strong>{{ t("Nothing matches yet.") if count == 0 else t("Only one place matches so far.") }}</strong>
-    <p class="muted small">{{ t("We only list places our team has checked, so the choice is smaller. Try:") }}</p>
-    <div class="options">
+    <p class="muted small">{% if widen or fichua_wa %}{{ t("We only list places our team has checked, so the choice is smaller. Try:") }}{% else %}{{ pick(about.CHECKED_ONLY) }}{% endif %}</p>
+    {% if widen %}<div class="options">
       {% for w in widen %}
         {% if w.kind == 'all_kinds' %}{% set href = '/stays?' ~ qs(base, kind=none) %}{% set label = t("Every type of stay, {where}", where=ui.where_label(where)) %}
         {% elif w.kind == 'everywhere' %}{% set href = '/stays?' ~ qs(base, where=none) %}{% set label = t("{kinds}, anywhere", kinds=ui.kinds_summary(picked)) %}
         {% else %}{% set href = '/stays?' ~ qs(base, dates='any', check_in=none, check_out=none) %}{% set label = t("The same search without dates") %}{% endif %}
         <a class="option" href="{{ href }}"><span>{{ label }}</span><span class="option__count">{{ w.count }}</span></a>
       {% endfor %}
-    </div>
+    </div>{% endif %}
     {% if fichua_wa %}<a class="btn btn-whatsapp-outline btn-block" href="{{ fichua_wa }}" target="_blank" rel="noopener">{{ i.icon('chat', 18) }}<span>{{ t("Ask our team on WhatsApp") }}</span></a>{% endif %}
   </div>
   {% endif %}

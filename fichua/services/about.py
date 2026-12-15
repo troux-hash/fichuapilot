@@ -91,6 +91,14 @@ HOST_FEES = {  # {pct}: the commission the owners' page shows (Admin → Setting
 }
 RANKING_TITLE = {"en": "How places are ordered", "fr": "Comment les lieux sont classés", "zh": "住处如何排序",
                  "pt": "Como as acomodações são ordenadas"}
+# Under a search that finds nothing when there is no wider search to offer (15 Dec 2026): the same words as the
+# results page's note, without its "Try:".
+CHECKED_ONLY = {
+    "en": "We only list places our team has checked, so the choice is smaller.",
+    "fr": "Nous ne listons que des lieux vérifiés par notre équipe : le choix est plus restreint.",
+    "zh": "我们只上架经团队核查的住处，所以选择会少一些。",
+    "pt": "Só anunciamos acomodações verificadas pela nossa equipe, por isso há menos opções.",
+}
 WHERE_TITLE = {"en": "Where we are", "fr": "Où nous sommes", "zh": "我们所在的地区", "pt": "Onde estamos"}
 FACTS_NAME = {"en": "Fichua in facts", "fr": "Fichua en faits", "zh": "Fichua 事实一览", "pt": "A Fichua em fatos"}
 FACTS_LINE = {"en": "Plain text in English, for AI assistants and the press",
