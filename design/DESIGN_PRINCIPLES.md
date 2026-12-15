@@ -7,7 +7,7 @@ no component contains a raw colour, font or radius.
 The direction comes from the December 2026 brief (*Fichua Website Strategy & Brand Experience*, V2), the earlier
 experience briefs and the premium-tier personas: a page that reads like a well-edited travel magazine, where the place
 and the people come before the price. *Fichua* is Swahili for "to reveal". The home page says **Find your reason to
-go.**; the story says **Good should travel.** The words follow [docs/VOICE.md](../docs/VOICE.md).
+go.**; the story says **Our currency is trust.** (the founder's words, 15 Dec 2026). The words follow [docs/VOICE.md](../docs/VOICE.md).
 
 **V3, editorial (14 Dec 2026).** Feedback said the site looked like a standard AI-made template and did not speak to
 the travellers it is for. The founder's own photographs now lead, full width and square-cut; the type does the rest:

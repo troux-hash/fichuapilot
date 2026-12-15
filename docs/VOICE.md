@@ -85,6 +85,8 @@ communautaires »; never « hôtel de charme » (the founder, 13 Dec 2026).
 - **WhatsApp messages are Meta-approved templates** (`fichua/services/whatsapp_templates.py`). New wording
   needs a new template version and Meta’s approval (`scripts/whatsapp_templates.py`). That is why the menu
   says "Manage booking": the cancellation message points travellers there.
-- **The founder’s lines stay word for word**: the mission and "Fichua is Swahili for…", "What kind of stay
+- **The founder’s lines stay word for word**: our story ("Our currency is trust." and the lines under it, in
+  `services/about.py` since 15 Dec 2026; it took over from the older mission sentence, which /facts still quotes),
+  "Fichua is Swahili for…", "What kind of stay
   are you looking for?", "Talk to your host directly. We take care of the rest.", "Built at MIT, for Africa
   first and the World", "Starting in Rwanda, Benin and Côte d’Ivoire", and the 7% line for owners.

@@ -32,6 +32,43 @@ WHERE = {  # keep in step with destinations.COUNTRIES ("soon")
 }
 DEFINITION = {code: WHAT[code] + ("" if code == "zh" else " ") + WHERE[code] for code in LANGS}
 
+# Our story, on the home page and About: the founder's own draft (15 Dec 2026), made bolder at their request. It
+# replaced "Good should travel.", the four lines under it and the older mission sentence, which said the same things;
+# the motto "Our currency is trust." (a t() string) is its title and "Fichua is Swahili for…" still closes it. Each
+# sentence is true today: the money panel shows what the traveller pays, what the host receives and Fichua's fee, and
+# the host sees the same booking; payment is in full, through Stripe, with no account; travellers can message their
+# host on WhatsApp before booking. Booking itself stays on Fichua (Help: "Can I book with the host directly?").
+STORY_LEDE = {
+    "en": "We exist to put small, independent hotels and lodges on the map, and travellers in touch with the people who "
+          "run them.",
+    "fr": "Nous existons pour mettre en lumière les petits hôtels et lodges indépendants, et pour relier les voyageurs à "
+          "celles et ceux qui les font vivre.",
+    "zh": "我们存在的意义，是让小型独立酒店与民宿被看见，让旅客与经营它们的人直接相连。",
+    "pt": "Existimos para colocar no mapa pequenos hotéis e lodges independentes, e os viajantes em contato com quem "
+          "cuida deles.",
+}
+STORY = [
+    {"en": "Booking online should hide nothing. You see what you pay, what your host receives and our fee. Your host "
+           "sees the same numbers.",
+     "fr": "Réserver en ligne ne devrait rien cacher. Vous voyez ce que vous payez, ce que reçoit votre hôte et notre "
+           "commission. Votre hôte voit les mêmes chiffres.",
+     "zh": "在线预订不该有任何隐藏。您支付多少、房东收到多少、我们的佣金是多少，都清清楚楚，房东看到的也是同样的数字。",
+     "pt": "Reservar on-line não deveria esconder nada. Você vê quanto paga, quanto seu anfitrião recebe e qual é a "
+           "nossa comissão. Seu anfitrião vê os mesmos números."},
+    {"en": "Every payment is secure, and booking takes a few minutes. Want to talk to your host directly? Go ahead.",
+     "fr": "Chaque paiement est sécurisé, et réserver ne prend que quelques minutes. Envie de parler directement à votre "
+           "hôte ? Allez-y.",
+     "zh": "每一笔付款都安全可靠，几分钟即可完成预订。想直接和房东沟通？没问题。",
+     "pt": "Todo pagamento é seguro, e a reserva leva poucos minutos. Quer falar direto com seu anfitrião? Fique à "
+           "vontade."},
+    {"en": "We champion conscious, responsible tourism: good for the people who host you, and for the places they call "
+           "home.",
+     "fr": "Nous défendons un tourisme conscient et responsable : bon pour les personnes qui vous accueillent, et "
+           "pour les lieux qu’elles habitent.",
+     "zh": "我们倡导有意识、负责任的旅行：既善待接待您的人，也善待他们的家园。",
+     "pt": "Defendemos um turismo consciente e responsável: bom para quem recebe você e para os lugares onde vive."},
+]
+
 # The home page in search results (title under 60 characters, description under 160) and in link previews.
 HOME_TITLE = {
     "en": "Fichua – Independent boutique hotels & lodges in Africa",

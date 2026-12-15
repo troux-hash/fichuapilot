@@ -88,7 +88,7 @@ def test_about_and_how_it_works_in_four_languages():
     for path, h1, needles in (
             ("/about", about.ABOUT_NAME, ["Fichua is built at the Massachusetts Institute of Technology (MIT)",
                                           "No one can pay to rank higher.", "7% commission", "Business licence",
-                                          "Trust in the good."]),
+                                          about.STORY_LEDE["en"]]),
             ("/how-it-works", about.HOW_H1, ["Book and pay in full", "Join with an invitation", "Fichua adds each tax",
                                              "Ask your host on WhatsApp before you book."])):
         for lang in LANGS:

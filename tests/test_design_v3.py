@@ -83,3 +83,31 @@ def test_a_countrys_introduction_sits_beside_its_facts():
     top = rwanda.split('class="country-page__top has-intro"', 1)[1]
     assert top.index('id="intro-title"') < top.index('id="facts-title"') < top.index('id="stays-title"')
     assert "has-intro" not in guest.get("/destinations/benin").text  # no introduction yet: the facts keep the full width
+
+
+def test_our_story_is_the_founders_bolder_statement_in_four_languages():
+    """15 Dec 2026: the motto heads the story, then the founder's draft made bolder; the older lines are gone, and the
+    story offers a talk with the host, never a booking outside Fichua."""
+    from html import unescape
+
+    from fichua import i18n
+    from fichua.services import about
+    guest = TestClient(app)
+    for lang in LANGS:
+        with_words = lambda text: i18n.TABLES[lang].get(text, text) if lang != "en" else text  # noqa: E731
+        home = unescape(guest.get("/", params={"lang": lang}).text)
+        story = home.split('id="our-story"', 1)[1].split("</section>", 1)[0]
+        assert f'id="story-title">{with_words("Our currency is trust.")}</h2>' in story, lang
+        lines = [about.STORY_LEDE[lang]] + [line[lang] for line in about.STORY]
+        assert all(line in story for line in lines), lang
+        assert story.index(lines[-1]) < story.index(with_words("Fichua is Swahili for “to reveal, to uncover”."))
+        page = unescape(guest.get("/about", params={"lang": lang}).text)
+        section = page.split('id="story"', 1)[1].split("</section>", 1)[0]
+        assert f'id="about-story">{with_words("Our story")}</h2>' in section and all(line in section for line in lines)
+        assert with_words("Our currency is trust.") not in section  # the page's eyebrow above already says it
+        for old in ("Good should travel.", "Trust in the good.", "trust one another", "bring them more bookings"):
+            assert with_words(old) not in home + page, (lang, old)
+    words = " ".join(line["en"] for line in about.STORY).lower()
+    assert "talk to your host directly" in words and "book with" not in words and "book directly" not in words
+    for text in [about.STORY_LEDE["fr"]] + [line["fr"] for line in about.STORY]:
+        assert not re.search(r" [?:!;]", text), text  # French: a thin no-break space before ? : ! ;

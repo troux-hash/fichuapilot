@@ -66,11 +66,11 @@ def test_home_shows_five_kinds_and_a_way_to_ask():
     home = guest.get("/").text
     assert home.count('name="kind"') == 5  # the five kinds, optional filters in the search (5 Dec 2026)
     # Top to bottom, in the December brief's order: the search, which opens with the question and the five kinds with a
-    # short line each (the only place they appear since 5 Dec 2026), the story with the founder's mission, then the
+    # short line each (the only place they appear since 5 Dec 2026), the story in the founder's words, then the
     # promises under "We take care of the rest", in English and French.
     main = home.split("<main", 1)[1]  # the head repeats some lines for link previews
     order = [main.index(text) for text in ('id="find"', "What kind of stay are you looking for?", 'class="type-pick__line"',
-                                           "Good should travel.", "Fichua is Swahili for", "We take care of the rest.")]
+                                           "Our currency is trust.", "Fichua is Swahili for", "We take care of the rest.")]
     assert order == sorted(order)
     assert home.count('class="type-pick__line"') == 5 and main.count("Small, calm hotels in the city") == 1
     assert main.count("What kind of stay are you looking for?") == 1 and 'class="type-card' not in main
