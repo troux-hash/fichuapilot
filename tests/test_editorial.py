@@ -117,6 +117,7 @@ def test_home_starts_with_the_five_kinds_of_place():  # Brief 3 v3
     assert "Currently onboarding in Rwanda. Botswana, Benin and Côte d’Ivoire coming soon." in home
     assert "Built at MIT, for Africa first and the World" in home
     where = guest.get("/where", params={"kind": ["urban", "water"]}).text
-    assert 'value="all"' in where and "I don’t have dates yet" in where
+    # Anywhere waits for a second open country (19 Dec 2026): until then Rwanda is the choice.
+    assert 'value="country:Rwanda"' in where and 'value="all"' not in where and "I don’t have dates yet" in where
     results = guest.get("/search", params={"kind": "urban", "dates": "any"}).text
     assert "Best match first, then the most checked" in results and "From $" in results

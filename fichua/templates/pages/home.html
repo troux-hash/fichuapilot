@@ -5,8 +5,8 @@
 {# V3, editorial (14 Dec 2026): the founder's photographs lead (services/photos.py), full width and square-cut; the type
    does the rest, with numbers and hairlines where there were icons and cards. Same sections, same order, same search.
    The home page in the December 2026 brief's order, search first (step 1 of the upgrade, 5 Dec 2026):
-     01 hero and search, which opens with the five types of stay (they stand in for 04 until the brief's collections
-     have real stays) · 02 trust strip · 05 the three countries · 08 Our Story · 09 Why Fichua? · 10 footer.
+     01 hero and search, which opens with the country, then the five types of stay (they stand in for 04 until the
+     brief's collections have real stays) · 02 trust strip · 05 the three countries · 08 Our Story · 09 Why Fichua? · 10 footer.
    Waiting for real content, so not shown yet: 03 and 06 the hosts (portraits and stories with consent), 07 True
    Connections (stories with consent). Counts come from live places that are not demo places, or don't show.
    The founder's lines stay word for word (docs/VOICE.md). Brief 3 v3: no ranking by price, fees or reply speed. #}
@@ -24,11 +24,25 @@
 </section>
 
 <div class="container container--wide">
-  {# The search leads with the kind of stay, then the dates (the owner's calls, 5 Dec 2026): the question, then the five
-     types with a large photo and their short line each (one or two of them, or none for every place); then when, how
-     many, and where. The types appear only here: the separate section further down went the same evening. app.js keeps
-     two ticked at most. #}
+  {# The search asks the country first, then the kind of stay, then when and how many (the founder's call, 19 Dec 2026;
+     the kind of stay led from 5 Dec). Every country shows: those coming soon are greyed out and can't be picked, and
+     Anywhere joins them once a second country opens (search.country_step). Then the question and the five types with a
+     large photo and their short line each (one or two of them, or none for every place). The types appear only here:
+     the separate section further down went on 5 Dec. app.js keeps two ticked at most. #}
   <form class="find" id="find" action="/stays" method="get" role="search" aria-label="{{ t('Find your stay') }}" data-find data-kind-form>
+    <div class="find__where" id="where" role="radiogroup" aria-labelledby="where-title">
+      <h2 class="find__question" id="where-title">{{ t("Where would you like to go?") }}</h2>
+      <div class="country-picks">
+        {% for o in options %}
+        <label class="country-pick{% if o.soon %} country-pick--soon{% endif %}">
+          <input type="radio" name="where" value="{{ o.value }}"{% if o.soon %} disabled{% elif o.value == chosen %} checked{% endif %}>
+          <span class="country-pick__name">{% if o.level == 0 %}{{ t("Anywhere") }}{% else %}{{ t(o.country)|replace("'", "’") }}{% endif %}</span>
+          <span class="country-pick__status">{% if o.soon %}{{ t("Coming soon") }}{% elif o.count %}{{ tn(o.count, "1 place", "{n} places") }}{% endif %}</span>
+          <span class="country-pick__tick" aria-hidden="true">{{ i.icon('check', 14) }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
     <div class="find__types" id="types" role="group" aria-labelledby="types-title" aria-describedby="types-hint">
       <div class="find__types-head">
         <h2 class="find__question" id="types-title">{{ t("What kind of stay are you looking for?") }}</h2>
@@ -66,12 +80,6 @@
           <input type="number" name="guests" value="{{ stay.guests }}" min="1" max="12" inputmode="numeric" aria-labelledby="find-guests">
           <button type="button" class="stepper__btn" data-step="1" aria-label="{{ t('Add one') }}">+</button>
         </div>
-      </div>
-      <div class="find__field find__field--where">
-        <label for="find-where">{{ t("Where") }}</label>
-        <select id="find-where" name="where">
-          {% for o in options %}<option value="{{ o.value }}"{% if o.soon %} disabled{% elif o.value == chosen %} selected{% endif %}>{% if o.level == 0 %}{{ t("Anywhere") }}{% else %}{{ t(o.country)|replace("'", "’") }}{% endif %}{% if o.soon %} · {{ t("Coming soon") }}{% endif %}</option>{% endfor %}
-        </select>
       </div>
       {% if stay.rooms > 1 %}<input type="hidden" name="rooms" value="{{ stay.rooms }}">{% endif %}
       <button class="btn btn-book find__submit" type="submit">{{ i.icon('search', 18) }}<span>{{ t("Find your stay") }}</span></button>

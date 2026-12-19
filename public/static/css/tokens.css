@@ -390,3 +390,9 @@ html:lang(zh) {
   --viewer-control: rgba(246, 243, 237, 0.14);  /* the viewer's buttons; linen on them reads over 10:1 */
   --viewer-control-hover: rgba(246, 243, 237, 0.26);
 }
+
+/* The search's first step, the country (19 Dec 2026). */
+:root {
+  --country-tick: 22px;                                          /* the square tick on the chosen country */
+  --country-tick-room: calc(var(--space-3) + var(--country-tick)); /* the country's name keeps clear of it */
+}

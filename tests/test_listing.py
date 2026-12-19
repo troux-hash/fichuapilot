@@ -56,15 +56,27 @@ def test_the_admin_counts_the_places_travellers_see(admin):
             conn.run("UPDATE hotels SET is_demo = FALSE WHERE id = :id", {"id": hotel["id"]})
 
 
+def _country_step(page: str) -> str:
+    """The home search's first step since 19 Dec 2026: the countries, before the types of stay."""
+    return page.split('id="where"', 1)[1].split('id="types"', 1)[0]
+
+
+def _soon(step: str, value: str, name: str) -> bool:
+    """A country shown greyed out: its box can't be picked and says it is coming soon."""
+    return bool(re.search(rf'<input type="radio" name="where" value="{value}" disabled>\s*'
+                          rf'<span class="country-pick__name">{name}</span>\s*'
+                          r'<span class="country-pick__status">Coming soon</span>', step))
+
+
 def test_benin_is_coming_soon_in_the_search():
     guest = _client()
-    select = guest.get("/").text.split('id="find-where"', 1)[1].split("</select>", 1)[0]
-    assert '<option value="country:Benin" disabled>Benin · Coming soon</option>' in select
-    names = re.findall(r'<option value="country:([^"]+)"', select)  # the brief's order, every country shown
+    step = _country_step(guest.get("/").text)
+    assert _soon(step, "country:Benin", "Benin")
+    names = re.findall(r'name="where" value="country:([^"]+)"', step)  # the brief's order, every country shown
     assert names == ["Rwanda", "Benin", "Côte d&#39;Ivoire", "Botswana"]
-    # A link that asks for Benin keeps Anywhere chosen; Benin can't be picked until it opens.
-    select = guest.get("/", params={"where": "country:Benin"}).text.split('id="find-where"', 1)[1]
-    assert '<option value="all" selected>' in select.split("</select>", 1)[0]
+    # A link that asks for Benin keeps the open country chosen; Benin can't be picked until it opens.
+    step = _country_step(guest.get("/", params={"where": "country:Benin"}).text)
+    assert re.search(r'value="country:Rwanda"\s+checked', step) and not re.search(r'value="country:Benin"\s+checked', step)
     where = guest.get("/where").text
     benin = where.split('option--soon">', 1)[1].split("</label>", 1)[0]
     assert 'value="country:Benin" disabled' in benin and "Coming soon" in benin
@@ -84,8 +96,7 @@ def test_botswana_is_coming_soon_too():
         botswana = next(c for c in cards if "Botswana" in c)
         assert "Coming soon" in botswana and "Let the wild set the pace." in botswana, path
         assert 'href="/destinations/botswana"' not in page, path
-    select = guest.get("/").text.split('id="find-where"', 1)[1].split("</select>", 1)[0]
-    assert '<option value="country:Botswana" disabled>Botswana · Coming soon</option>' in select
+    assert _soon(_country_step(guest.get("/").text), "country:Botswana", "Botswana")
     assert 'value="country:Botswana" disabled' in guest.get("/where").text
     with db.connect() as conn:
         assert search.where_choice(conn, "country:Botswana", search.where_options(conn, [])) == "all"

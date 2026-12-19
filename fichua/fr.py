@@ -29,7 +29,8 @@ _FR: dict[str, str] = {
     "optional": "facultatif",
     "Edit": "Modifier",
 
-    # Home: what kind of stay
+    # Home: where, then what kind of stay (the country first since 19 Dec 2026)
+    "Where would you like to go?": "Où souhaitez-vous aller ?",
     "What kind of stay are you looking for?": "Quel type de séjour cherchez-vous ?",
     "Pick one or two": "Un ou deux au choix",
     "Hello Fichua, I’m not sure which type of stay suits my trip. Can you help?":
@@ -41,8 +42,8 @@ _FR: dict[str, str] = {
     "We vet the host, handle the booking, secure your payment and show where the money goes.":
         "Nous vérifions l’hôte, gérons la réservation, sécurisons votre paiement et montrons où va l’argent.",
 
-    # When and where
-    "When and where": "Quand et où",
+    # Where and when (the page that edits a search, in its order since 19 Dec 2026)
+    "Where and when": "Où et quand",
     "Where": "Où",
     "When": "Quand",
     "Check-in": "Arrivée",

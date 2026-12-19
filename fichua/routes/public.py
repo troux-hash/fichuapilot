@@ -12,7 +12,7 @@ from ..db import db
 from ..services import (about, app_settings, bookings, catalog, currency, dates, destinations, enquiries, indexnow, kinds, legal,
                         mailer, mobile_money, notify, partners, pawapay, payments, policies, ratelimit, seo,
                         stay_calendar, taxes)
-from ..services.search import by_country, discover, largest_room, where_choice, where_options
+from ..services.search import by_country, country_step, discover, largest_room, where_choice, where_options
 from ..web import base_url, qs, render
 
 router = APIRouter()
@@ -64,6 +64,7 @@ def home(request: Request):
         checks = kinds.checks_by_hotel(conn, [h["id"] for h in hotels])
         options = where_options(conn, [])
         chosen = where_choice(conn, request.query_params.get("where"), options)
+    options, chosen = country_step(options, chosen)  # the search opens with the country (19 Dec 2026)
     # Each kind's tile shows a real photo from a fully checked real place of that kind (design review F05, F06; the
     # five checks include the photos). Until one exists, the kind's own free photo from the region (kinds.py), credited
     # under the tiles. Demo places never stand in.
@@ -156,14 +157,20 @@ def set_language(request: Request, code: str):
 
 @router.get("/where")
 def where(request: Request):
+    """Where and when, in the search's order (19 Dec 2026): the country, the type of stay picked on the home page (with a
+    way back to change it, the rest of the search kept), the dates, then who's coming."""
     picked = _picked(request)
     q = request.query_params
     stay = _stay_from(request)
     with db.connect() as conn:
         options = where_options(conn, picked)
         chosen = where_choice(conn, q.get("where"), options)
+    options, chosen = country_step(options, chosen)
+    home = {"kind": picked, "where": chosen if chosen != "all" else None, "guests": stay.guests, "rooms": stay.rooms}
+    if _dated(request):
+        home.update(check_in=stay.check_in.isoformat(), check_out=stay.check_out.isoformat())
     return render(request, "pages/where.html", picked=picked, options=options, chosen=chosen, stay=stay,
-                  no_dates=q.get("dates") == "any", presets=dates.presets())
+                  no_dates=q.get("dates") == "any", presets=dates.presets(), edit_kinds=qs(home))
 
 
 @router.get("/search")

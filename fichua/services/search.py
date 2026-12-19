@@ -152,6 +152,18 @@ def where_options(conn: Connection, picked: list[str]) -> list[dict]:
     return options
 
 
+def country_step(options: list[dict], chosen: str) -> tuple[list[dict], str]:
+    """The countries as the search's first step (the founder's call, 19 Dec 2026: the country, then the type of stay,
+    then the dates and guests). Every country shows, those coming soon greyed out. Anywhere joins them once a second
+    country is open; until then the one open country is chosen, since it is the same search."""
+    open_now = [o for o in options if o["level"] and not o["soon"]]
+    if len(open_now) > 1:
+        return options, chosen
+    if chosen == "all" and open_now:
+        chosen = open_now[0]["value"]
+    return [o for o in options if o["level"]], chosen
+
+
 def by_country(conn: Connection, where: str | None) -> str | None:
     """Links from before 5 Dec 2026 may name a city ("city:Kigali"); destinations are countries now, so the city's
     country stands in ("country:Rwanda"), or Anywhere for a city with no live place. Other values are kept."""

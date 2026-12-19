@@ -279,15 +279,17 @@
   }
 
   // Home search (December 2026 brief): leave out what wasn't chosen, so the results link stays short ("Anywhere",
-  // no dates). The fields come back on when the page is shown again from the browser's back button.
+  // no dates). Those fields come back on when the page is shown again from the browser's back button; the countries
+  // still coming soon stay disabled (before 19 Dec 2026 this woke them up too, so they could be picked).
   const findForm = $("[data-find]");
   if (findForm) {
+    let skipped = [];
     findForm.addEventListener("submit", () => {
-      $$("input[type=date]", findForm).forEach((d) => { if (!d.value) d.disabled = true; });
-      const where = $("select[name=where]", findForm);
-      if (where && where.value === "all") where.disabled = true;
+      skipped = $$("input[type=date]", findForm).filter((d) => !d.value)
+        .concat($$("input[name=where]:checked", findForm).filter((w) => w.value === "all"));
+      skipped.forEach((el) => { el.disabled = true; });
     });
-    window.addEventListener("pageshow", () => $$("[disabled]", findForm).forEach((el) => { el.disabled = false; }));
+    window.addEventListener("pageshow", () => { skipped.forEach((el) => { el.disabled = false; }); skipped = []; });
     // Phones and tablets: a type of stay picked earlier (back from the results) is brought into the tile row's view.
     const typeRow = $(".type-picks", findForm), picked = $(".type-picks input:checked", findForm);
     if (typeRow && picked && typeRow.scrollWidth > typeRow.clientWidth) {

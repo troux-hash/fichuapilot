@@ -20,7 +20,7 @@ h1, h2, .display { line-height: var(--leading-tight); }
   letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--sand-ink);
 }
 html:lang(zh) :is(.eyebrow, .home-section__eyebrow, .story__eyebrow, .pillar__name, .status-pill, .btn-book,
-  .find__field > label, .find__label, .type-pick__count, .country-card__go, .site-footer__title, .kind-label) { letter-spacing: 0.06em; }
+  .find__field > label, .find__label, .type-pick__count, .country-pick__status, .country-card__go, .site-footer__title, .kind-label) { letter-spacing: 0.06em; }
 .price-figure, .place-price__main, .price-box__main, .money-panel__rows dd { font-variant-numeric: lining-nums tabular-nums; }
 
 /* --- Shapes: square-cut, hairlines, no glow -------------------------------------------------------------------- */
@@ -117,6 +117,49 @@ html:lang(zh) .lead__title { max-width: none; font-size: clamp(2.5rem, 5vw, 4.5r
 @media (min-width: 1080px) and (max-height: 820px) {
   .find { gap: var(--space-5); padding-top: var(--space-5); }
   .type-pick__media { aspect-ratio: 3 / 2; }
+}
+
+/* The country, the search's first step (19 Dec 2026): the countries as boxes, two by two on phones and four across from
+   tablets; on wide laptops beside the question, on one hairline, so the five types still show on the first screen. Chosen:
+   a forest frame and a square tick, like a type. Coming soon: greyed out and not a choice. A link to #find, #where or
+   #types lands below the sticky header. */
+.find, .find__where, .find__types { scroll-margin-top: calc(var(--header-h) + var(--space-3)); }
+.find__where { display: grid; gap: var(--space-3); min-width: 0; }
+.find__where > .find__question { padding-bottom: var(--space-4); border-bottom: 1px solid var(--rule-strong); }
+.country-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.country-pick { position: relative; display: grid; align-content: center; gap: 2px; min-height: var(--row-min);
+  padding: var(--space-2) var(--country-tick-room) var(--space-2) var(--space-3); border: 1px solid var(--color-border-strong);
+  border-radius: 0; background: var(--color-surface); color: var(--color-ink); cursor: pointer;
+  transition: border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
+.country-pick:hover { border-color: var(--color-ink); }
+.country-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.country-pick__name { font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.1; transition: color var(--speed) var(--ease); }
+.country-pick__status { font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; color: var(--sand-ink); }
+.country-pick__status:empty { display: none; }
+.country-pick__tick { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; place-items: center;
+  width: var(--country-tick); height: var(--country-tick); border-radius: var(--radius-tag); background: var(--chip-active-bg);
+  color: var(--chip-active-fg); opacity: 0; transition: opacity var(--speed) var(--ease); }
+.country-pick input:checked ~ .country-pick__tick { opacity: 1; }
+.country-pick input:checked ~ .country-pick__name { color: var(--color-primary); }
+.country-pick:has(input:checked), .country-pick.is-checked { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.country-pick:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+.country-pick--soon, .country-pick--soon:hover { border-color: var(--color-border); background: transparent; color: var(--color-muted); cursor: default; }
+.country-pick--soon .country-pick__status { color: var(--color-muted); }
+/* The dates and guests, without Where since it moved up: the button beside the guests on tablets, and one line on
+   laptops with the button as wide as a date. */
+@media (min-width: 720px) {
+  .country-picks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .find__bar { align-items: end; }
+  .find__bar .find__submit { grid-column: auto; }
+}
+@media (min-width: 1080px) {
+  .find__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr); }
+}
+@media (min-width: 1280px) {  /* wide enough for the four names beside the question, each on one line */
+  .find__where { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--space-6);
+    padding-bottom: var(--space-4); border-bottom: 1px solid var(--rule-strong); }
+  .find__where > .find__question { padding-bottom: 0; border-bottom: 0; }
 }
 
 /* --- 02 · What Fichua is, as a standfirst; the four promises numbered on hairlines ------------------------- */

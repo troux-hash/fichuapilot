@@ -88,15 +88,15 @@ def test_results_live_at_stays_and_old_links_follow():
 def test_destinations_are_offered_by_country_never_by_city():
     city = _place()["city"]
     home = guest.get("/", params={"where": f"city:{city}"}).text  # an old link to a city: its country is chosen
-    picker = home.split('id="find-where"', 1)[1].split("</select>", 1)[0]
-    values = re.findall(r'<option value="([^"]*)"', picker)
-    assert values[0] == "all" and len(values) > 1 and all(v.startswith("country:") for v in values[1:])
-    assert '<option value="country:Rwanda" selected>' in picker and city not in picker
-    unknown = guest.get("/", params={"where": "city:Atlantis"}).text.split('id="find-where"', 1)[1]
-    assert '<option value="all" selected>' in unknown.split("</select>", 1)[0]
+    picker = home.split('id="where"', 1)[1].split('id="types"', 1)[0]  # the search's first step (19 Dec 2026)
+    values = re.findall(r'name="where" value="([^"]*)"', picker)
+    assert len(values) == 4 and all(v.startswith("country:") for v in values)  # Anywhere waits for a second country
+    assert re.search(r'value="country:Rwanda"\s+checked', picker) and city not in picker
+    unknown = guest.get("/", params={"where": "city:Atlantis"}).text.split('id="where"', 1)[1]
+    assert re.search(r'value="country:Rwanda"\s+checked', unknown.split('id="types"', 1)[0])  # the one open country
     where = guest.get("/where", params={"where": f"city:{city}"}).text
     radios = re.findall(r'name="where" value="([^"]*)"', where)
-    assert radios[0] == "all" and len(radios) > 1 and all(v.startswith("country:") for v in radios[1:])
+    assert len(radios) == 4 and all(v.startswith("country:") for v in radios)
     assert re.search(r'value="country:Rwanda"\s+checked', where) and city not in where.split("<main", 1)[1]
     # A place's card and page say its country too, never its town (the founder's call, the same evening). The street
     # address and the map stay under "Where you'll stay", where a guest needs them.
@@ -118,31 +118,34 @@ def test_destinations_are_offered_by_country_never_by_city():
         assert city in page.split('id="location"', 1)[1].split("</section>", 1)[0]
 
 
-def test_the_search_leads_with_the_type_of_stay_then_the_dates():
-    """The owner's calls (5 Dec 2026): the search opens with the question and the five types of stay, each with a large
-    photo and its short line, then the dates, the guests and where. The types appear nowhere else on the page. The
-    phone's search page and the results header read in the same order."""
+def test_the_search_asks_the_country_then_the_type_of_stay_then_the_dates():
+    """The founder's call (19 Dec 2026): the search asks the country first, then the question and the five types of stay
+    (each with a large photo and its short line, as since 5 Dec), then the dates and the guests. The types appear nowhere
+    else on the page. Where and when, and the results' heading and chips, read in the same order."""
     home = guest.get("/", params={"kind": "water"}).text
     form = home.split('id="find"', 1)[1].split("</form>", 1)[0]
-    assert form.index("What kind of stay are you looking for?") < form.index('name="kind"')
+    assert form.index("Where would you like to go?") < form.index('name="where"') < form.index(
+        "What kind of stay are you looking for?") < form.index('name="kind"')
     assert form.count('class="type-pick__line"') == 5 and home.split("</form>", 1)[1].count("type-pick") == 0
     assert len(re.findall(r'name="kind" value="[^"]+"', form)) == 5 and re.search(r'value="water"\s+checked', form)
     assert form.count('class="type-pick__media"') == 5 and "<details" not in form
-    spots = [form.index(m) for m in ('name="kind"', 'id="find-in"', 'id="find-out"', 'name="guests"',
-                                     'id="find-where"', 'type="submit"')]
+    spots = [form.index(m) for m in ('name="where"', 'name="kind"', 'id="find-in"', 'id="find-out"', 'name="guests"',
+                                     'type="submit"')]
     assert spots == sorted(spots)
+    assert "<select" not in form and 'id="find-where"' not in form  # Where left the bar for the first step
     where = guest.get("/where").text
-    assert "<title>When and where" in where
-    assert where.index('id="when-label"') < where.index('id="who-label"') < where.index('id="where-label"')
+    assert "<title>Where and when" in where
+    order = [where.index(f'id="{i}-label"') for i in ("where", "kind", "when", "who")]
+    assert order == sorted(order)
     stay = {"kind": "eco", "where": "country:Rwanda", "guests": 2,
             "check_in": (date.today() + timedelta(days=30)).isoformat(),
             "check_out": (date.today() + timedelta(days=33)).isoformat()}
     results = guest.get("/stays", params=stay).text
     title = results.split('class="results-title"', 1)[1].split("</h1>", 1)[0].split(" · ")
-    assert len(title) == 4 and "Rwanda" in title[3] and "Rwanda" not in title[2]
+    assert len(title) == 4 and title[1] == "Rwanda" and "Rwanda" not in title[2] + title[3]
     chips = results.split('aria-label="Your search"', 1)[1].split("</div>", 1)[0]
     labels = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r'<a class="chip"[^>]*>(.*?)</a>', chips, re.S)]
-    assert len(labels) == 4 and labels[1] == title[2].strip() and "2 guests" in labels[2] and "Rwanda" in labels[3]
+    assert len(labels) == 4 and labels[0] == "Rwanda" and labels[1].lower() == title[2].strip() and "2 guests" in labels[3]
 
 
 def test_explore_shows_every_country_with_real_counts_only():
