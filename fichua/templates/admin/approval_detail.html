@@ -71,7 +71,7 @@
         <input id="{{ p.field }}" name="{{ p.field }}" value="{{ hotel[p.field] or '' }}" maxlength="200" placeholder="{{ p.name.en }}: {{ {'people': 'e.g. 6 staff from Rubavu (seen 12 Nov 2026)', 'place': 'e.g. solar hot water (seen 12 Nov 2026)', 'money': 'e.g. buys coffee from 12 neighbouring farms (receipts seen 12 Nov 2026)'}[p.id] }}">
         {% endfor %}
       </div>
-      <label class="toggle-row"><span><strong>Demo place</strong><br><span class="muted small">Shown to explain Fichua, not a real listing: labelled “Demo place”, never “Reviewed”.</span></span>
+      <label class="toggle-row"><span><strong>Demo place</strong>{% if hotel.demo %} <span class="badge badge--warning">Hidden from travellers</span>{% endif %}<br><span class="muted small">Hidden from travellers everywhere: search, destination pages and the place’s own page. Only for examples and tests, never for a real place.</span></span>
         <input type="checkbox" name="is_demo" value="1" {% if hotel.demo %}checked{% endif %}></label>
       <div class="form-actions"><span class="muted small">Leave a date empty for a check not done yet. Approval needs the WhatsApp check.</span><button class="btn btn-primary" type="submit">Save</button></div>
     </form>
@@ -162,7 +162,7 @@
     {# A live hotel was approved already: what Fichua can still change is its commission and whether guests see it. #}
     <form class="panel panel-pad" method="post" action="/admin/approvals/{{ hotel.id }}" style="display:grid;gap:var(--space-4)">
       <h2>Live hotel</h2>
-      <p class="muted small" style="margin:0">{% if hotel.is_active %}Guests can find and book it.{% else %}Hidden: guests can't find or book it. Existing bookings stay.{% endif %}</p>
+      <p class="muted small" style="margin:0">{% if hotel.demo %}Hidden: “Demo place” is ticked, so guests can't find or book it. Untick it and save to show it.{% elif hotel.is_active %}Guests can find and book it.{% else %}Hidden: guests can't find or book it. Existing bookings stay.{% endif %}</p>
       <div class="field"><label for="commission">Commission for this hotel</label>
         <div class="money-input"><input id="commission" name="commission" inputmode="decimal" value="{{ '%g'|format(hotel.commission_pct) if hotel.commission_pct is not none else default_commission }}"><span>%</span></div>
         <span class="hint">Default is {{ default_commission }}% (Settings). New bookings use the new rate.</span></div>

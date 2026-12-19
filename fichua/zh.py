@@ -238,6 +238,10 @@ _ZH: dict[str, str] = {
     'Awaiting payment': '待付款',
     'Cancelled': '已取消',
     'refunded': '已退款',
+    # After cancelling (routes/public.py; the mobile money one is under "Mobile money through PawaPay")
+    'Your booking is cancelled.': '您的预订已取消。',
+    'Your booking is cancelled and your payment is being refunded. Refunds reach your card in 5 to 10 working days.':
+        '您的预订已取消，款项正在退款中。退款将在 5 到 10 个工作日内退回您的银行卡。',
     'from {time}': '{time} 起',
     'until {time}': '{time} 前',
     'Paid': '已付款',

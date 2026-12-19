@@ -241,6 +241,11 @@ _FR: dict[str, str] = {
     "Awaiting payment": "En attente de paiement",
     "Cancelled": "Annulée",
     "refunded": "remboursée",
+    # After cancelling (routes/public.py; the mobile money one is under "Mobile money through PawaPay")
+    "Your booking is cancelled.": "Votre réservation est annulée.",
+    "Your booking is cancelled and your payment is being refunded. Refunds reach your card in 5 to 10 working days.":
+        "Votre réservation est annulée et votre paiement est en cours de remboursement. Le remboursement arrive sur "
+        "votre carte sous 5 à 10 jours ouvrés.",
     "from {time}": "à partir de {time}",
     "until {time}": "jusqu’à {time}",
     "Paid": "Payé",
