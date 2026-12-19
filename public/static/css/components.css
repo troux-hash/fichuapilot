@@ -1040,6 +1040,8 @@ html:lang(zh) .status-pill { letter-spacing: 0.04em; }
 .country-card--3 .status-pill, .country-hero--cote-d-ivoire .status-pill { color: var(--sand); }
 .country-card--soon { background: var(--color-surface-2); color: var(--color-muted); border: 1px solid var(--color-border); cursor: default; }
 .country-card--soon:hover { transform: none; box-shadow: none; }
+/* A country coming soon with an introduction (Botswana, 19 Dec 2026) leads to its page: still greyed, but a link. */
+a.country-card--soon, a.option--soon { cursor: pointer; }
 .country-card--soon .status-pill, .country-hero--benin .status-pill, .country-hero--botswana .status-pill { color: var(--color-muted); }
 
 /* 08 · Our Story, on forest: the mark, the brief's manifesto, the founder's words */

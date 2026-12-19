@@ -41,6 +41,9 @@ UPDATED.update(dict.fromkeys(("/", "/about", "/how-it-works", "/partners"), "202
 UPDATED["/stays"] = "2026-12-15"
 # The search asks the country first (19 Dec 2026): the home page's new question, and the results' heading in that order.
 UPDATED.update(dict.fromkeys(("/", "/stays"), "2026-12-19"))
+# The countries in the founder's order, Rwanda, Botswana, Benin, Côte d'Ivoire (19 Dec 2026): the home page,
+# Destinations and each country's "Other destinations"; Botswana's own page gained its introduction and description.
+UPDATED.update(dict.fromkeys(("/destinations", *(destinations.path(c) for c in destinations.COUNTRIES)), "2026-12-19"))
 # Search engines and AI assistants, named so it is plain that they are welcome (14 Dec 2026): search, answers and
 # training. They share the one group of rules with every other crawler, so the private paths stay private for them too.
 CRAWLERS = ["Googlebot", "Bingbot", "Google-Extended", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot",

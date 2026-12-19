@@ -452,6 +452,7 @@ _ZH: dict[str, str] = {
     'Life is better together.': '在一起，生活更美好。',
     'Let the wild set the pace.': '让荒野定下您的节奏。',
     'See the places': '查看住处',
+    'About the country': '了解这个国家',
     'Good should travel.': '美好，值得远行。',
     'Trust in the good. We believe in people, their kindness, curiosity and ability to make meaningful things happen.': '相信美好。我们相信人，相信他们的善意、好奇心，以及让有意义的事情发生的能力。',
     'We connect travellers with the people who make places special. We trust our hosts to welcome them, work to earn travellers’ trust, and invite them to participate in something meaningful. When people thrive, places thrive.': '我们把旅行者和让一个地方与众不同的人连接在一起。我们相信房东会热情接待他们；我们努力赢得旅行者的信任，并邀请他们参与有意义的事。人们兴旺，地方也随之兴旺。',

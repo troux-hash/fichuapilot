@@ -453,6 +453,7 @@ _PT: dict[str, str] = {
     'Life is better together.': 'A vida é melhor juntos.',
     'Let the wild set the pace.': 'Deixe a natureza selvagem ditar o ritmo.',
     'See the places': 'Ver as acomodações',
+    'About the country': 'Conheça o país',
     'Good should travel.': 'O que é bom merece viajar.',
     'Trust in the good. We believe in people, their kindness, curiosity and ability to make meaningful things happen.': 'Confiar no que é bom. Acreditamos nas pessoas, na sua gentileza, na sua curiosidade e na sua capacidade de fazer coisas significativas acontecerem.',
     'We connect travellers with the people who make places special. We trust our hosts to welcome them, work to earn travellers’ trust, and invite them to participate in something meaningful. When people thrive, places thrive.': 'Conectamos viajantes às pessoas que tornam os lugares especiais. Confiamos nos nossos anfitriões para recebê-los, trabalhamos para conquistar a confiança dos viajantes e os convidamos a participar de algo significativo. Quando as pessoas prosperam, os lugares prosperam.',

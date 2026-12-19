@@ -1,6 +1,6 @@
 """What travellers see (8 Dec 2026): only places the team approved, never a demo place; Benin (and Botswana since
-9 Dec) greyed out as "Coming soon" while Rwanda and Côte d'Ivoire onboard their first hosts; the motto under the logo
-on every page."""
+9 Dec, Côte d'Ivoire since 14 Dec) greyed out as "Coming soon" while Rwanda onboards its first hosts; the motto under
+the logo on every page."""
 from __future__ import annotations
 
 import re
@@ -72,13 +72,14 @@ def test_benin_is_coming_soon_in_the_search():
     guest = _client()
     step = _country_step(guest.get("/").text)
     assert _soon(step, "country:Benin", "Benin")
-    names = re.findall(r'name="where" value="country:([^"]+)"', step)  # the brief's order, every country shown
-    assert names == ["Rwanda", "Benin", "Côte d&#39;Ivoire", "Botswana"]
+    names = re.findall(r'name="where" value="country:([^"]+)"', step)  # the founder's order (19 Dec 2026), all shown
+    assert names == ["Rwanda", "Botswana", "Benin", "Côte d&#39;Ivoire"]
     # A link that asks for Benin keeps the open country chosen; Benin can't be picked until it opens.
     step = _country_step(guest.get("/", params={"where": "country:Benin"}).text)
     assert re.search(r'value="country:Rwanda"\s+checked', step) and not re.search(r'value="country:Benin"\s+checked', step)
     where = guest.get("/where").text
-    benin = where.split('option--soon">', 1)[1].split("</label>", 1)[0]
+    labels = [o.split("</label>", 1)[0] for o in where.split('option--soon">')[1:]]
+    benin = next(o for o in labels if 'value="country:Benin"' in o)  # after Botswana since 19 Dec 2026
     assert 'value="country:Benin" disabled' in benin and "Coming soon" in benin
     assert "Each destination, with how many places match." in where
     with db.connect() as conn:
@@ -88,14 +89,14 @@ def test_benin_is_coming_soon_in_the_search():
 
 
 def test_botswana_is_coming_soon_too():
-    """Botswana joins as coming soon (9 Dec 2026): shown like Benin, never a link or a choice, not open to hosts yet."""
+    """Botswana joins as coming soon (9 Dec 2026): greyed out, never a choice in the search, not open to hosts yet.
+    Since 19 Dec 2026 its card leads to its page, which introduces the country (the founder's request)."""
     guest = _client()
     for path in ("/", "/destinations"):
         page = guest.get(path).text
-        cards = [c.split("</div>", 1)[0] for c in page.split('country-card--soon">')[1:]]
-        botswana = next(c for c in cards if "Botswana" in c)
-        assert "Coming soon" in botswana and "Let the wild set the pace." in botswana, path
-        assert 'href="/destinations/botswana"' not in page, path
+        card = page.split('country-card--soon" href="/destinations/botswana">', 1)[1].split("</a>", 1)[0]
+        assert "Coming soon" in card and "Let the wild set the pace." in card, path
+        assert "About the country" in card and "Explore" not in card and "See the places" not in card, path
     assert _soon(_country_step(guest.get("/").text), "country:Botswana", "Botswana")
     assert 'value="country:Botswana" disabled' in guest.get("/where").text
     with db.connect() as conn:

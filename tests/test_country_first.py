@@ -1,7 +1,7 @@
 """The search asks the country first (the founder's call, 19 Dec 2026): where, then the type of stay, then the dates
 and guests, on the home page, on Where and when, in the results' heading and chips, and from a country's page, in all
-four languages. Rwanda is the one country with places; Benin, Côte d'Ivoire and Botswana show greyed out as coming
-soon. Search links from before keep working."""
+four languages. Rwanda is the one country with places; Botswana, Benin and Côte d'Ivoire show greyed out as coming
+soon, in the founder's order (19 Dec 2026). Search links from before keep working."""
 import html
 import re
 from pathlib import Path
@@ -65,7 +65,7 @@ def test_every_country_shows_and_only_rwanda_can_be_picked():
         assert [b["value"] for b in boxes] == [f"country:{c['name']}" for c in destinations.COUNTRIES], lang
         for b, c in zip(boxes, destinations.COUNTRIES):
             assert b["name"] == say(lang, c["name"]).replace("'", "’"), (lang, b)
-            if c.get("soon"):  # Benin, Côte d'Ivoire, Botswana: greyed out, not a choice
+            if c.get("soon"):  # Botswana, Benin, Côte d'Ivoire: greyed out, not a choice
                 assert b["soon"] and b["disabled"] and not b["checked"] and b["status"] == say(lang, "Coming soon"), (lang, b)
             else:  # Rwanda, the one open country: chosen, with its places counted
                 assert not b["soon"] and not b["disabled"] and b["checked"] and b["status"], (lang, b)
@@ -75,12 +75,12 @@ def test_every_country_shows_and_only_rwanda_can_be_picked():
 def _options(open_now: set) -> list[dict]:
     rows = [{"value": "all", "country": None, "level": 0, "soon": False, "count": 9}]
     return rows + [{"value": f"country:{c}", "country": c, "level": 1, "soon": c not in open_now, "count": 3}
-                   for c in ("Rwanda", "Benin", "Côte d'Ivoire", "Botswana")]
+                   for c in ("Rwanda", "Botswana", "Benin", "Côte d'Ivoire")]
 
 
 def test_anywhere_joins_the_countries_once_a_second_one_opens():
     picks, chosen = search.country_step(_options({"Rwanda"}), "all")
-    assert [o["value"] for o in picks] == ["country:Rwanda", "country:Benin", "country:Côte d'Ivoire", "country:Botswana"]
+    assert [o["value"] for o in picks] == ["country:Rwanda", "country:Botswana", "country:Benin", "country:Côte d'Ivoire"]
     assert chosen == "country:Rwanda"  # Anywhere and Rwanda are the same search today
     picks, chosen = search.country_step(_options({"Rwanda", "Benin"}), "all")
     assert picks[0]["value"] == "all" and len(picks) == 5 and chosen == "all"

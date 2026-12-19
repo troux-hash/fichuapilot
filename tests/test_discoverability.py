@@ -186,12 +186,15 @@ def test_public_pages_have_their_own_description():
     assert {d: p for d, p in found.items() if len(p) > 1} == {}
 
 
-def test_rwanda_introduces_itself_and_soon_countries_do_not():
-    page = unescape(get("/destinations/rwanda").text)
-    intro = page.split('class="place-section country-intro"', 1)[1].split("</section>", 1)[0]
-    words = len(re.sub(r"<[^>]+>", " ", intro).split())
-    assert "Rwanda, the land of a thousand hills" in intro and 150 <= words <= 300, words
-    assert "Our team reviews every place before it can take bookings." in intro
-    for slug in ("benin", "cote-d-ivoire", "botswana"):
+def test_rwanda_and_botswana_introduce_themselves_and_the_other_soon_countries_do_not():
+    """Rwanda since 14 Dec 2026; Botswana, still coming soon, since 19 Dec 2026 (the founder's request)."""
+    for slug, title in (("rwanda", "Rwanda, the land of a thousand hills"),
+                        ("botswana", "Botswana, where the Kalahari meets the Okavango")):
+        page = unescape(get(f"/destinations/{slug}").text)
+        intro = page.split('class="place-section country-intro"', 1)[1].split("</section>", 1)[0]
+        words = len(re.sub(r"<[^>]+>", " ", intro).split())
+        assert title in intro and 150 <= words <= 300, (slug, words)
+        assert "Our team reviews every place before it can take bookings." in intro
+    for slug in ("benin", "cote-d-ivoire"):
         assert "country-intro" not in get(f"/destinations/{slug}").text
     assert "Le Rwanda, pays des mille collines" in unescape(get("/destinations/rwanda", "fr").text)

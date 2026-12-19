@@ -5,7 +5,7 @@
 {% set within = t(country.within) %}
 {% block title %}{{ t("Independent hotels and lodges {in_country}", in_country=within) }} · {{ app_name }}{% endblock %}
 {% block meta %}
-<meta name="description" content="{{ t(country.line) }} {{ t('Independent hotels and lodges {in_country}, checked by our team. Talk to your host, pay securely, see every fee.', in_country=within) }}">
+<meta name="description" content="{% if country.meta %}{{ pick(country.meta) }}{% else %}{{ t(country.line) }} {{ t('Independent hotels and lodges {in_country}, checked by our team. Talk to your host, pay securely, see every fee.', in_country=within) }}{% endif %}">
 <meta property="og:site_name" content="{{ app_name }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ canonical }}">
@@ -29,13 +29,13 @@
 </section>
 
 <div class="container container--wide country-page">
-  {# A country open to travellers introduces itself (14 Dec 2026): its lasting geography and what Fichua looks for
-     there (services/destinations.py), never seasons, prices, visas or advice. #}
+  {# A country introduces itself (14 Dec 2026; Botswana while still coming soon, 19 Dec 2026): its lasting geography
+     and what Fichua looks for there (services/destinations.py), never seasons, prices, visas or advice. #}
   {# The introduction beside the practical facts on laptops (15 Dec 2026), so the page doesn't run down one narrow
      column with the right half empty. #}
-  <div class="country-page__top{% if country.intro and not country.soon %} has-intro{% endif %}">
+  <div class="country-page__top{% if country.intro %} has-intro{% endif %}">
   <div class="country-page__main">
-  {% if country.intro and not country.soon %}
+  {% if country.intro %}
   <section class="place-section country-intro" aria-labelledby="intro-title">
     <h2 id="intro-title">{{ pick(country.intro.title) }}</h2>
     <div class="faq__open">
@@ -90,7 +90,7 @@
   <nav class="place-section country-others" aria-label="{{ t('Other destinations') }}">
     <h2>{{ t("Other destinations") }}</h2>
     <div class="options">
-      {% for o in others %}{% if o.soon %}<div class="option option--soon"><span class="option__stack"><span>{{ t(o.name)|replace("'", "’") }}</span><span class="small">{{ t(o.line) }}</span></span><span class="option__count">{{ t("Coming soon") }}</span></div>{% else %}<a class="option" href="/destinations/{{ o.slug }}"><span class="option__stack"><span>{{ t(o.name)|replace("'", "’") }}</span><span class="muted small">{{ t(o.line) }}</span></span><span aria-hidden="true">→</span></a>{% endif %}{% endfor %}
+      {% for o in others %}{% if o.soon and not o.intro %}<div class="option option--soon"><span class="option__stack"><span>{{ t(o.name)|replace("'", "’") }}</span><span class="small">{{ t(o.line) }}</span></span><span class="option__count">{{ t("Coming soon") }}</span></div>{% elif o.soon %}<a class="option option--soon" href="/destinations/{{ o.slug }}"><span class="option__stack"><span>{{ t(o.name)|replace("'", "’") }}</span><span class="small">{{ t(o.line) }}</span></span><span class="option__count">{{ t("Coming soon") }}</span></a>{% else %}<a class="option" href="/destinations/{{ o.slug }}"><span class="option__stack"><span>{{ t(o.name)|replace("'", "’") }}</span><span class="muted small">{{ t(o.line) }}</span></span><span aria-hidden="true">→</span></a>{% endif %}{% endfor %}
     </div>
   </nav>
 </div>

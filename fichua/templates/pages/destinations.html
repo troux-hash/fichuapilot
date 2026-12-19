@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% import "components/ui.html" as ui with context %}
-{% block title %}{{ t("Destinations") }}: {{ t("Rwanda") }}, {{ t("Benin") }}, {{ t("Côte d'Ivoire")|replace("'", "’") }}, {{ t("Botswana") }} · {{ app_name }}{% endblock %}
+{% block title %}{{ t("Destinations") }}: {{ t("Rwanda") }}, {{ t("Botswana") }}, {{ t("Benin") }}, {{ t("Côte d'Ivoire")|replace("'", "’") }} · {{ app_name }}{% endblock %}
 {% block meta %}
 <meta name="description" content="{{ t('Four countries. Endless reasons to go.') }} {{ pick(about.WHERE) }}">
 <meta property="og:site_name" content="{{ app_name }}">

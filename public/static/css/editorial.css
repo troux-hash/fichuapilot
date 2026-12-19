@@ -195,6 +195,8 @@ a.country-card:hover .country-card__name { color: var(--color-primary); font-sty
 .country-card--soon { border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--color-muted); }
 .country-card--soon .country-card__name { color: var(--color-muted); }
 .country-card.country-card--soon .status-pill { color: var(--color-muted); }
+.country-card.country-card--soon .country-card__go { color: var(--color-muted); }
+a.country-card.country-card--soon:hover .country-card__go { color: var(--color-primary); }
 @media (min-width: 900px) {
   .country-card { grid-template-columns: minmax(0, 4fr) minmax(0, 2.3fr) minmax(0, 4.4fr) minmax(0, 2.2fr); padding: var(--space-4) 0; }
   .country-card__go { justify-self: end; }
@@ -428,6 +430,7 @@ html.viewer-open { overflow: hidden; }
 .country-others .option__stack > span:first-child { font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.05; }
 .country-others .option__stack > .small { font-family: var(--font-display); font-style: italic; font-size: var(--text-md); }
 .country-others .option--soon, .country-others .option--soon .option__stack > span:first-child { color: var(--color-muted); }
+.country-others a.option--soon:hover .option__stack > span:first-child { color: var(--color-primary); }
 .country-others .option__count { font-size: var(--text-label); font-weight: var(--weight-label); letter-spacing: var(--tracking-label); text-transform: uppercase; }
 html:lang(zh) .country-others .option__stack > .small { font-style: normal; }
 
