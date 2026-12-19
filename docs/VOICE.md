@@ -4,7 +4,8 @@ Written 27 Nov 2026, with the site-wide copy rewrite. Use it for every new sente
 
 ## Who reads us, and when
 
-Travellers decide in steps: **what kind of stay → where and when → which place → can I trust it → book**.
+Travellers decide in steps: **where (the country) → what kind of stay → when and how many → which place → can I
+trust it → book** (the country first since 19 Dec 2026, the founder's call; the kind of stay led before).
 Each page answers the question of its step, and nothing else. The doubt that stops a booking (the total,
 the fee, the refund, "is this real?") is answered where it comes up, in one sentence.
 
@@ -64,8 +65,9 @@ cost, what do I keep control of, how much work is it.
 ## Search and sharing
 
 Page titles lead with what people type into a search engine; a place is "Name, City"; results are "Type of stay ·
-Where". The home page puts the brand first, since people look for Fichua by name: "Fichua – Independent boutique
-hotels & lodges in Africa". Titles stay under 60 characters and descriptions under 160, in every language.
+Where" (the results' own heading and chips follow the search: the country first). The home page puts the brand
+first, since people look for Fichua by name: "Fichua – Independent boutique hotels & lodges in Africa". Titles stay
+under 60 characters and descriptions under 160, in every language.
 
 **The definition** (the founder, 14 Dec 2026), word for word wherever Fichua says what it is (the home page, About,
 Help, the Organization data, /facts and /llms.txt; off-site profiles too): "Fichua is a safe, secure and transparent
