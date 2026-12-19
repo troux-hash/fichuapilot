@@ -45,14 +45,25 @@ def test_a_demo_place_is_never_listed():
 
 
 def test_pilot_notice_while_payments_are_tests():
+    """While payments are tests every traveller page says so: "Beta" since 19 Dec 2026 (the founder's words), never
+    "Test mode"; beside the pay button it still says that no money is taken and no stay is booked."""
     home = guest.get("/").text
-    assert "pilot-strip" in home and "Test mode" in home and "Bookings aren’t real yet" in home
+    assert "pilot-strip" in home and "<strong>Beta</strong>" in home and "We’re currently beta testing." in home
+    assert "Test mode" not in home and "aren’t real yet" not in home
+    words = {"fr": ("Bêta", "Nous sommes actuellement en phase de test bêta."), "zh": ("公测", "我们目前正处于公测阶段。"),
+             "pt": ("Beta", "No momento, estamos em fase de testes beta.")}
+    for lang, (label, line) in words.items():
+        page = TestClient(app).get("/", params={"lang": lang}).text
+        assert f"<strong>{label}</strong><span>{line}</span>" in page, lang
+        assert not any(old in page for old in ("Mode test", "测试模式", "Modo de teste")), lang
     hotel = _live()[0]
     page = guest.get(f"/hotels/{hotel['id']}", params=STAY).text
     rooms = re.findall(r'href="/book\?([^"]+)"', page)
     if rooms:
         checkout = guest.get("/book?" + rooms[0].replace("&amp;", "&")).text
         assert "pilot-banner" in checkout and "pilot-strip" not in checkout  # one notice, beside the pay button
+        assert "We’re currently beta testing: no money is taken and no stay is booked." in checkout
+        assert "Test mode" not in checkout
         assert "Mobile money" in checkout and "Coming soon" in checkout and 'value="card" checked' in checkout
 
 

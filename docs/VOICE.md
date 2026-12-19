@@ -54,7 +54,7 @@ cost, what do I keep control of, how much work is it.
 | Fichua reference | booking code, PNR | référence Fichua | Fichua 预订号 | código Fichua |
 | total price, all-in | rate, from-price | prix total, tout compris | 总价、全包价格 | preço total, com tudo incluído |
 | Fichua’s fee | commission, service charge | commission de Fichua | Fichua 佣金 | comissão da Fichua |
-| Test mode | pilot, sandbox, demo | Mode test | 测试模式 | Modo de teste |
+| Beta: “We’re currently beta testing” (since 19 Dec 2026, the founder’s words) | Test mode, pilot, sandbox, demo | Bêta : « Nous sommes actuellement en phase de test bêta » | 公测：我们目前正处于公测阶段 | Beta: “No momento, estamos em fase de testes beta” |
 | Inspected in person, Verified remotely (the seals, since 5 Dec 2026), the five checks | vetted, certified, Fichua Verified | Inspecté sur place, Vérifié à distance, les cinq contrôles | 实地检查、远程核验、五项核查 | Inspecionado pessoalmente, Verificado a distância, as cinco verificações |
 | Help & contact; "We are here to help." (the brief's line, word for word) | support centre, FAQ | Aide et contact ; « Nous sommes là pour vous aider. » | 帮助与联系；“我们在这里为您提供帮助。” | Ajuda e contato; "Estamos aqui para ajudar." |
 | The pillars: Book · Hotels & stays; Explore · Destinations; Connect · Meet the hosts (since 5 Dec 2026). A country's name keeps its own little word in each language: "in Rwanda" is translated whole | Discover, Community | Réserver · Hôtels et séjours ; Explorer · Destinations ; Rencontrer · Nos hôtes (au Rwanda, au Bénin, en Côte d’Ivoire) | 预订 · 酒店与民宿；探索 · 目的地；交流 · 认识房东 | Reservar · Hotéis e estadias; Explorar · Destinos; Conectar · Conheça os anfitriões (em Ruanda, no Benin, na Costa do Marfim); a named host is "quem recebe você", never a gendered anfitrião |

@@ -96,8 +96,9 @@
     </div>
   </header>
   {% endblock %}
-  {# While payments are tests, every traveller page says so (design review F03). Pages with their own notice override this. #}
-  {% block pilot %}{% if is_pilot() %}<div class="pilot-strip" role="note"><div class="container container--wide"><strong>{{ t("Test mode") }}</strong><span>{{ t("Bookings aren’t real yet, and no money is taken.") }}</span></div></div>{% endif %}{% endblock %}
+  {# While payments are tests, every traveller page says so (design review F03): "Beta, we're currently beta testing"
+     since 19 Dec 2026 (the founder's words), in place of "Test mode". Pages with their own notice override this. #}
+  {% block pilot %}{% if is_pilot() %}<div class="pilot-strip" role="note"><div class="container container--wide"><strong>{{ t("Beta") }}</strong><span>{{ t("We’re currently beta testing.") }}</span></div></div>{% endif %}{% endblock %}
   <main id="main">{% block content %}{% endblock %}</main>
   {% block footer %}
   {% import "components/trust.html" as trust with context %}

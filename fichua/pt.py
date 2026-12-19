@@ -3,7 +3,7 @@
 Written 29 Nov 2026 for travellers from Brazil and the Portuguese-speaking world (Brazil and Benin share a long
 history): plain, warm and exact about money and bookings, in the voice of docs/VOICE.md. Vocabulary: anfitrião
 host · acomodação place · tipo de estadia type of stay · reserva booking · código Fichua reference · comissão
-da Fichua fee · Modo de teste · as cinco verificações. "A Fichua" is feminine, like "a empresa".
+da Fichua fee · Beta (formerly Modo de teste) · as cinco verificações. "A Fichua" is feminine, like "a empresa".
 """
 from __future__ import annotations
 
@@ -362,9 +362,10 @@ _PT: dict[str, str] = {
     'Find, change or cancel it': 'Encontrar, alterar ou cancelar',
     'For independent hotels and lodges': 'Para hotéis e lodges independentes',
     'All-in prices, in US dollars.': 'Preços com tudo incluído, em dólares americanos.',
-    'Test mode': 'Modo de teste',
-    'Bookings aren’t real yet, and no money is taken.': 'As reservas ainda não são reais, e nenhum valor é cobrado.',
-    'No money is taken and no stay is booked.': 'Nenhum valor é cobrado e nenhuma estadia é reservada.',
+    'Beta': 'Beta',
+    'We’re currently beta testing.': 'No momento, estamos em fase de testes beta.',
+    'We’re currently beta testing: no money is taken and no stay is booked.':
+        'No momento, estamos em fase de testes beta: nenhum valor é cobrado e nenhuma estadia é reservada.',
     'Our team reviews every place before it can take bookings, and Stripe processes every payment securely.': 'Nossa equipe revisa cada acomodação antes que ela possa receber reservas, e a Stripe processa cada pagamento com segurança.',
     'Type of stay': 'Tipo de estadia',
     'All types of stay': 'Todos os tipos de estadia',

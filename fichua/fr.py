@@ -387,9 +387,10 @@ _FR: dict[str, str] = {
     "Find, change or cancel it": "La retrouver, la modifier ou l’annuler",
     "For independent hotels and lodges": "Pour les hôtels et lodges indépendants",
     "All-in prices, in US dollars.": "Prix tout compris, en dollars américains.",
-    "Test mode": "Mode test",
-    "Bookings aren’t real yet, and no money is taken.": "Les réservations ne sont pas encore réelles, et aucun argent n’est débité.",
-    "No money is taken and no stay is booked.": "Aucun argent n’est débité et aucun séjour n’est réservé.",
+    "Beta": "Bêta",
+    "We’re currently beta testing.": "Nous sommes actuellement en phase de test bêta.",
+    "We’re currently beta testing: no money is taken and no stay is booked.":
+        "Nous sommes actuellement en phase de test bêta : aucun argent n’est débité et aucun séjour n’est réservé.",
     "Our team reviews every place before it can take bookings, and Stripe processes every payment securely.": "Notre équipe examine chaque lieu avant qu’il puisse recevoir des réservations, et Stripe traite chaque paiement en toute sécurité.",
     "Type of stay": "Type de séjour",
     "All types of stay": "Tous les types de séjour",

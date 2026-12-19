@@ -41,6 +41,7 @@ def test_french_counts_zero_as_singular():
     assert [i18n.tn(n, "1 place", "{n} places") for n in (0, 1, 2)] == ["0 places", "1 place", "2 places"]
 
 
-def test_the_test_mode_notice_is_one_label_and_one_fact():
+def test_the_beta_notice_is_one_label_and_one_fact():
+    """"Beta, we're currently beta testing" since 19 Dec 2026 (the founder's words), in place of "Test mode"."""
     home = guest.get("/").text
-    assert "<strong>Test mode</strong><span>Bookings aren’t real yet, and no money is taken.</span>" in home
+    assert "<strong>Beta</strong><span>We’re currently beta testing.</span>" in home and "Test mode" not in home

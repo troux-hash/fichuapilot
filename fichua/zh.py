@@ -2,7 +2,7 @@
 
 Written 29 Nov 2026 for travellers from mainland China and the Chinese-speaking world: plain, warm and exact
 about money and bookings, in the voice of docs/VOICE.md. Vocabulary: 房东 host · 住处 place · 住宿类型 type of
-stay · 预订 booking · Fichua 预订号 reference · Fichua 佣金 fee · 测试模式 test mode · 五项核查 the five checks.
+stay · 预订 booking · Fichua 预订号 reference · Fichua 佣金 fee · 公测 beta (formerly 测试模式 test mode) · 五项核查 the five checks.
 Fichua stays Fichua; full-width punctuation; 您 throughout; a space between Chinese and Latin words or numbers.
 """
 from __future__ import annotations
@@ -361,9 +361,9 @@ _ZH: dict[str, str] = {
     'Find, change or cancel it': '查找、更改或取消',
     'For independent hotels and lodges': '面向独立酒店与民宿',
     'All-in prices, in US dollars.': '全包价格，以美元计。',
-    'Test mode': '测试模式',
-    'Bookings aren’t real yet, and no money is taken.': '预订暂不生效，也不会扣款。',
-    'No money is taken and no stay is booked.': '不会扣款，也不会预订任何住宿。',
+    'Beta': '公测',
+    'We’re currently beta testing.': '我们目前正处于公测阶段。',
+    'We’re currently beta testing: no money is taken and no stay is booked.': '我们目前正处于公测阶段：不会扣款，也不会预订任何住宿。',
     'Our team reviews every place before it can take bookings, and Stripe processes every payment securely.': '每个住处在接受预订前都经过我们团队的审核，每笔付款都由 Stripe 安全处理。',
     'Type of stay': '住宿类型',
     'All types of stay': '所有住宿类型',

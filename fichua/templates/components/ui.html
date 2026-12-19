@@ -206,9 +206,11 @@
 {%- elif sentence %}{{ t("Pay by Visa card. Mobile money is coming soon.") }}{% else %}{{ t("Visa card. Mobile money is coming soon.") }}{% endif %}
 {%- endmacro %}
 
-{# Payments are tests until Stripe's live keys are in: every page that takes or confirms a booking says so (F03). #}
+{# Payments are tests until Stripe's live keys are in: every page that takes or confirms a booking says so (F03). Since
+   19 Dec 2026 it says "Beta" (the founder's words, in place of "Test mode"), and still that no money is taken and no
+   stay is booked, beside the pay button: a real card can't be charged until then. #}
 {% macro pilot_banner() %}
-{% if is_pilot() %}<div class="pilot-banner" role="note"><strong>{{ t("Test mode") }}</strong> <span>{{ t("No money is taken and no stay is booked.") }}</span></div>{% endif %}
+{% if is_pilot() %}<div class="pilot-banner" role="note"><strong>{{ t("Beta") }}</strong> <span>{{ t("We’re currently beta testing: no money is taken and no stay is booked.") }}</span></div>{% endif %}
 {% endmacro %}
 
 {# Price lines for a place: the total for dated stays, "from" a night without dates; the traveller's currency first
